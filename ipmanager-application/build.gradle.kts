@@ -1,5 +1,10 @@
 plugins {
     `java-library`
+    application
+}
+
+application {
+    mainClass.set("com.sit.ipmanager.application.NetworkMonitorApplication")
 }
 
 dependencies {
