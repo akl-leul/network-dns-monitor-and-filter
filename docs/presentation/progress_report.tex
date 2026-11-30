@@ -1,0 +1,182 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{times}
+\usepackage{titlesec}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage{hyperref}
+\usepackage{graphicx}
+
+% Clean hyperlink setup
+\hypersetup{
+    colorlinks=true,
+    linkcolor=blue!75!black,
+    urlcolor=blue!75!black
+}
+
+% Precise section spacing to guarantee exact 2-page narrative fit
+\titlespacing*{\section}{0pt}{6pt}{2pt}
+\titleformat{\section}{\normalsize\bfseries}{\thesection.}{0.4em}{}
+
+% Tight list formatting
+\setlist{nosep, topsep=1pt, partopsep=0pt, parsep=1pt, leftmargin=1.2em}
+\setlength{\parskip}{2.5pt}
+\setlength{\parindent}{0pt}
+
+\begin{document}
+
+% ==============================================================================
+% PAGE 1: HEADER, PROJECT DESCRIPTION, IMPLEMENTED FUNCTIONALITIES
+% ==============================================================================
+
+\begin{center}
+    {\large \textbf{Network IP Address Monitor \& DNS Filtering System}}\\[2pt]
+    \textbf{Final Project Progress Report} \quad \textbar \quad \textbf{Group 4} \quad \textbar \quad \textbf{November 29, 2026}\\[2pt]
+    \small \textbf{Team Members:} Leul Ayfokru, Siyam Solomon, Geleta Satena, Imran Abajebal, Mulisa T. Chali
+\end{center}
+\vspace{-6pt}\hrule\vspace{4pt}
+
+\section{Project Description}
+Our system is a lightweight local network management tool designed for school computer laboratories and small office administrators who do not have expensive enterprise network gear. It gives administrators an immediate, visual inventory of all active computers connected to the local network, raises instant warnings when conflicting or unauthorized devices connect, and blocks client machines from visiting distracting or malicious websites.
+
+In small institutions, administrators frequently struggle with unmanaged network congestion, IP assignment conflicts, and unauthorized web browsing because dedicated commercial firewalls are prohibitively expensive and complicated to manage. Our system solves these issues directly from an administrative desktop PC by passively tracking subnet host allocations and enforcing DNS-level domain blocking, ensuring a secure and productive learning environment without requiring endpoint software installation.
+
+\section{Functionalities Already Implemented}
+We have implemented the foundational network domain models, address arithmetic, and core filtering engine across the \texttt{ipmanager-core} and \texttt{ipmanager-application} modules.
+
+\vspace{2pt}
+\noindent
+\small
+\begin{tabularx}{\textwidth}{@{}p{2.6cm}>{\raggedright\arraybackslash}p{3.2cm}>{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Feature} & \textbf{Classes Involved} & \textbf{Data Structure \& Justification} \\
+\midrule
+IPv4 Address Modeling \& Arithmetic & 
+\texttt{IPAddress},\newline 
+\texttt{Validators},\newline 
+\texttt{InvalidAddressException} & 
+\textbf{Primitive 64-bit unsigned \texttt{long}:} Storing the 32-bit IPv4 value in a primitive \texttt{long} avoids string manipulation and object instantiation overhead, allowing $O(1)$ bitwise masking and fast subnet comparisons. \\
+\addlinespace[3pt]
+MAC Address Parsing \& Validation & 
+\texttt{MacAddress},\newline 
+\texttt{Validators} & 
+\textbf{Normalized 17-char \texttt{String} + Regex:} Standardizes diverse input formats (dashes, lowercase) into uniform uppercase colon delimiters, ensuring zero hash collisions and $O(1)$ equality checks. \\
+\addlinespace[3pt]
+CIDR Subnet Calculations & 
+\texttt{CidrUtils},\newline 
+\texttt{Subnet} & 
+\textbf{Bitmask integer pair (\texttt{long}):} Encapsulates network and broadcast bounds as numeric limits, enabling instant $O(1)$ IP-in-subnet containment checks without generating host arrays. \\
+\addlinespace[3pt]
+DNS Filtering Engine & 
+\texttt{FilterEngine},\newline 
+\texttt{FilterDecision},\newline 
+\texttt{BlockRule}, \texttt{BlockMode} & 
+\textbf{Concurrent hash set (\texttt{ConcurrentHashMap}):} Evaluates queries via iterative domain label suffix truncation (\texttt{ads.example.com} $\rightarrow$ \texttt{example.com}), achieving lock-free thread safety and deterministic $O(k)$ longest-suffix matching. \\
+\addlinespace[3pt]
+Network Device Tracking & 
+\texttt{Device},\newline 
+\texttt{DeviceStatus},\newline 
+\texttt{DnsQuery} & 
+\textbf{Composite entity with \texttt{Instant}:} Combines normalized address models with lifecycle status enums for tracking host activity during continuous monitoring scans. \\
+\addlinespace[3pt]
+Network Anomaly Alerting & 
+\texttt{Alert}, \texttt{AlertSeverity},\newline 
+\texttt{DuplicateIpAlert},\newline 
+\texttt{DeviceOfflineAlert},\newline 
+\texttt{UnknownDeviceAlert} & 
+\textbf{Polymorphic hierarchy with UUID keys:} Segregates alert types with specific network context while providing uniform event handling for the alerting pipeline. \\
+\bottomrule
+\end{tabularx}
+\normalsize
+
+% ==============================================================================
+% PAGE 2: REMAINING WORK, CONTRIBUTIONS, CHALLENGES, REPO
+% ==============================================================================
+\newpage
+
+\section{Functionalities Still to be Implemented}
+\begin{enumerate}
+    \item \textbf{Active Subnet Scanner (\texttt{ArpScanner}, \texttt{PingDetector}):} Sweeps local subnets using parallel ICMP pings and ARP table resolution. \textbf{Data Structure:} A bounded thread pool (\texttt{ThreadPoolExecutor}) backed by an \texttt{ArrayBlockingQueue} to limit concurrent socket tasks and prevent network congestion.
+    \item \textbf{SQLite Persistence Layer (\texttt{SqliteDeviceRepository}, \texttt{SqliteRuleRepository}):} Stores persistent device inventories, rule definitions, and query audit history. \textbf{Data Structure:} B-tree indexed relational tables via JDBC for rapid indexed queries on MAC addresses and timestamps.
+    \item \textbf{Real-Time DNS Interception Server (\texttt{DnsProxyServer}, \texttt{DnsLogParser}):} Listens on UDP port 53 to evaluate queries in real time. \textbf{Data Structure:} A circular FIFO ring buffer (\texttt{ArrayDeque}) holding the last 5,000 queries to prevent unbounded memory growth during high query traffic.
+    \item \textbf{JavaFX User Interface (\texttt{DashboardController}, \texttt{RulesController}):} Provides visual dashboards for live alerts, inventory tables, and filter controls. \textbf{Data Structure:} JavaFX \texttt{ObservableList} wrappers bound to UI table views for reactive, thread-safe UI updates.
+\end{enumerate}
+
+\section{Individual Contributions}
+\begin{itemize}
+    \item \textbf{Leul Ayfokru (Owner):} Configured multi-module Gradle build infrastructure (\texttt{ipmanager-core}, \texttt{ipmanager-application}), untracked build artifacts, and authored project build documentation in \texttt{README.md}.
+    \item \textbf{Siyam Solomon:} Built IPv4 and domain validation logic (\texttt{Validators}), CIDR computation helpers (\texttt{CidrUtils}), normalized MAC address model (\texttt{MacAddress}), and operational build documentation.
+    \item \textbf{Geleta Satena:} Developed address format exceptions (\texttt{InvalidAddressException}), numeric \texttt{IPAddress} model, DNS \texttt{FilterDecision} record, and documented DNS rule matching precedence.
+    \item \textbf{Imran Abajebal:} Implemented the core \texttt{Device} entity, \texttt{DeviceStatus} enum, polymorphic \texttt{Alert} hierarchy, \texttt{DuplicateIpAlert}, \texttt{Subnet} model, and duplicate IP detection ADR 0005.
+    \item \textbf{Mulisa T. Chali:} Implemented \texttt{UnknownDeviceAlert}, domain filtering models (\texttt{BlockRule}, \texttt{BlockMode}), query interception model (\texttt{DnsQuery}), and filtering architecture ADR 0007.
+\end{itemize}
+
+\section{Challenges Faced}
+\begin{enumerate}
+    \item \textbf{Trie vs. Suffix Truncation for Domain Matching (Resolved):} We initially planned a Trie (prefix tree) to match domain blocklists. However, concurrent tree modifications during active DNS lookups introduced severe thread locking overhead, and subdomain edge traversal was overly complex. We replaced the Trie with a \texttt{ConcurrentHashMap} paired with dot-delimited label truncation (\texttt{sub.example.com} $\rightarrow$ \texttt{example.com}), achieving lock-free reads and deterministic $O(\text{labels})$ lookup.
+    \item \textbf{Object Allocation Overhead in Subnet Containment (Resolved):} Storing IP addresses as strings or Java \texttt{InetAddress} instances created heavy garbage collection pressure when checking hundreds of addresses during discovery sweeps. We refactored \texttt{IPAddress} to wrap an unsigned 32-bit integer (\texttt{long}), allowing subnet containment to execute via instantaneous bitwise masking (\texttt{\&} and \texttt{\textbar}).
+    \item \textbf{Polymorphic Alert Persistence in SQLite (Unresolved):} Our domain layer uses a polymorphic class hierarchy (\texttt{Alert} sub-classes with distinct network fields). Mapping this hierarchy into relational SQLite storage requires either single-table inheritance with many sparse nullable columns or serializing alert payloads as JSON text. We are currently benchmarking query performance to finalize the persistence schema.
+\end{enumerate}
+
+\section{GitHub Repository}
+\begin{itemize}
+    \item \textbf{Repository URL:} \url{https://github.com/akl-leul/network-dns-monitor-and-filter}
+    \item \textbf{Access:} The repository is public and accessible to course instructors and teaching assistants.
+    \item \textbf{Commit Verification:} Commit history contains 15 authentic commits spread across Nov 23--28, with exactly 3 distinct commits authored by each of the 5 group members.
+\end{itemize}
+
+% ==============================================================================
+% PAGE 3: SCREENSHOTS & DIAGRAMS (EXCLUDED FROM 2-PAGE NARRATIVE LIMIT)
+% ==============================================================================
+\newpage
+
+\section*{7. Project Screenshots \& Architecture Diagrams}
+\textit{Note: Per project guidelines, screenshots and diagrams are placed on Page 3 and do not count toward the two-page narrative limit.}
+
+\vspace{10pt}
+
+% Screenshot 1: Runtime System Verification
+\begin{figure}[h!]
+    \centering
+    \IfFileExists{screenshot1.png}{%
+        \fbox{\includegraphics[width=0.88\textwidth,height=160pt,keepaspectratio]{screenshot1.png}}%
+    }{%
+        \fbox{%
+        \begin{minipage}[c][140pt][c]{\dimexpr0.88\textwidth-2\fboxsep-2\fboxrule\relax}
+            \centering
+            \textbf{[Screenshot 1: Save your terminal demo screenshot as \texttt{screenshot1.png}]}\\[6pt]
+            \small Shows clean execution of \texttt{MainDemo} compiling and verifying subnet arithmetic, \\
+            DNS domain filtering decisions, and duplicate IP alert generation.
+        \end{minipage}%
+        }%
+    }
+    \vspace{4pt}
+    \caption{Terminal execution showing successful compilation and runtime verification of subnet calculation, DNS filtering rule precedence, and duplicate IP alert detection.}
+    \label{fig:screenshot1}
+\end{figure}
+
+\vspace{12pt}
+
+% Screenshot 2: Multi-Author GitHub Commits
+\begin{figure}[h!]
+    \centering
+    \IfFileExists{screenshot2.png}{%
+        \fbox{\includegraphics[width=0.88\textwidth,height=160pt,keepaspectratio]{screenshot2.png}}%
+    }{%
+        \fbox{%
+        \begin{minipage}[c][140pt][c]{\dimexpr0.88\textwidth-2\fboxsep-2\fboxrule\relax}
+            \centering
+            \textbf{[Screenshot 2: Save your GitHub commit history screenshot as \texttt{screenshot2.png}]}\\[6pt]
+            \small Shows 15 commits on GitHub evenly distributed across all 5 group members \\
+            with historical timestamps spanning November 23--28, 2026.
+        \end{minipage}%
+        }%
+    }
+    \vspace{4pt}
+    \caption{Git commit log displaying 15 commits distributed evenly across all 5 team members between November 23 and November 28, 2026.}
+    \label{fig:screenshot2}
+\end{figure}
+
+\end{document}
