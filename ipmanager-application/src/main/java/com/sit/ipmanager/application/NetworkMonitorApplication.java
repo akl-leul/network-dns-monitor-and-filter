@@ -3,6 +3,8 @@ package com.sit.ipmanager.application;
 import com.sit.ipmanager.application.detection.AvailabilityDetector;
 import com.sit.ipmanager.application.detection.DuplicateIpDetector;
 import com.sit.ipmanager.application.detection.UnknownDeviceDetector;
+import com.sit.ipmanager.application.filtering.BlockResponsePolicy;
+import com.sit.ipmanager.application.filtering.DnsAnswer;
 import com.sit.ipmanager.application.filtering.FilterDecision;
 import com.sit.ipmanager.application.filtering.FilterEngine;
 import com.sit.ipmanager.application.filtering.QueryLogService;
@@ -99,6 +101,7 @@ public class NetworkMonitorApplication {
         QueryRecorder queryRecorder = new QueryRecorder(filterEngine, queryLogService);
         DnsCache dnsCache = new DnsCache(512);
         ClientRateLimiter rateLimiter = new ClientRateLimiter(20, Duration.ofSeconds(10));
+        BlockResponsePolicy blockResponse = BlockResponsePolicy.sinkhole(IPAddress.parse("192.168.1.2"));
 
         ruleService.addRule("malware-domain.com", BlockMode.BLOCK, "Known malicious host");
         ruleService.addRule("social-network.com", BlockMode.BLOCK, "Classroom distraction");
@@ -109,9 +112,9 @@ public class NetworkMonitorApplication {
         // 5. Run Live Filter, Rate-Limit & Cache Verification
         System.out.println("\n--- Live DNS Query & Cache Test ---");
         IPAddress clientIp = IPAddress.parse("192.168.1.25");
-        evaluateDnsRequest(clientIp, "social-network.com", rateLimiter, queryRecorder, dnsCache);
-        evaluateDnsRequest(clientIp, "docs.social-network.com", rateLimiter, queryRecorder, dnsCache);
-        evaluateDnsRequest(clientIp, "wikipedia.org", rateLimiter, queryRecorder, dnsCache);
+        evaluateDnsRequest(clientIp, "social-network.com", rateLimiter, queryRecorder, dnsCache, blockResponse);
+        evaluateDnsRequest(clientIp, "docs.social-network.com", rateLimiter, queryRecorder, dnsCache, blockResponse);
+        evaluateDnsRequest(clientIp, "wikipedia.org", rateLimiter, queryRecorder, dnsCache, blockResponse);
 
         // 6. Generate CSV Audit Report
         CsvReport csvReport = new CsvReport();
@@ -145,14 +148,21 @@ public class NetworkMonitorApplication {
             String domain,
             ClientRateLimiter rateLimiter,
             QueryRecorder recorder,
-            DnsCache cache) {
+            DnsCache cache,
+            BlockResponsePolicy blockResponse) {
         if (!rateLimiter.tryAcquire(clientIp)) {
             System.out.printf("  %-28s -> RATE LIMITED (%s)%n", domain, clientIp);
             return;
         }
         FilterDecision decision = recorder.recordEvaluation(clientIp, domain);
-        if (decision.blocked()) {
-            System.out.printf("  %-28s -> BLOCKED by %s%n", domain, decision.matchedRule());
+        DnsAnswer answer = blockResponse.answer(decision);
+        if (answer.kind() == DnsAnswer.Kind.SINKHOLE) {
+            System.out.printf("  %-28s -> BLOCKED by %s [SINKHOLE %s]%n",
+                    domain, answer.matchedRule(), answer.address());
+            return;
+        }
+        if (answer.kind() == DnsAnswer.Kind.NXDOMAIN) {
+            System.out.printf("  %-28s -> BLOCKED by %s [NXDOMAIN]%n", domain, answer.matchedRule());
             return;
         }
         String cacheStatus = cache.get(domain)

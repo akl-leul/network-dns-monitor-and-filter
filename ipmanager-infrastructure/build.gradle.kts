@@ -4,5 +4,4 @@ plugins {
 
 dependencies {
     api(project(":ipmanager-core"))
-    api(project(":ipmanager-application"))
 }
