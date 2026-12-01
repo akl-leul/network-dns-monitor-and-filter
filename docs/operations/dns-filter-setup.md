@@ -28,3 +28,15 @@ engine.allow("docs.example.com");
 engine.evaluate("ads.example.com").blocked();  // true
 engine.evaluate("docs.example.com").blocked(); // false
 ```
+
+## Block replies
+
+`BlockResponsePolicy` turns that decision into the reply from ADR 0007.
+Allowed and unmatched queries are forwarded. Blocked queries return either a
+configured sinkhole address or NXDOMAIN.
+
+```java
+BlockResponsePolicy policy = BlockResponsePolicy.sinkhole(IPAddress.parse("192.168.1.2"));
+DnsAnswer answer = policy.answer(engine.evaluate("ads.example.com"));
+// answer.kind() == DnsAnswer.Kind.SINKHOLE
+```
