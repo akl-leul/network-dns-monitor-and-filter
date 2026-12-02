@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Access Blocked - Network DNS Filter</title>
+  <style>
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: #0f172a;
+      color: #e2e8f0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      margin: 0;
+    }
+    .card {
+      background: #1e293b;
+      border: 1px solid #334155;
+      border-radius: 12px;
+      padding: 2rem 2.5rem;
+      max-width: 480px;
+      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.45);
+    }
+    h1 { color: #f87171; margin-top: 0; font-size: 1.5rem; }
+    p { line-height: 1.6; color: #cbd5e1; }
+    .meta {
+      background: #0f172a;
+      border-radius: 8px;
+      padding: 0.75rem 1rem;
+      font-family: monospace;
+      font-size: 0.9rem;
+      margin-top: 1rem;
+      color: #93c5fd;
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>Access to This Domain Is Blocked</h1>
+    <p>This network's DNS filter blocked your request according to local access policy.</p>
+    <div class="meta">
+      <div>Domain: {{domain}}</div>
+      <div>Client: {{clientIp}}</div>
+    </div>
+  </div>
+</body>
+</html>
