@@ -29,12 +29,17 @@ import com.sit.ipmanager.infrastructure.discovery.PingArpDiscoveryStrategy;
 import com.sit.ipmanager.infrastructure.discovery.VendorLookup;
 import com.sit.ipmanager.infrastructure.dns.ClientRateLimiter;
 import com.sit.ipmanager.infrastructure.dns.DnsCache;
+import com.sit.ipmanager.infrastructure.dns.DnsFilterServer;
 import com.sit.ipmanager.infrastructure.dns.DnsMessage;
 import com.sit.ipmanager.infrastructure.dns.DnsPacketCodec;
 import com.sit.ipmanager.infrastructure.dns.DnsQuestion;
 import com.sit.ipmanager.infrastructure.persistence.InMemoryDeviceRepository;
 import com.sit.ipmanager.infrastructure.report.CsvReport;
 
+import java.net.DatagramPacket;
+import java.net.DatagramSocket;
+import java.net.InetAddress;
+import java.net.InetSocketAddress;
 import java.time.DayOfWeek;
 import java.time.Duration;
 import java.time.LocalDateTime;
@@ -147,6 +152,32 @@ public class NetworkMonitorApplication {
         evaluateDnsRequest(clientIp, decodedPacket.primaryDomain(), rateLimiter, queryRecorder, dnsCache, blockResponse);
         evaluateDnsRequest(clientIp, "docs.social-network.com", rateLimiter, queryRecorder, dnsCache, blockResponse);
         evaluateDnsRequest(clientIp, "wikipedia.org", rateLimiter, queryRecorder, dnsCache, blockResponse);
+
+        // 5b. Live UDP DnsFilterServer Loopback Verification
+        try (DnsFilterServer dnsServer = new DnsFilterServer(
+                new InetSocketAddress(InetAddress.getLoopbackAddress(), 0),
+                packetCodec,
+                queryRecorder,
+                blockResponse,
+                rateLimiter,
+                DnsFilterServer.udpForwarder("8.8.8.8", 53, 1500))) {
+            dnsServer.start();
+            try (DatagramSocket testClient = new DatagramSocket()) {
+                testClient.setSoTimeout(2000);
+                byte[] wireQuery = packetCodec.encodeQuery(0x4242, "malware-domain.com", DnsQuestion.TYPE_A);
+                testClient.send(new DatagramPacket(
+                        wireQuery, wireQuery.length, InetAddress.getLoopbackAddress(), dnsServer.getLocalPort()));
+                byte[] respBuf = new byte[512];
+                DatagramPacket respPacket = new DatagramPacket(respBuf, respBuf.length);
+                testClient.receive(respPacket);
+                DnsMessage liveResp = packetCodec.decode(
+                        java.util.Arrays.copyOf(respPacket.getData(), respPacket.getLength()));
+                System.out.printf("  %-28s -> LIVE UDP RESPONSE (txId=0x%04X, isResponse=%s, bytes=%d)%n",
+                        liveResp.primaryDomain(), liveResp.transactionId(), liveResp.isResponse(), respPacket.getLength());
+            }
+        } catch (Exception e) {
+            System.out.println("[WARN] Live UDP DNS loopback check skipped: " + e.getMessage());
+        }
 
         // 6. Generate Structured Network & DNS Usage Report via ReportService + CsvReport
         CategoryClassifier classifier = new CategoryClassifier();
