@@ -4,32 +4,42 @@ import com.sit.ipmanager.application.detection.AvailabilityDetector;
 import com.sit.ipmanager.application.detection.DuplicateIpDetector;
 import com.sit.ipmanager.application.detection.UnknownDeviceDetector;
 import com.sit.ipmanager.application.filtering.BlockResponsePolicy;
+import com.sit.ipmanager.application.filtering.DeviceGroupService;
 import com.sit.ipmanager.application.filtering.DnsAnswer;
 import com.sit.ipmanager.application.filtering.FilterDecision;
 import com.sit.ipmanager.application.filtering.FilterEngine;
 import com.sit.ipmanager.application.filtering.QueryLogService;
 import com.sit.ipmanager.application.filtering.QueryRecorder;
 import com.sit.ipmanager.application.filtering.RuleService;
+import com.sit.ipmanager.application.filtering.ScheduleEvaluator;
 import com.sit.ipmanager.application.inventory.InventoryService;
 import com.sit.ipmanager.application.monitoring.MonitoringListener;
 import com.sit.ipmanager.application.monitoring.MonitoringService;
 import com.sit.ipmanager.application.pool.IpPoolService;
+import com.sit.ipmanager.application.report.ReportService;
 import com.sit.ipmanager.application.scan.ScanService;
+import com.sit.ipmanager.application.security.AuditService;
+import com.sit.ipmanager.application.usage.CategoryClassifier;
 import com.sit.ipmanager.core.alert.Alert;
 import com.sit.ipmanager.core.model.*;
 import com.sit.ipmanager.core.port.DeviceRepository;
 import com.sit.ipmanager.core.report.Report;
-import com.sit.ipmanager.core.report.ReportSection;
 import com.sit.ipmanager.infrastructure.discovery.ArpTableParser;
 import com.sit.ipmanager.infrastructure.discovery.PingArpDiscoveryStrategy;
 import com.sit.ipmanager.infrastructure.discovery.VendorLookup;
 import com.sit.ipmanager.infrastructure.dns.ClientRateLimiter;
 import com.sit.ipmanager.infrastructure.dns.DnsCache;
+import com.sit.ipmanager.infrastructure.dns.DnsMessage;
+import com.sit.ipmanager.infrastructure.dns.DnsPacketCodec;
+import com.sit.ipmanager.infrastructure.dns.DnsQuestion;
 import com.sit.ipmanager.infrastructure.persistence.InMemoryDeviceRepository;
 import com.sit.ipmanager.infrastructure.report.CsvReport;
 
+import java.time.DayOfWeek;
 import java.time.Duration;
-import java.time.Instant;
+import java.time.LocalDateTime;
+import java.time.LocalTime;
+import java.util.EnumSet;
 import java.util.List;
 import java.util.Map;
 
@@ -43,22 +53,28 @@ public class NetworkMonitorApplication {
         System.out.println("   NETWORK IP MONITOR & DNS FILTERING DAEMON - INITIALIZING      ");
         System.out.println("==================================================================");
 
+        AuditService auditService = new AuditService();
+
         // 1. Initialize Subnet & IP Pool
         Subnet primarySubnet = new Subnet("Computer Lab Subnet", "192.168.1.0/24");
         IpPoolService poolService = new IpPoolService(primarySubnet);
         poolService.reserve(IPAddress.parse("192.168.1.1"), "Default Gateway");
+        auditService.record("system", "RESERVE_IP", "192.168.1.1", "Default Gateway");
         System.out.println("[BOOTSTRAP] Subnet configured: " + primarySubnet);
         System.out.println("            Total usable capacity: " + primarySubnet.getTotalHosts()
                 + ", Available after gateway reservation: " + poolService.getAvailableCount());
 
-        // 2. Initialize Repositories, Inventory, ARP Parser & Vendor Lookup
+        // 2. Initialize Repositories, Inventory, Device Groups, ARP Parser & Vendor Lookup
         DeviceRepository deviceRepo = new InMemoryDeviceRepository();
         InventoryService inventoryService = new InventoryService(deviceRepo);
+        DeviceGroupService groupService = new DeviceGroupService();
+        DeviceGroup labGroup = groupService.createGroup("Lab Workstations", "Authorized classroom PCs");
         ArpTableParser arpParser = new ArpTableParser();
         VendorLookup vendorLookup = new VendorLookup();
 
         Device adminWorkstation = inventoryService.registerOrUpdate(
                 IPAddress.parse("192.168.1.10"), MacAddress.parse("00:1A:2B:3C:4D:5E"), "admin-pc");
+        groupService.assignDevice(labGroup.getId(), adminWorkstation.getMacAddress());
         System.out.println("[BOOTSTRAP] Known host registered: " + adminWorkstation.getHostname()
                 + " [" + adminWorkstation.getIpAddress() + " / " + adminWorkstation.getMacAddress()
                 + " | " + vendorLookup.resolveVendor(adminWorkstation.getMacAddress()) + "]");
@@ -94,50 +110,57 @@ public class NetworkMonitorApplication {
             initialAlerts.forEach(alert -> System.out.println("[DETECTOR] " + alert));
         }
 
-        // 4. Initialize DNS Filter Engine, Query Recorder, Cache & Rate Limiter
+        // 4. Initialize DNS Filter Engine, Schedule Evaluator, Codec, Cache & Rate Limiter
         FilterEngine filterEngine = new FilterEngine();
         RuleService ruleService = new RuleService(filterEngine);
         QueryLogService queryLogService = new QueryLogService(5000);
         QueryRecorder queryRecorder = new QueryRecorder(filterEngine, queryLogService);
         DnsCache dnsCache = new DnsCache(512);
+        DnsPacketCodec packetCodec = new DnsPacketCodec();
         ClientRateLimiter rateLimiter = new ClientRateLimiter(20, Duration.ofSeconds(10));
         BlockResponsePolicy blockResponse = BlockResponsePolicy.sinkhole(IPAddress.parse("192.168.1.2"));
+
+        Schedule classHours = new Schedule(
+                "sched-lab-hours",
+                "Weekday Lab Hours",
+                EnumSet.range(DayOfWeek.MONDAY, DayOfWeek.FRIDAY),
+                LocalTime.of(8, 0),
+                LocalTime.of(18, 0),
+                true
+        );
+        ScheduleEvaluator scheduleEvaluator = new ScheduleEvaluator();
+        boolean filterActiveNow = scheduleEvaluator.isActive(classHours, LocalDateTime.of(2026, 12, 2, 10, 0));
 
         ruleService.addRule("malware-domain.com", BlockMode.BLOCK, "Known malicious host");
         ruleService.addRule("social-network.com", BlockMode.BLOCK, "Classroom distraction");
         ruleService.addRule("docs.social-network.com", BlockMode.ALLOW, "Educational exception");
         dnsCache.put("wikipedia.org", List.of(IPAddress.parse("198.35.26.96")), Duration.ofMinutes(5));
-        System.out.println("[BOOTSTRAP] DNS Filter active with " + ruleService.getAllRules().size() + " rules.");
+        auditService.record("admin", "LOAD_DNS_RULES", "FilterEngine", "Loaded " + ruleService.getAllRules().size() + " rules");
+        System.out.println("[BOOTSTRAP] DNS Filter active (" + ruleService.getAllRules().size()
+                + " rules, schedule active=" + filterActiveNow + ").");
 
-        // 5. Run Live Filter, Rate-Limit & Cache Verification
-        System.out.println("\n--- Live DNS Query & Cache Test ---");
+        // 5. Run Live Filter, Packet Codec, Rate-Limit & Cache Verification
+        System.out.println("\n--- Live DNS Query & Codec Test ---");
         IPAddress clientIp = IPAddress.parse("192.168.1.25");
-        evaluateDnsRequest(clientIp, "social-network.com", rateLimiter, queryRecorder, dnsCache, blockResponse);
+        byte[] rawQueryPacket = packetCodec.encodeQuery(0x1A2B, "social-network.com", DnsQuestion.TYPE_A);
+        DnsMessage decodedPacket = packetCodec.decode(rawQueryPacket);
+        evaluateDnsRequest(clientIp, decodedPacket.primaryDomain(), rateLimiter, queryRecorder, dnsCache, blockResponse);
         evaluateDnsRequest(clientIp, "docs.social-network.com", rateLimiter, queryRecorder, dnsCache, blockResponse);
         evaluateDnsRequest(clientIp, "wikipedia.org", rateLimiter, queryRecorder, dnsCache, blockResponse);
 
-        // 6. Generate CSV Audit Report
+        // 6. Generate Structured Network & DNS Usage Report via ReportService + CsvReport
+        CategoryClassifier classifier = new CategoryClassifier();
+        ReportService reportService = new ReportService(inventoryService, queryLogService, classifier);
+        Report report = reportService.buildNetworkAndDnsReport(primarySubnet);
         CsvReport csvReport = new CsvReport();
-        List<List<String>> deviceRows = inventoryService.getDevicesInSubnet(primarySubnet).stream()
-                .map(d -> List.of(
-                        d.getIpAddress().toString(),
-                        d.getMacAddress().toString(),
-                        vendorLookup.resolveVendor(d.getMacAddress()),
-                        d.getStatus().name()
-                ))
-                .toList();
-        Report report = new Report(
-                "Network & DNS Monitor Snapshot",
-                Instant.now(),
-                List.of(new ReportSection("Tracked Devices", List.of("IP", "MAC", "Vendor", "Status"), deviceRows))
-        );
         System.out.println("\n--- CSV Audit Report Preview ---");
         System.out.print(csvReport.render(report));
 
         System.out.println("\n[STATUS] Tracked devices: " + inventoryService.getTotalDeviceCount()
                 + ", DNS queries logged: " + queryLogService.getTotalCount()
                 + ", Blocked: " + queryLogService.getBlockedCount()
-                + ", Cache hits: " + dnsCache.getHitCount());
+                + ", Cache hits: " + dnsCache.getHitCount()
+                + ", Audit entries: " + auditService.count());
         System.out.println("==================================================================");
         System.out.println("   DAEMON INITIALIZATION COMPLETE - SYSTEM OPERATIONAL            ");
         System.out.println("==================================================================");
