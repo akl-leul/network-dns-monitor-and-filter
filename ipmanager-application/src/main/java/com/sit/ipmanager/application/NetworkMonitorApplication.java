@@ -1,5 +1,7 @@
 package com.sit.ipmanager.application;
 
+import com.sit.ipmanager.application.cli.CliCommandProcessor;
+import com.sit.ipmanager.application.cli.InteractiveCliShell;
 import com.sit.ipmanager.application.detection.AvailabilityDetector;
 import com.sit.ipmanager.application.detection.DuplicateIpDetector;
 import com.sit.ipmanager.application.detection.UnknownDeviceDetector;
@@ -25,6 +27,7 @@ import com.sit.ipmanager.core.model.*;
 import com.sit.ipmanager.core.port.DeviceRepository;
 import com.sit.ipmanager.core.report.Report;
 import com.sit.ipmanager.infrastructure.discovery.ArpTableParser;
+import com.sit.ipmanager.infrastructure.discovery.NetworkInterfaceInspector;
 import com.sit.ipmanager.infrastructure.discovery.PingArpDiscoveryStrategy;
 import com.sit.ipmanager.infrastructure.discovery.VendorLookup;
 import com.sit.ipmanager.infrastructure.dns.ClientRateLimiter;
@@ -195,6 +198,27 @@ public class NetworkMonitorApplication {
         System.out.println("==================================================================");
         System.out.println("   DAEMON INITIALIZATION COMPLETE - SYSTEM OPERATIONAL            ");
         System.out.println("==================================================================");
+
+        boolean interactive = args != null && java.util.Arrays.stream(args)
+                .anyMatch(a -> "--cli".equalsIgnoreCase(a) || "--interactive".equalsIgnoreCase(a));
+        if (interactive) {
+            CliCommandProcessor cliProcessor = new CliCommandProcessor(
+                    primarySubnet,
+                    monitoringService,
+                    inventoryService,
+                    ruleService,
+                    queryLogService,
+                    dnsCache,
+                    reportService,
+                    csvReport,
+                    vendorLookup,
+                    new NetworkInterfaceInspector(),
+                    auditService
+            );
+            new InteractiveCliShell(cliProcessor).runLoop();
+        } else {
+            System.out.println("Tip: run with --cli to enter the interactive command-line shell.");
+        }
     }
 
     private static void evaluateDnsRequest(

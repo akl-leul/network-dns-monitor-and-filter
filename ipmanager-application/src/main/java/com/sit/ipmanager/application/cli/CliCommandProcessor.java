@@ -1,0 +1,236 @@
+package com.sit.ipmanager.application.cli;
+
+import com.sit.ipmanager.application.filtering.QueryLogService;
+import com.sit.ipmanager.application.filtering.RuleService;
+import com.sit.ipmanager.application.inventory.InventoryService;
+import com.sit.ipmanager.application.monitoring.MonitoringService;
+import com.sit.ipmanager.application.report.ReportService;
+import com.sit.ipmanager.application.security.AuditService;
+import com.sit.ipmanager.core.alert.Alert;
+import com.sit.ipmanager.core.model.BlockMode;
+import com.sit.ipmanager.core.model.BlockRule;
+import com.sit.ipmanager.core.model.Device;
+import com.sit.ipmanager.core.model.DnsQuery;
+import com.sit.ipmanager.core.model.Subnet;
+import com.sit.ipmanager.core.report.Report;
+import com.sit.ipmanager.infrastructure.discovery.NetworkInterfaceInspector;
+import com.sit.ipmanager.infrastructure.discovery.VendorLookup;
+import com.sit.ipmanager.infrastructure.dns.DnsCache;
+import com.sit.ipmanager.infrastructure.report.CsvReport;
+
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Objects;
+
+/**
+ * Parses and executes interactive CLI commands against the live monitoring,
+ * DNS filtering, reporting, and audit services.
+ */
+public class CliCommandProcessor {
+
+    private final Subnet activeSubnet;
+    private final MonitoringService monitoringService;
+    private final InventoryService inventoryService;
+    private final RuleService ruleService;
+    private final QueryLogService queryLogService;
+    private final DnsCache dnsCache;
+    private final ReportService reportService;
+    private final CsvReport csvReport;
+    private final VendorLookup vendorLookup;
+    private final NetworkInterfaceInspector interfaceInspector;
+    private final AuditService auditService;
+    private final List<Alert> recentAlerts = new ArrayList<>();
+
+    public CliCommandProcessor(
+            Subnet activeSubnet,
+            MonitoringService monitoringService,
+            InventoryService inventoryService,
+            RuleService ruleService,
+            QueryLogService queryLogService,
+            DnsCache dnsCache,
+            ReportService reportService,
+            CsvReport csvReport,
+            VendorLookup vendorLookup,
+            NetworkInterfaceInspector interfaceInspector,
+            AuditService auditService) {
+        this.activeSubnet = Objects.requireNonNull(activeSubnet, "activeSubnet must not be null");
+        this.monitoringService = Objects.requireNonNull(monitoringService, "monitoringService must not be null");
+        this.inventoryService = Objects.requireNonNull(inventoryService, "inventoryService must not be null");
+        this.ruleService = Objects.requireNonNull(ruleService, "ruleService must not be null");
+        this.queryLogService = Objects.requireNonNull(queryLogService, "queryLogService must not be null");
+        this.dnsCache = Objects.requireNonNull(dnsCache, "dnsCache must not be null");
+        this.reportService = Objects.requireNonNull(reportService, "reportService must not be null");
+        this.csvReport = Objects.requireNonNull(csvReport, "csvReport must not be null");
+        this.vendorLookup = Objects.requireNonNull(vendorLookup, "vendorLookup must not be null");
+        this.interfaceInspector = Objects.requireNonNull(interfaceInspector, "interfaceInspector must not be null");
+        this.auditService = Objects.requireNonNull(auditService, "auditService must not be null");
+    }
+
+    public record CommandOutcome(String output, boolean shouldExit) {}
+
+    public CommandOutcome execute(String rawLine) {
+        if (rawLine == null || rawLine.isBlank()) {
+            return new CommandOutcome("", false);
+        }
+        String[] parts = rawLine.trim().split("\\s+", 3);
+        String cmd = parts[0].toLowerCase();
+
+        return switch (cmd) {
+            case "help", "?" -> new CommandOutcome(helpText(), false);
+            case "exit", "quit" -> new CommandOutcome("Shutting down Network & DNS Monitor...", true);
+            case "interfaces" -> new CommandOutcome(listInterfaces(), false);
+            case "scan" -> new CommandOutcome(runScan(), false);
+            case "devices" -> new CommandOutcome(listDevices(), false);
+            case "block" -> new CommandOutcome(addRule(parts, BlockMode.BLOCK), false);
+            case "allow" -> new CommandOutcome(addRule(parts, BlockMode.ALLOW), false);
+            case "rules" -> new CommandOutcome(listRules(), false);
+            case "logs" -> new CommandOutcome(listLogs(parts), false);
+            case "alerts" -> new CommandOutcome(listAlerts(), false);
+            case "report" -> new CommandOutcome(exportReport(parts), false);
+            case "status" -> new CommandOutcome(statusSummary(), false);
+            default -> new CommandOutcome("Unknown command: '" + cmd + "'. Type 'help' for commands.", false);
+        };
+    }
+
+    private String helpText() {
+        return """
+                Available Commands:
+                  interfaces             List active IPv4 network interfaces on this host
+                  scan                   Run a live subnet scan and evaluate anomaly detectors
+                  devices                Show all tracked devices in the active subnet
+                  block <domain>         Add a DNS BLOCK rule for <domain>
+                  allow <domain>         Add a DNS ALLOW rule for <domain>
+                  rules                  List all active DNS filtering rules
+                  logs [limit]           Show recent DNS queries (default 15)
+                  alerts                 Show alerts raised during monitoring cycles
+                  report [file.csv]      Export network & DNS CSV audit report
+                  status                 Show daemon metrics and cache statistics
+                  exit | quit            Stop servers and exit""";
+    }
+
+    private String listInterfaces() {
+        List<NetworkInterfaceInspector.InterfaceInfo> ifs = interfaceInspector.listActiveIpv4Interfaces();
+        if (ifs.isEmpty()) {
+            return "No active non-loopback IPv4 interfaces found.";
+        }
+        StringBuilder sb = new StringBuilder();
+        for (NetworkInterfaceInspector.InterfaceInfo info : ifs) {
+            sb.append(String.format("  %-12s %-15s subnet=%s mac=%s%n",
+                    info.name(),
+                    info.localIp(),
+                    info.subnet().getCidr(),
+                    info.macAddress().map(Object::toString).orElse("N/A")));
+        }
+        return sb.toString().stripTrailing();
+    }
+
+    private String runScan() {
+        MonitoringService.CycleSummary summary = monitoringService.runMonitoringCycle(activeSubnet);
+        recentAlerts.clear();
+        recentAlerts.addAll(summary.alerts());
+        return "Scan complete for " + activeSubnet.getCidr()
+                + ": devices=" + summary.devicesInSubnet().size()
+                + ", alerts=" + summary.alerts().size();
+    }
+
+    private String listDevices() {
+        List<Device> devices = inventoryService.getDevicesInSubnet(activeSubnet);
+        if (devices.isEmpty()) {
+            return "(no devices tracked in " + activeSubnet.getCidr() + ")";
+        }
+        StringBuilder sb = new StringBuilder();
+        for (Device d : devices) {
+            sb.append(String.format("  %-15s %-17s %-24s %-8s (%s)%n",
+                    d.getIpAddress(),
+                    d.getMacAddress(),
+                    d.getHostname().isBlank() ? "-" : d.getHostname(),
+                    d.getStatus(),
+                    vendorLookup.resolveVendor(d.getMacAddress())));
+        }
+        return sb.toString().stripTrailing();
+    }
+
+    private String addRule(String[] parts, BlockMode mode) {
+        if (parts.length < 2 || parts[1].isBlank()) {
+            return "Usage: " + mode.name().toLowerCase() + " <domain>";
+        }
+        String domain = parts[1].trim();
+        String comment = parts.length >= 3 ? parts[2].trim() : "Added via CLI";
+        try {
+            BlockRule rule = ruleService.addRule(domain, mode, comment);
+            dnsCache.invalidate(domain);
+            auditService.record("cli-admin", "ADD_" + mode.name() + "_RULE", domain, comment);
+            return mode + " rule added: " + rule.getDomainPattern() + " (id=" + rule.getId() + ")";
+        } catch (IllegalArgumentException e) {
+            return "Invalid domain: " + e.getMessage();
+        }
+    }
+
+    private String listRules() {
+        List<BlockRule> rules = ruleService.getAllRules();
+        if (rules.isEmpty()) {
+            return "(no rules configured)";
+        }
+        StringBuilder sb = new StringBuilder();
+        for (BlockRule r : rules) {
+            sb.append(String.format("  %-6s %-28s (%s)%n", r.getMode(), r.getDomainPattern(), r.getComment()));
+        }
+        return sb.toString().stripTrailing();
+    }
+
+    private String listLogs(String[] parts) {
+        int limit = 15;
+        if (parts.length >= 2) {
+            try {
+                limit = Math.max(1, Integer.parseInt(parts[1]));
+            } catch (NumberFormatException ignored) {
+            }
+        }
+        List<DnsQuery> queries = queryLogService.getRecentQueries(limit);
+        if (queries.isEmpty()) {
+            return "(no DNS queries logged yet)";
+        }
+        StringBuilder sb = new StringBuilder();
+        for (DnsQuery q : queries) {
+            sb.append("  ").append(q).append('\n');
+        }
+        return sb.toString().stripTrailing();
+    }
+
+    private String listAlerts() {
+        if (recentAlerts.isEmpty()) {
+            return "(no alerts recorded)";
+        }
+        StringBuilder sb = new StringBuilder();
+        for (Alert a : recentAlerts) {
+            sb.append("  ").append(a).append('\n');
+        }
+        return sb.toString().stripTrailing();
+    }
+
+    private String exportReport(String[] parts) {
+        String target = parts.length >= 2 && !parts[1].isBlank() ? parts[1].trim() : "build/network-dns-report.csv";
+        try {
+            Report report = reportService.buildNetworkAndDnsReport(activeSubnet);
+            Path written = csvReport.writeToFile(report, Path.of(target));
+            auditService.record("cli-admin", "EXPORT_CSV_REPORT", written.toString(), "CLI export");
+            return "Report written to: " + written.toAbsolutePath();
+        } catch (Exception e) {
+            return "Failed to write report: " + e.getMessage();
+        }
+    }
+
+    private String statusSummary() {
+        return String.format(
+                "Subnet=%s | Devices=%d | Rules=%d | Queries=%d (Blocked=%d) | CacheHits=%d | AuditEntries=%d",
+                activeSubnet.getCidr(),
+                inventoryService.getTotalDeviceCount(),
+                ruleService.getAllRules().size(),
+                queryLogService.getTotalCount(),
+                queryLogService.getBlockedCount(),
+                dnsCache.getHitCount(),
+                auditService.count()
+        );
+    }
+}
