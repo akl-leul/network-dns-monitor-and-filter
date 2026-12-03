@@ -43,6 +43,32 @@ public class RuleService {
         return false;
     }
 
+    public boolean removeByDomain(String domain) {
+        if (domain == null || domain.isBlank()) {
+            return false;
+        }
+        String normalized = Validators.normalizeDomain(domain);
+        List<String> matchingIds = rules.values().stream()
+                .filter(r -> r.getDomainPattern().equals(normalized))
+                .map(BlockRule::getId)
+                .toList();
+        boolean removed = false;
+        for (String id : matchingIds) {
+            removed |= removeRule(id);
+        }
+        return removed;
+    }
+
+    public boolean setEnabled(String ruleId, boolean enabled) {
+        BlockRule rule = rules.get(ruleId);
+        if (rule == null) {
+            return false;
+        }
+        rule.setEnabled(enabled);
+        applyToEngine(rule);
+        return true;
+    }
+
     public List<BlockRule> getAllRules() {
         return new ArrayList<>(rules.values());
     }
