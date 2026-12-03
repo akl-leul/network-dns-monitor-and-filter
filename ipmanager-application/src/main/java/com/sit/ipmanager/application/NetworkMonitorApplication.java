@@ -200,11 +200,20 @@ public class NetworkMonitorApplication {
         evaluateDnsRequest(clientIp, "wikipedia.org", rateLimiter, queryRecorder, dnsCache, blockResponse);
 
         // 5b. Live UDP DnsFilterServer Loopback Verification
+        DnsFilterServer.QueryEvaluator dnsEvaluator = (srcIp, domain) -> {
+            FilterDecision decision = queryRecorder.recordEvaluation(srcIp, domain);
+            DnsAnswer answer = blockResponse.answer(decision);
+            return switch (answer.kind()) {
+                case SINKHOLE -> new DnsFilterServer.DnsDecision.Sinkhole(answer.address());
+                case NXDOMAIN -> new DnsFilterServer.DnsDecision.NxDomain();
+                case FORWARD -> new DnsFilterServer.DnsDecision.Forward();
+            };
+        };
+
         try (DnsFilterServer dnsServer = new DnsFilterServer(
                 new InetSocketAddress(InetAddress.getLoopbackAddress(), 0),
                 packetCodec,
-                queryRecorder,
-                blockResponse,
+                dnsEvaluator,
                 rateLimiter,
                 upstreamResolver::forward)) {
             dnsServer.start();
@@ -259,11 +268,20 @@ public class NetworkMonitorApplication {
             CsvReport csvReport,
             NetworkInterfaceInspector interfaceInspector,
             AuditService auditService) {
+        DnsFilterServer.QueryEvaluator dnsEvaluator = (srcIp, domain) -> {
+            FilterDecision decision = queryRecorder.recordEvaluation(srcIp, domain);
+            DnsAnswer answer = blockResponse.answer(decision);
+            return switch (answer.kind()) {
+                case SINKHOLE -> new DnsFilterServer.DnsDecision.Sinkhole(answer.address());
+                case NXDOMAIN -> new DnsFilterServer.DnsDecision.NxDomain();
+                case FORWARD -> new DnsFilterServer.DnsDecision.Forward();
+            };
+        };
+
         try (DnsFilterServer dnsServer = new DnsFilterServer(
                 new InetSocketAddress(config.dnsPort()),
                 packetCodec,
-                queryRecorder,
-                blockResponse,
+                dnsEvaluator,
                 rateLimiter,
                 upstreamResolver::forward);
              BlockPageServer blockPageServer = new BlockPageServer(config.httpBlockPort())) {

@@ -1,9 +1,5 @@
 package com.sit.ipmanager.infrastructure.dns;
 
-import com.sit.ipmanager.application.filtering.BlockResponsePolicy;
-import com.sit.ipmanager.application.filtering.DnsAnswer;
-import com.sit.ipmanager.application.filtering.FilterDecision;
-import com.sit.ipmanager.application.filtering.QueryRecorder;
 import com.sit.ipmanager.core.model.IPAddress;
 
 import java.io.IOException;
@@ -20,10 +16,25 @@ import java.util.concurrent.atomic.AtomicBoolean;
 
 /**
  * Live UDP DNS filtering server that intercepts client DNS queries, enforces
- * rate limiting and {@link BlockResponsePolicy} (sinkhole or NXDOMAIN), and
+ * rate limiting and policy decisions (sinkhole, NXDOMAIN, or forward), and
  * forwards allowed queries to a configured upstream resolver.
  */
 public class DnsFilterServer implements AutoCloseable {
+
+    public sealed interface DnsDecision permits DnsDecision.Forward, DnsDecision.Sinkhole, DnsDecision.NxDomain {
+        record Forward() implements DnsDecision {}
+        record Sinkhole(IPAddress address) implements DnsDecision {
+            public Sinkhole {
+                Objects.requireNonNull(address, "sinkhole address must not be null");
+            }
+        }
+        record NxDomain() implements DnsDecision {}
+    }
+
+    @FunctionalInterface
+    public interface QueryEvaluator {
+        DnsDecision evaluate(IPAddress clientIp, String domain);
+    }
 
     @FunctionalInterface
     public interface UpstreamForwarder {
@@ -35,8 +46,7 @@ public class DnsFilterServer implements AutoCloseable {
 
     private final InetSocketAddress bindAddress;
     private final DnsPacketCodec packetCodec;
-    private final QueryRecorder queryRecorder;
-    private final BlockResponsePolicy blockResponsePolicy;
+    private final QueryEvaluator queryEvaluator;
     private final ClientRateLimiter rateLimiter;
     private final UpstreamForwarder upstreamForwarder;
 
@@ -48,14 +58,12 @@ public class DnsFilterServer implements AutoCloseable {
     public DnsFilterServer(
             InetSocketAddress bindAddress,
             DnsPacketCodec packetCodec,
-            QueryRecorder queryRecorder,
-            BlockResponsePolicy blockResponsePolicy,
+            QueryEvaluator queryEvaluator,
             ClientRateLimiter rateLimiter,
             UpstreamForwarder upstreamForwarder) {
         this.bindAddress = Objects.requireNonNull(bindAddress, "bindAddress must not be null");
         this.packetCodec = Objects.requireNonNull(packetCodec, "packetCodec must not be null");
-        this.queryRecorder = Objects.requireNonNull(queryRecorder, "queryRecorder must not be null");
-        this.blockResponsePolicy = Objects.requireNonNull(blockResponsePolicy, "blockResponsePolicy must not be null");
+        this.queryEvaluator = Objects.requireNonNull(queryEvaluator, "queryEvaluator must not be null");
         this.rateLimiter = Objects.requireNonNull(rateLimiter, "rateLimiter must not be null");
         this.upstreamForwarder = Objects.requireNonNull(upstreamForwarder, "upstreamForwarder must not be null");
     }
@@ -143,12 +151,11 @@ public class DnsFilterServer implements AutoCloseable {
                 return;
             }
 
-            FilterDecision decision = queryRecorder.recordEvaluation(clientIp, domain);
-            DnsAnswer answer = blockResponsePolicy.answer(decision);
-            byte[] responseBytes = switch (answer.kind()) {
-                case SINKHOLE -> packetCodec.encodeSinkholeResponse(query, answer.address(), DEFAULT_TTL_SECONDS);
-                case NXDOMAIN -> packetCodec.encodeNxDomainResponse(query);
-                case FORWARD -> upstreamForwarder.forward(requestBytes);
+            DnsDecision decision = queryEvaluator.evaluate(clientIp, domain);
+            byte[] responseBytes = switch (decision) {
+                case DnsDecision.Sinkhole s -> packetCodec.encodeSinkholeResponse(query, s.address(), DEFAULT_TTL_SECONDS);
+                case DnsDecision.NxDomain ignored -> packetCodec.encodeNxDomainResponse(query);
+                case DnsDecision.Forward ignored -> upstreamForwarder.forward(requestBytes);
             };
 
             if (socket != null && !socket.isClosed() && responseBytes != null && responseBytes.length > 0) {
