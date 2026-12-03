@@ -2,6 +2,7 @@ package com.sit.ipmanager.application;
 
 import com.sit.ipmanager.application.cli.CliCommandProcessor;
 import com.sit.ipmanager.application.cli.InteractiveCliShell;
+import com.sit.ipmanager.application.config.AppConfig;
 import com.sit.ipmanager.application.detection.AvailabilityDetector;
 import com.sit.ipmanager.application.detection.DuplicateIpDetector;
 import com.sit.ipmanager.application.detection.UnknownDeviceDetector;
@@ -22,13 +23,14 @@ import com.sit.ipmanager.application.report.ReportService;
 import com.sit.ipmanager.application.scan.ScanService;
 import com.sit.ipmanager.application.security.AuditService;
 import com.sit.ipmanager.application.usage.CategoryClassifier;
+import com.sit.ipmanager.application.usage.UsageLogService;
 import com.sit.ipmanager.core.alert.Alert;
 import com.sit.ipmanager.core.model.*;
 import com.sit.ipmanager.core.port.DeviceRepository;
 import com.sit.ipmanager.core.report.Report;
 import com.sit.ipmanager.infrastructure.discovery.ArpTableParser;
+import com.sit.ipmanager.infrastructure.discovery.LiveArpDiscoveryStrategy;
 import com.sit.ipmanager.infrastructure.discovery.NetworkInterfaceInspector;
-import com.sit.ipmanager.infrastructure.discovery.PingArpDiscoveryStrategy;
 import com.sit.ipmanager.infrastructure.discovery.VendorLookup;
 import com.sit.ipmanager.infrastructure.dns.ClientRateLimiter;
 import com.sit.ipmanager.infrastructure.dns.DnsCache;
@@ -36,8 +38,10 @@ import com.sit.ipmanager.infrastructure.dns.DnsFilterServer;
 import com.sit.ipmanager.infrastructure.dns.DnsMessage;
 import com.sit.ipmanager.infrastructure.dns.DnsPacketCodec;
 import com.sit.ipmanager.infrastructure.dns.DnsQuestion;
+import com.sit.ipmanager.infrastructure.dns.UpstreamResolver;
 import com.sit.ipmanager.infrastructure.persistence.InMemoryDeviceRepository;
 import com.sit.ipmanager.infrastructure.report.CsvReport;
+import com.sit.ipmanager.infrastructure.web.BlockPageServer;
 
 import java.net.DatagramPacket;
 import java.net.DatagramSocket;
@@ -50,6 +54,7 @@ import java.time.LocalTime;
 import java.util.EnumSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 
 /**
  * Main application bootstrap for the Network IP Monitor and DNS Filtering daemon.
@@ -57,20 +62,28 @@ import java.util.Map;
 public class NetworkMonitorApplication {
 
     public static void main(String[] args) {
+        AppConfig config = AppConfig.fromArgs(args);
+
         System.out.println("==================================================================");
         System.out.println("   NETWORK IP MONITOR & DNS FILTERING DAEMON - INITIALIZING      ");
         System.out.println("==================================================================");
 
         AuditService auditService = new AuditService();
+        NetworkInterfaceInspector interfaceInspector = new NetworkInterfaceInspector();
+        Optional<NetworkInterfaceInspector.InterfaceInfo> primaryIf = interfaceInspector.findPrimaryInterface();
 
-        // 1. Initialize Subnet & IP Pool
-        Subnet primarySubnet = new Subnet("Computer Lab Subnet", "192.168.1.0/24");
+        Subnet primarySubnet = config.interactiveCli() && primaryIf.isPresent()
+                ? primaryIf.get().subnet()
+                : new Subnet("Computer Lab Subnet", "192.168.1.0/24");
+
         IpPoolService poolService = new IpPoolService(primarySubnet);
-        poolService.reserve(IPAddress.parse("192.168.1.1"), "Default Gateway");
-        auditService.record("system", "RESERVE_IP", "192.168.1.1", "Default Gateway");
+        if (!config.interactiveCli()) {
+            poolService.reserve(IPAddress.parse("192.168.1.1"), "Default Gateway");
+            auditService.record("system", "RESERVE_IP", "192.168.1.1", "Default Gateway");
+        }
         System.out.println("[BOOTSTRAP] Subnet configured: " + primarySubnet);
         System.out.println("            Total usable capacity: " + primarySubnet.getTotalHosts()
-                + ", Available after gateway reservation: " + poolService.getAvailableCount());
+                + ", Available: " + poolService.getAvailableCount());
 
         // 2. Initialize Repositories, Inventory, Device Groups, ARP Parser & Vendor Lookup
         DeviceRepository deviceRepo = new InMemoryDeviceRepository();
@@ -87,22 +100,22 @@ public class NetworkMonitorApplication {
                 + " [" + adminWorkstation.getIpAddress() + " / " + adminWorkstation.getMacAddress()
                 + " | " + vendorLookup.resolveVendor(adminWorkstation.getMacAddress()) + "]");
 
-        // Parse sample ARP snapshot to simulate local LAN neighbor discovery
-        String sampleArpSnapshot = """
-                192.168.1.10          00-1a-2b-3c-4d-5e     dynamic
-                192.168.1.25          08-00-27-aa-bb-cc     dynamic
-                192.168.1.255         ff-ff-ff-ff-ff-ff     static
-                """;
-        Map<IPAddress, MacAddress> parsedArp = arpParser.parse(sampleArpSnapshot);
-        parsedArp.forEach((ip, mac) -> inventoryService.registerOrUpdate(ip, mac, "lan-host-" + ip));
+        if (!config.interactiveCli()) {
+            String sampleArpSnapshot = """
+                    192.168.1.10          00-1a-2b-3c-4d-5e     dynamic
+                    192.168.1.25          08-00-27-aa-bb-cc     dynamic
+                    192.168.1.255         ff-ff-ff-ff-ff-ff     static
+                    """;
+            Map<IPAddress, MacAddress> parsedArp = arpParser.parse(sampleArpSnapshot);
+            parsedArp.forEach((ip, mac) -> inventoryService.registerOrUpdate(ip, mac, "lan-host-" + ip));
+        }
 
-        // 3. Initialize Anomaly Detectors & Monitoring Pipeline
-        PingArpDiscoveryStrategy scannerStrategy = new PingArpDiscoveryStrategy(150, 16);
-        ScanService scanService = new ScanService(scannerStrategy);
+        // 3. Initialize Live OS Discovery, Anomaly Detectors & Monitoring Pipeline
+        ScanService scanService = new ScanService(new LiveArpDiscoveryStrategy());
         List<com.sit.ipmanager.core.port.Detector> detectors = List.of(
                 new DuplicateIpDetector(),
                 new UnknownDeviceDetector(List.of(adminWorkstation.getMacAddress())),
-                new AvailabilityDetector(Duration.ofMinutes(5))
+                new AvailabilityDetector(config.offlineThreshold())
         );
 
         MonitoringService monitoringService = new MonitoringService(scanService, inventoryService, detectors);
@@ -125,8 +138,10 @@ public class NetworkMonitorApplication {
         QueryRecorder queryRecorder = new QueryRecorder(filterEngine, queryLogService);
         DnsCache dnsCache = new DnsCache(512);
         DnsPacketCodec packetCodec = new DnsPacketCodec();
-        ClientRateLimiter rateLimiter = new ClientRateLimiter(20, Duration.ofSeconds(10));
-        BlockResponsePolicy blockResponse = BlockResponsePolicy.sinkhole(IPAddress.parse("192.168.1.2"));
+        ClientRateLimiter rateLimiter = new ClientRateLimiter(config.rateLimitPerWindow(), config.rateLimitWindow());
+        BlockResponsePolicy blockResponse = BlockResponsePolicy.sinkhole(config.sinkholeIp());
+        UpstreamResolver upstreamResolver = UpstreamResolver.single(
+                config.upstreamHost(), config.upstreamPort(), Duration.ofSeconds(2));
 
         Schedule classHours = new Schedule(
                 "sched-lab-hours",
@@ -147,6 +162,34 @@ public class NetworkMonitorApplication {
         System.out.println("[BOOTSTRAP] DNS Filter active (" + ruleService.getAllRules().size()
                 + " rules, schedule active=" + filterActiveNow + ").");
 
+        CategoryClassifier classifier = new CategoryClassifier();
+        UsageLogService usageLogService = new UsageLogService(queryLogService, classifier);
+        ReportService reportService = new ReportService(inventoryService, queryLogService, classifier);
+        CsvReport csvReport = new CsvReport();
+
+        if (config.interactiveCli()) {
+            runInteractiveDaemon(
+                    config,
+                    primarySubnet,
+                    monitoringService,
+                    inventoryService,
+                    ruleService,
+                    queryLogService,
+                    usageLogService,
+                    dnsCache,
+                    packetCodec,
+                    queryRecorder,
+                    blockResponse,
+                    rateLimiter,
+                    upstreamResolver,
+                    reportService,
+                    csvReport,
+                    interfaceInspector,
+                    auditService
+            );
+            return;
+        }
+
         // 5. Run Live Filter, Packet Codec, Rate-Limit & Cache Verification
         System.out.println("\n--- Live DNS Query & Codec Test ---");
         IPAddress clientIp = IPAddress.parse("192.168.1.25");
@@ -163,7 +206,7 @@ public class NetworkMonitorApplication {
                 queryRecorder,
                 blockResponse,
                 rateLimiter,
-                DnsFilterServer.udpForwarder("8.8.8.8", 53, 1500))) {
+                upstreamResolver::forward)) {
             dnsServer.start();
             try (DatagramSocket testClient = new DatagramSocket()) {
                 testClient.setSoTimeout(2000);
@@ -183,10 +226,7 @@ public class NetworkMonitorApplication {
         }
 
         // 6. Generate Structured Network & DNS Usage Report via ReportService + CsvReport
-        CategoryClassifier classifier = new CategoryClassifier();
-        ReportService reportService = new ReportService(inventoryService, queryLogService, classifier);
         Report report = reportService.buildNetworkAndDnsReport(primarySubnet);
-        CsvReport csvReport = new CsvReport();
         System.out.println("\n--- CSV Audit Report Preview ---");
         System.out.print(csvReport.render(report));
 
@@ -198,26 +238,66 @@ public class NetworkMonitorApplication {
         System.out.println("==================================================================");
         System.out.println("   DAEMON INITIALIZATION COMPLETE - SYSTEM OPERATIONAL            ");
         System.out.println("==================================================================");
+        System.out.println("Tip: run with --cli --dns-port=5353 --http-port=8080 for live interactive mode.");
+    }
 
-        boolean interactive = args != null && java.util.Arrays.stream(args)
-                .anyMatch(a -> "--cli".equalsIgnoreCase(a) || "--interactive".equalsIgnoreCase(a));
-        if (interactive) {
+    private static void runInteractiveDaemon(
+            AppConfig config,
+            Subnet primarySubnet,
+            MonitoringService monitoringService,
+            InventoryService inventoryService,
+            RuleService ruleService,
+            QueryLogService queryLogService,
+            UsageLogService usageLogService,
+            DnsCache dnsCache,
+            DnsPacketCodec packetCodec,
+            QueryRecorder queryRecorder,
+            BlockResponsePolicy blockResponse,
+            ClientRateLimiter rateLimiter,
+            UpstreamResolver upstreamResolver,
+            ReportService reportService,
+            CsvReport csvReport,
+            NetworkInterfaceInspector interfaceInspector,
+            AuditService auditService) {
+        try (DnsFilterServer dnsServer = new DnsFilterServer(
+                new InetSocketAddress(config.dnsPort()),
+                packetCodec,
+                queryRecorder,
+                blockResponse,
+                rateLimiter,
+                upstreamResolver::forward);
+             BlockPageServer blockPageServer = new BlockPageServer(config.httpBlockPort())) {
+
+            try {
+                dnsServer.start();
+                System.out.println("[DNS] Listening on UDP port " + dnsServer.getLocalPort()
+                        + " (upstream=" + config.upstreamHost() + ":" + config.upstreamPort()
+                        + ", sinkhole=" + config.sinkholeIp() + ")");
+            } catch (Exception e) {
+                System.out.println("[WARN] Could not bind DNS port " + config.dnsPort() + ": " + e.getMessage());
+            }
+
+            try {
+                blockPageServer.start();
+                System.out.println("[HTTP] Block page server listening on port " + blockPageServer.getPort());
+            } catch (Exception e) {
+                System.out.println("[WARN] Could not bind HTTP port " + config.httpBlockPort() + ": " + e.getMessage());
+            }
+
             CliCommandProcessor cliProcessor = new CliCommandProcessor(
                     primarySubnet,
                     monitoringService,
                     inventoryService,
                     ruleService,
                     queryLogService,
+                    usageLogService,
                     dnsCache,
                     reportService,
                     csvReport,
-                    vendorLookup,
-                    new NetworkInterfaceInspector(),
+                    interfaceInspector,
                     auditService
             );
             new InteractiveCliShell(cliProcessor).runLoop();
-        } else {
-            System.out.println("Tip: run with --cli to enter the interactive command-line shell.");
         }
     }
 

@@ -6,6 +6,8 @@ import com.sit.ipmanager.application.inventory.InventoryService;
 import com.sit.ipmanager.application.monitoring.MonitoringService;
 import com.sit.ipmanager.application.report.ReportService;
 import com.sit.ipmanager.application.security.AuditService;
+import com.sit.ipmanager.application.usage.UsageLogService;
+import com.sit.ipmanager.application.usage.UsageSummary;
 import com.sit.ipmanager.core.alert.Alert;
 import com.sit.ipmanager.core.model.BlockMode;
 import com.sit.ipmanager.core.model.BlockRule;
@@ -13,8 +15,8 @@ import com.sit.ipmanager.core.model.Device;
 import com.sit.ipmanager.core.model.DnsQuery;
 import com.sit.ipmanager.core.model.Subnet;
 import com.sit.ipmanager.core.report.Report;
+import com.sit.ipmanager.core.util.Validators;
 import com.sit.ipmanager.infrastructure.discovery.NetworkInterfaceInspector;
-import com.sit.ipmanager.infrastructure.discovery.VendorLookup;
 import com.sit.ipmanager.infrastructure.dns.DnsCache;
 import com.sit.ipmanager.infrastructure.report.CsvReport;
 
@@ -25,7 +27,7 @@ import java.util.Objects;
 
 /**
  * Parses and executes interactive CLI commands against the live monitoring,
- * DNS filtering, reporting, and audit services.
+ * DNS filtering, usage telemetry, reporting, and audit services.
  */
 public class CliCommandProcessor {
 
@@ -34,10 +36,10 @@ public class CliCommandProcessor {
     private final InventoryService inventoryService;
     private final RuleService ruleService;
     private final QueryLogService queryLogService;
+    private final UsageLogService usageLogService;
     private final DnsCache dnsCache;
     private final ReportService reportService;
     private final CsvReport csvReport;
-    private final VendorLookup vendorLookup;
     private final NetworkInterfaceInspector interfaceInspector;
     private final AuditService auditService;
     private final List<Alert> recentAlerts = new ArrayList<>();
@@ -48,10 +50,10 @@ public class CliCommandProcessor {
             InventoryService inventoryService,
             RuleService ruleService,
             QueryLogService queryLogService,
+            UsageLogService usageLogService,
             DnsCache dnsCache,
             ReportService reportService,
             CsvReport csvReport,
-            VendorLookup vendorLookup,
             NetworkInterfaceInspector interfaceInspector,
             AuditService auditService) {
         this.activeSubnet = Objects.requireNonNull(activeSubnet, "activeSubnet must not be null");
@@ -59,10 +61,10 @@ public class CliCommandProcessor {
         this.inventoryService = Objects.requireNonNull(inventoryService, "inventoryService must not be null");
         this.ruleService = Objects.requireNonNull(ruleService, "ruleService must not be null");
         this.queryLogService = Objects.requireNonNull(queryLogService, "queryLogService must not be null");
+        this.usageLogService = Objects.requireNonNull(usageLogService, "usageLogService must not be null");
         this.dnsCache = Objects.requireNonNull(dnsCache, "dnsCache must not be null");
         this.reportService = Objects.requireNonNull(reportService, "reportService must not be null");
         this.csvReport = Objects.requireNonNull(csvReport, "csvReport must not be null");
-        this.vendorLookup = Objects.requireNonNull(vendorLookup, "vendorLookup must not be null");
         this.interfaceInspector = Objects.requireNonNull(interfaceInspector, "interfaceInspector must not be null");
         this.auditService = Objects.requireNonNull(auditService, "auditService must not be null");
     }
@@ -84,8 +86,10 @@ public class CliCommandProcessor {
             case "devices" -> new CommandOutcome(listDevices(), false);
             case "block" -> new CommandOutcome(addRule(parts, BlockMode.BLOCK), false);
             case "allow" -> new CommandOutcome(addRule(parts, BlockMode.ALLOW), false);
+            case "unblock" -> new CommandOutcome(removeRuleByDomain(parts), false);
             case "rules" -> new CommandOutcome(listRules(), false);
             case "logs" -> new CommandOutcome(listLogs(parts), false);
+            case "stats" -> new CommandOutcome(usageStats(), false);
             case "alerts" -> new CommandOutcome(listAlerts(), false);
             case "report" -> new CommandOutcome(exportReport(parts), false);
             case "status" -> new CommandOutcome(statusSummary(), false);
@@ -101,8 +105,10 @@ public class CliCommandProcessor {
                   devices                Show all tracked devices in the active subnet
                   block <domain>         Add a DNS BLOCK rule for <domain>
                   allow <domain>         Add a DNS ALLOW rule for <domain>
+                  unblock <domain>       Remove all DNS rules matching <domain>
                   rules                  List all active DNS filtering rules
                   logs [limit]           Show recent DNS queries (default 15)
+                  stats                  Show DNS usage summary by category and top domains
                   alerts                 Show alerts raised during monitoring cycles
                   report [file.csv]      Export network & DNS CSV audit report
                   status                 Show daemon metrics and cache statistics
@@ -136,19 +142,7 @@ public class CliCommandProcessor {
 
     private String listDevices() {
         List<Device> devices = inventoryService.getDevicesInSubnet(activeSubnet);
-        if (devices.isEmpty()) {
-            return "(no devices tracked in " + activeSubnet.getCidr() + ")";
-        }
-        StringBuilder sb = new StringBuilder();
-        for (Device d : devices) {
-            sb.append(String.format("  %-15s %-17s %-24s %-8s (%s)%n",
-                    d.getIpAddress(),
-                    d.getMacAddress(),
-                    d.getHostname().isBlank() ? "-" : d.getHostname(),
-                    d.getStatus(),
-                    vendorLookup.resolveVendor(d.getMacAddress())));
-        }
-        return sb.toString().stripTrailing();
+        return CliTableFormatter.formatDevices(devices).stripTrailing();
     }
 
     private String addRule(String[] parts, BlockMode mode) {
@@ -167,16 +161,31 @@ public class CliCommandProcessor {
         }
     }
 
+    private String removeRuleByDomain(String[] parts) {
+        if (parts.length < 2 || parts[1].isBlank()) {
+            return "Usage: unblock <domain>";
+        }
+        String normalized = Validators.normalizeDomain(parts[1]);
+        List<String> matchingIds = ruleService.getAllRules().stream()
+                .filter(r -> r.getDomainPattern().equals(normalized))
+                .map(BlockRule::getId)
+                .toList();
+        if (matchingIds.isEmpty()) {
+            return "No rule found for domain: " + normalized;
+        }
+        int removedCount = 0;
+        for (String id : matchingIds) {
+            if (ruleService.removeRule(id)) {
+                removedCount++;
+            }
+        }
+        dnsCache.invalidate(normalized);
+        auditService.record("cli-admin", "REMOVE_RULE", normalized, "Removed " + removedCount + " rule(s)");
+        return "Removed " + removedCount + " rule(s) for " + normalized;
+    }
+
     private String listRules() {
-        List<BlockRule> rules = ruleService.getAllRules();
-        if (rules.isEmpty()) {
-            return "(no rules configured)";
-        }
-        StringBuilder sb = new StringBuilder();
-        for (BlockRule r : rules) {
-            sb.append(String.format("  %-6s %-28s (%s)%n", r.getMode(), r.getDomainPattern(), r.getComment()));
-        }
-        return sb.toString().stripTrailing();
+        return CliTableFormatter.formatRules(ruleService.getAllRules()).stripTrailing();
     }
 
     private String listLogs(String[] parts) {
@@ -188,25 +197,21 @@ public class CliCommandProcessor {
             }
         }
         List<DnsQuery> queries = queryLogService.getRecentQueries(limit);
-        if (queries.isEmpty()) {
-            return "(no DNS queries logged yet)";
-        }
+        return CliTableFormatter.formatQueries(queries).stripTrailing();
+    }
+
+    private String usageStats() {
+        UsageSummary summary = usageLogService.summarizeRecent(1000, 5);
         StringBuilder sb = new StringBuilder();
-        for (DnsQuery q : queries) {
-            sb.append("  ").append(q).append('\n');
-        }
-        return sb.toString().stripTrailing();
+        sb.append(String.format("Total=%d | Allowed=%d | Blocked=%d (%.1f%%)%n",
+                summary.totalQueries(), summary.allowedQueries(), summary.blockedQueries(), summary.blockedPercentage()));
+        sb.append("Categories: ").append(summary.categoryCounts()).append('\n');
+        sb.append("Top Domains: ").append(summary.topDomains());
+        return sb.toString();
     }
 
     private String listAlerts() {
-        if (recentAlerts.isEmpty()) {
-            return "(no alerts recorded)";
-        }
-        StringBuilder sb = new StringBuilder();
-        for (Alert a : recentAlerts) {
-            sb.append("  ").append(a).append('\n');
-        }
-        return sb.toString().stripTrailing();
+        return CliTableFormatter.formatAlerts(recentAlerts).stripTrailing();
     }
 
     private String exportReport(String[] parts) {
