@@ -28,7 +28,7 @@ class RuleServiceTest {
         assertEquals("ads.example.com", rule.getDomainPattern());
         assertEquals(BlockMode.BLOCK, rule.getMode());
         assertTrue(rule.isEnabled());
-        assertTrue(filterEngine.evaluate("tracker.ads.example.com").isBlocked());
+        assertTrue(filterEngine.evaluate("tracker.ads.example.com").blocked());
         assertEquals(1, ruleService.getAllRules().size());
         assertTrue(ruleService.findById(rule.getId()).isPresent());
     }
@@ -40,27 +40,27 @@ class RuleServiceTest {
 
         assertTrue(ruleService.removeRule(first.getId()));
         assertFalse(ruleService.removeRule(first.getId()));
-        assertFalse(filterEngine.evaluate("social.example.com").isBlocked());
+        assertFalse(filterEngine.evaluate("social.example.com").blocked());
 
         assertTrue(ruleService.removeByDomain("VIDEO.EXAMPLE.COM"));
         assertFalse(ruleService.removeByDomain("unknown.example.com"));
         assertFalse(ruleService.removeByDomain("   "));
-        assertFalse(filterEngine.evaluate("video.example.com").isBlocked());
+        assertFalse(filterEngine.evaluate("video.example.com").blocked());
         assertTrue(ruleService.getAllRules().isEmpty());
     }
 
     @Test
     void setEnabledTogglesRuleInFilterEngine() {
         BlockRule rule = ruleService.addRule("gaming.example.com", BlockMode.BLOCK, "No gaming");
-        assertTrue(filterEngine.evaluate("gaming.example.com").isBlocked());
+        assertTrue(filterEngine.evaluate("gaming.example.com").blocked());
 
         assertTrue(ruleService.setEnabled(rule.getId(), false));
         assertFalse(rule.isEnabled());
-        assertFalse(filterEngine.evaluate("gaming.example.com").isBlocked());
+        assertFalse(filterEngine.evaluate("gaming.example.com").blocked());
 
         assertTrue(ruleService.setEnabled(rule.getId(), true));
         assertTrue(rule.isEnabled());
-        assertTrue(filterEngine.evaluate("gaming.example.com").isBlocked());
+        assertTrue(filterEngine.evaluate("gaming.example.com").blocked());
 
         assertFalse(ruleService.setEnabled("non-existent-id", true));
     }

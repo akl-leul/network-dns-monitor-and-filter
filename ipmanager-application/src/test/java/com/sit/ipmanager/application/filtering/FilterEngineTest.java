@@ -22,8 +22,7 @@ class FilterEngineTest {
     void unmatchedDomainReturnsNoMatch() {
         FilterDecision decision = engine.evaluate("docs.example.com");
 
-        assertFalse(decision.isBlocked());
-        assertEquals(FilterDecision.Outcome.NO_MATCH, decision.outcome());
+        assertFalse(decision.blocked());
         assertEquals("docs.example.com", decision.domain());
         assertNull(decision.matchedRule());
     }
@@ -35,9 +34,9 @@ class FilterEngineTest {
         FilterDecision root = engine.evaluate("example.com");
         FilterDecision sub = engine.evaluate("ADS.Tracking.Example.Com");
 
-        assertTrue(root.isBlocked());
+        assertTrue(root.blocked());
         assertEquals("example.com", root.matchedRule());
-        assertTrue(sub.isBlocked());
+        assertTrue(sub.blocked());
         assertEquals("example.com", sub.matchedRule());
     }
 
@@ -49,11 +48,10 @@ class FilterEngineTest {
         FilterDecision allowed = engine.evaluate("api.docs.example.com");
         FilterDecision blocked = engine.evaluate("ads.example.com");
 
-        assertFalse(allowed.isBlocked());
-        assertEquals(FilterDecision.Outcome.ALLOWED, allowed.outcome());
+        assertFalse(allowed.blocked());
         assertEquals("docs.example.com", allowed.matchedRule());
 
-        assertTrue(blocked.isBlocked());
+        assertTrue(blocked.blocked());
         assertEquals("example.com", blocked.matchedRule());
     }
 
@@ -64,8 +62,7 @@ class FilterEngineTest {
 
         FilterDecision decision = engine.evaluate("sub.example.com");
 
-        assertFalse(decision.isBlocked());
-        assertEquals(FilterDecision.Outcome.ALLOWED, decision.outcome());
+        assertFalse(decision.blocked());
         assertEquals("example.com", decision.matchedRule());
     }
 
@@ -75,7 +72,8 @@ class FilterEngineTest {
         engine.removeRule("ADS.EXAMPLE.COM");
 
         FilterDecision decision = engine.evaluate("ads.example.com");
-        assertEquals(FilterDecision.Outcome.NO_MATCH, decision.outcome());
+        assertFalse(decision.blocked());
+        assertNull(decision.matchedRule());
     }
 
     @Test
