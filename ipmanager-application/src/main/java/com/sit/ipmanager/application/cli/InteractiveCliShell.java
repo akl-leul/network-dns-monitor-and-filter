@@ -31,8 +31,7 @@ public class InteractiveCliShell {
     private static final int LEFT_WIDTH = 108;
     private static final int RIGHT_WIDTH = 66;
     private static final int RIGHT_COL_START = LEFT_WIDTH + 4; // after " | "
-    private static final int BODY_START_ROW = 13;
-    private static final int PANE_ROWS = 26;
+    private static final int PANE_ROWS = 22;
     private static final DateTimeFormatter TIME_FMT =
             DateTimeFormatter.ofPattern("HH:mm:ss").withZone(ZoneId.systemDefault());
 
@@ -42,7 +41,8 @@ public class InteractiveCliShell {
     private final Object renderLock = new Object();
     private volatile String lastOutput = "Type 'help' for commands or 'devices [1]' to inspect a device.";
     private volatile boolean running = true;
-    private volatile int promptRow = BODY_START_ROW + 10;
+    private volatile int bodyStartRow = 18;
+    private volatile int promptRow = 40;
 
     public InteractiveCliShell(CliCommandProcessor processor, InputStream in, PrintStream out) {
         this.processor = Objects.requireNonNull(processor, "processor must not be null");
@@ -104,7 +104,7 @@ public class InteractiveCliShell {
             List<String> leftLines = buildLeftColumn();
             out.print("\u001B[s"); // save cursor at right-pane prompt
             for (int i = 0; i < leftLines.size(); i++) {
-                out.print("\u001B[" + (BODY_START_ROW + i) + ";1H");
+                out.print("\u001B[" + (bodyStartRow + i) + ";1H");
                 out.print(leftLines.get(i));
             }
             out.print("\u001B[u"); // restore cursor to right-pane prompt
@@ -116,6 +116,9 @@ public class InteractiveCliShell {
         synchronized (renderLock) {
             out.print("\u001B[2J\u001B[H");
             printWelcomeBanner();
+            int deviceRows = printDevicesBannerTable();
+            this.bodyStartRow = 13 + deviceRows;
+
             List<String> left = buildLeftColumn();
             List<String> right = buildRightColumn();
 
@@ -134,10 +137,41 @@ public class InteractiveCliShell {
             out.println(DIM + "-".repeat(LEFT_WIDTH) + "-+-" + "-".repeat(RIGHT_WIDTH) + RESET);
 
             // Fixed prompt row inside the right column so output never overlaps it
-            this.promptRow = BODY_START_ROW + PANE_ROWS;
+            this.promptRow = bodyStartRow + PANE_ROWS;
             out.print("\u001B[" + promptRow + ";" + RIGHT_COL_START + "H\u001B[K");
             printPrompt();
         }
+    }
+
+    private int printDevicesBannerTable() {
+        int fullWidth = LEFT_WIDTH + 3 + RIGHT_WIDTH;
+        List<Device> devices = processor.getTrackedDevices();
+        Device selected = processor.getSelectedDevice();
+
+        out.println(ORANGE + "CONNECTED DEVICES (use 'devices [1]' to inspect)" + RESET);
+        out.println(GREEN + String.format("%-4s | %-15s | %-17s | %-34s | %-10s",
+                "#", "IP Address", "MAC Address", "Hostname", "Status") + RESET);
+        out.println(DIM + "-".repeat(fullWidth) + RESET);
+
+        int printed = 3;
+        if (devices.isEmpty()) {
+            out.println("  (no tracked devices in " + processor.getActiveSubnet().getCidr() + ")");
+            printed++;
+        } else {
+            int maxShow = Math.min(devices.size(), 5);
+            for (int i = 0; i < maxShow; i++) {
+                Device d = devices.get(i);
+                boolean isSel = selected != null && selected.getMacAddress().equals(d.getMacAddress());
+                String idx = (isSel ? "*" : " ") + "[" + (i + 1) + "]";
+                String host = d.getHostname().isBlank() ? "-" : padOrFit(d.getHostname(), 34);
+                String color = isSel ? GREEN : RESET;
+                out.println(color + String.format("%-4s | %-15s | %-17s | %-34s | %-10s",
+                        idx, d.getIpAddress(), d.getMacAddress(), host, d.getStatus()) + RESET);
+                printed++;
+            }
+        }
+        out.println(DIM + "-".repeat(fullWidth) + RESET);
+        return printed + 1;
     }
 
     private List<String> buildLeftColumn() {
@@ -207,23 +241,6 @@ public class InteractiveCliShell {
                 boolean isActive = activeCidr.equals(info.subnet().getCidr());
                 String prefix = isActive ? GREEN + "*[" + (i + 1) + "] " : " [" + (i + 1) + "] ";
                 lines.add(prefix + info.subnet().getCidr() + " (" + info.localIp() + ")" + RESET);
-            }
-        }
-        lines.add("");
-
-        List<Device> devices = processor.getTrackedDevices();
-        Device selected = processor.getSelectedDevice();
-
-        lines.add(ORANGE + "Devices (use 'devices [1]' to select):" + RESET);
-        if (devices.isEmpty()) {
-            lines.add("  (no tracked devices)");
-        } else {
-            for (int i = 0; i < Math.min(devices.size(), 5); i++) {
-                Device d = devices.get(i);
-                boolean isSel = selected != null && selected.getMacAddress().equals(d.getMacAddress());
-                String prefix = isSel ? GREEN + "*[" + (i + 1) + "] " : " [" + (i + 1) + "] ";
-                String host = d.getHostname().isBlank() ? d.getMacAddress().toString() : d.getHostname();
-                lines.add(prefix + d.getIpAddress() + " (" + host + ")" + RESET);
             }
         }
         lines.add("");

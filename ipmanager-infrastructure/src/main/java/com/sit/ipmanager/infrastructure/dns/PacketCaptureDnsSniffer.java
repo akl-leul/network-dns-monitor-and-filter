@@ -111,10 +111,12 @@ public class PacketCaptureDnsSniffer implements AutoCloseable {
                 if (evaluator != null) {
                     DnsFilterServer.DnsDecision decision = evaluator.evaluate(clientIp, domain);
                     if (decision instanceof DnsFilterServer.DnsDecision.Sinkhole sinkhole) {
-                        byte[] dnsResp = codec.encodeSinkholeResponse(msg, sinkhole.address(), 60);
+                        byte[] dnsResp = codec.encodeSinkholeResponse(msg, sinkhole.address(), 300);
+                        injectReply(eth, ipv4, udp, dnsResp);
                         injectReply(eth, ipv4, udp, dnsResp);
                     } else if (decision instanceof DnsFilterServer.DnsDecision.NxDomain) {
                         byte[] dnsResp = codec.encodeNxDomainResponse(msg);
+                        injectReply(eth, ipv4, udp, dnsResp);
                         injectReply(eth, ipv4, udp, dnsResp);
                     }
                 } else {
