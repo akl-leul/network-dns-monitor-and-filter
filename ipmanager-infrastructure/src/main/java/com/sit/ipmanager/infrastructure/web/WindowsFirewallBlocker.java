@@ -58,6 +58,40 @@ public final class WindowsFirewallBlocker {
         }
     }
 
+    public static String blockClientIp(String clientIp) {
+        if (!isWindows()) {
+            return "Client cut-off skipped (non-Windows)";
+        }
+        try {
+            String ruleIn = "NDMF_CUTOFF_IN_" + clientIp;
+            String ruleOut = "NDMF_CUTOFF_OUT_" + clientIp;
+            runNetsh(List.of("netsh", "advfirewall", "firewall", "delete", "rule", "name=" + ruleIn));
+            runNetsh(List.of("netsh", "advfirewall", "firewall", "delete", "rule", "name=" + ruleOut));
+            int c1 = runNetsh(List.of("netsh", "advfirewall", "firewall", "add", "rule",
+                    "name=" + ruleIn, "dir=in", "action=block", "remoteip=" + clientIp));
+            int c2 = runNetsh(List.of("netsh", "advfirewall", "firewall", "add", "rule",
+                    "name=" + ruleOut, "dir=out", "action=block", "remoteip=" + clientIp));
+            return (c1 == 0 && c2 == 0)
+                    ? "Device " + clientIp + " cut off via Windows Firewall."
+                    : "Cut-off failed (run PowerShell as Administrator).";
+        } catch (Exception ex) {
+            return "Cut-off failed: " + ex.getMessage();
+        }
+    }
+
+    public static String unblockClientIp(String clientIp) {
+        if (!isWindows()) {
+            return "Restore skipped (non-Windows)";
+        }
+        try {
+            runNetsh(List.of("netsh", "advfirewall", "firewall", "delete", "rule", "name=NDMF_CUTOFF_IN_" + clientIp));
+            runNetsh(List.of("netsh", "advfirewall", "firewall", "delete", "rule", "name=NDMF_CUTOFF_OUT_" + clientIp));
+            return "Restored internet access for " + clientIp + ".";
+        } catch (Exception ex) {
+            return "Restore failed: " + ex.getMessage();
+        }
+    }
+
     private static boolean isWindows() {
         return System.getProperty("os.name", "").toLowerCase().contains("win");
     }

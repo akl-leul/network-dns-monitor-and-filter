@@ -342,6 +342,21 @@ public class NetworkMonitorApplication {
                 authService.createUser("admin", "admin123".toCharArray(), "ADMIN");
             }
             cliProcessor.setAuthService(authService);
+            cliProcessor.setBlockRuleRepository(db.blockRules());
+
+            // Restore persisted rules & recent DNS queries from SQLite
+            db.blockRules().findEnabled().forEach(r ->
+                    ruleService.addRule(r.getDomainPattern(), r.getMode(), r.getComment()));
+            List<DnsQuery> savedQueries = db.dnsQueries().findRecent(500);
+            for (int i = savedQueries.size() - 1; i >= 0; i--) {
+                queryLogService.log(savedQueries.get(i));
+            }
+            queryRecorder.addListener((query, decision) -> {
+                try {
+                    db.dnsQueries().save(query);
+                } catch (Exception ignored) {
+                }
+            });
 
             java.util.function.Consumer<IPAddress> startSnifferForIp = ip -> {
                 PacketCaptureDnsSniffer prev = activeSniffer.getAndSet(null);

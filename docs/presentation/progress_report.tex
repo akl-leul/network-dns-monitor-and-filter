@@ -96,12 +96,12 @@ Network Anomaly Alerting &
 % ==============================================================================
 \newpage
 
-\section{Functionalities Still to be Implemented}
+\section{Completed End-to-End Subsystems}
 \begin{enumerate}
-    \item \textbf{Active Subnet Scanner (\texttt{ArpScanner}, \texttt{PingDetector}):} Sweeps local subnets using parallel ICMP pings and ARP table resolution. \textbf{Data Structure:} A bounded thread pool (\texttt{ThreadPoolExecutor}) backed by an \texttt{ArrayBlockingQueue} to limit concurrent socket tasks and prevent network congestion.
-    \item \textbf{SQLite Persistence Layer (\texttt{SqliteDeviceRepository}, \texttt{SqliteRuleRepository}):} Stores persistent device inventories, rule definitions, and query audit history. \textbf{Data Structure:} B-tree indexed relational tables via JDBC for rapid indexed queries on MAC addresses and timestamps.
-    \item \textbf{Real-Time DNS Interception Server (\texttt{DnsProxyServer}, \texttt{DnsLogParser}):} Listens on UDP port 53 to evaluate queries in real time. \textbf{Data Structure:} A circular FIFO ring buffer (\texttt{ArrayDeque}) holding the last 5,000 queries to prevent unbounded memory growth during high query traffic.
-    \item \textbf{JavaFX User Interface (\texttt{DashboardController}, \texttt{RulesController}):} Provides visual dashboards for live alerts, inventory tables, and filter controls. \textbf{Data Structure:} JavaFX \texttt{ObservableList} wrappers bound to UI table views for reactive, thread-safe UI updates.
+    \item \textbf{Active Subnet Scanner (\texttt{LiveArpDiscoveryStrategy}, \texttt{PingArpDiscoveryStrategy}):} Sweeps local subnets using virtual-thread ICMP pings and OS ARP table resolution, prioritizing Mobile Hotspot and LAN adapters.
+    \item \textbf{SQLite Persistence Layer (\texttt{DatabaseManager}, \texttt{MigrationRunner}, \texttt{Jdbc*Repository}):} Persists device inventories, block rules, DNS queries, alerts, scans, admin accounts, and audit logs across restarts via JDBC and \texttt{V1\_\_init.sql}.
+    \item \textbf{Real-Time DNS Capture \& Blocking (\texttt{DnsFilterServer}, \texttt{PacketCaptureDnsSniffer}, \texttt{WindowsFirewallBlocker}):} Captures live UDP port 53 queries via Npcap/Pcap4J, injects forged DNS sinkhole/NXDOMAIN replies, enforces IP blocks via Windows Firewall, and serves custom HTML block pages on port 80.
+    \item \textbf{Two-Column \texttt{ndmf} CLI \& JavaFX UI (\texttt{InteractiveCliShell}, \texttt{MainApp}):} Provides a live split-pane terminal interface with per-device inspection/cut-off and a full JavaFX 21 desktop UI with CSV/PDF report export.
 \end{enumerate}
 
 \section{Individual Contributions}
@@ -117,7 +117,7 @@ Network Anomaly Alerting &
 \begin{enumerate}
     \item \textbf{Trie vs. Suffix Truncation for Domain Matching (Resolved):} We initially planned a Trie (prefix tree) to match domain blocklists. However, concurrent tree modifications during active DNS lookups introduced severe thread locking overhead, and subdomain edge traversal was overly complex. We replaced the Trie with a \texttt{ConcurrentHashMap} paired with dot-delimited label truncation (\texttt{sub.example.com} $\rightarrow$ \texttt{example.com}), achieving lock-free reads and deterministic $O(\text{labels})$ lookup.
     \item \textbf{Object Allocation Overhead in Subnet Containment (Resolved):} Storing IP addresses as strings or Java \texttt{InetAddress} instances created heavy garbage collection pressure when checking hundreds of addresses during discovery sweeps. We refactored \texttt{IPAddress} to wrap an unsigned 32-bit integer (\texttt{long}), allowing subnet containment to execute via instantaneous bitwise masking (\texttt{\&} and \texttt{\textbar}).
-    \item \textbf{Polymorphic Alert Persistence in SQLite (Unresolved):} Our domain layer uses a polymorphic class hierarchy (\texttt{Alert} sub-classes with distinct network fields). Mapping this hierarchy into relational SQLite storage requires either single-table inheritance with many sparse nullable columns or serializing alert payloads as JSON text. We are currently benchmarking query performance to finalize the persistence schema.
+    \item \textbf{Polymorphic Alert Persistence in SQLite (Resolved):} We resolved polymorphic \texttt{Alert} persistence in \texttt{JdbcAlertRepository} using single-table storage with a typed \texttt{payload\_json} column to reconstruct \texttt{DuplicateIpAlert}, \texttt{UnknownDeviceAlert}, and \texttt{DeviceOfflineAlert} cleanly.
 \end{enumerate}
 
 \section{GitHub Repository}

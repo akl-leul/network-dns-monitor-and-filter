@@ -67,6 +67,11 @@ public class CliCommandProcessor {
     private String captureStatus = "Listening on UDP 5300";
     private java.util.function.Consumer<IPAddress> onSubnetSwitch;
     private java.util.function.Consumer<String> onBlockMessageChange;
+    private com.sit.ipmanager.core.port.BlockRuleRepository blockRuleRepository;
+
+    public void setBlockRuleRepository(com.sit.ipmanager.core.port.BlockRuleRepository blockRuleRepository) {
+        this.blockRuleRepository = blockRuleRepository;
+    }
 
     public void setOnSubnetSwitch(java.util.function.Consumer<IPAddress> onSubnetSwitch) {
         this.onSubnetSwitch = onSubnetSwitch;
@@ -236,6 +241,8 @@ public class CliCommandProcessor {
             case "scan" -> new CommandOutcome(runScan(), false);
             case "devices" -> new CommandOutcome(handleDevicesCommand(parts), false);
             case "device" -> new CommandOutcome(inspectDevice(parts), false);
+            case "cutoff" -> new CommandOutcome(cutoffDevice(parts, true), false);
+            case "restore" -> new CommandOutcome(cutoffDevice(parts, false), false);
             case "block" -> new CommandOutcome(addRule(parts, BlockMode.BLOCK), false);
             case "allow" -> new CommandOutcome(addRule(parts, BlockMode.ALLOW), false);
             case "unblock" -> new CommandOutcome(removeRuleByDomain(parts), false);
@@ -272,9 +279,9 @@ public class CliCommandProcessor {
                 Commands (all <= 54 chars):
                   interfaces          | subnet [N] | subnet <cidr>
                   scan                | devices | devices [N]
-                  device <ip|N>       | alerts | status
-                  block <domain|app>  | allow <domain>
-                  unblock <domain>    | rules
+                  device <ip|N>       | cutoff <N|ip> | restore <N|ip>
+                  alerts | status     | block <domain|app>
+                  allow <domain>      | unblock <domain> | rules
                   apps | websites     | systems
                   block-app <app>     | allow-app <app>
                   block-msg <text>    | ignore / unignore <d>
@@ -481,6 +488,9 @@ public class CliCommandProcessor {
         String comment = parts.length >= 3 ? parts[2].trim() : "Added via CLI";
         try {
             BlockRule rule = ruleService.addRule(domain, mode, comment);
+            if (blockRuleRepository != null) {
+                blockRuleRepository.save(rule);
+            }
             dnsCache.invalidate(domain);
             String fwStatus = mode == BlockMode.BLOCK
                     ? " | " + WindowsFirewallBlocker.blockDomainIps(rule.getDomainPattern())
@@ -493,6 +503,36 @@ public class CliCommandProcessor {
         } catch (IllegalArgumentException e) {
             return "Invalid domain: " + e.getMessage();
         }
+    }
+
+    private String cutoffDevice(String[] parts, boolean block) {
+        if (parts.length < 2 || parts[1].isBlank()) {
+            return "Usage: " + (block ? "cutoff" : "restore") + " <N|ip> (e.g. cutoff [1])";
+        }
+        String target = parts[1].trim();
+        if (target.startsWith("[") && target.endsWith("]") && target.length() >= 3) {
+            target = target.substring(1, target.length() - 1).trim();
+        }
+        List<Device> devices = inventoryService.getDevicesInSubnet(activeSubnet);
+        String ipStr;
+        if (target.chars().allMatch(Character::isDigit) && !target.isEmpty()) {
+            int idx = Integer.parseInt(target);
+            if (idx < 1 || idx > devices.size()) {
+                return "Device [" + idx + "] not found. Valid range: 1.." + devices.size();
+            }
+            ipStr = devices.get(idx - 1).getIpAddress().toString();
+        } else {
+            try {
+                ipStr = IPAddress.parse(target).toString();
+            } catch (RuntimeException ex) {
+                return "Invalid device index or IP: " + target;
+            }
+        }
+        String res = block ? WindowsFirewallBlocker.blockClientIp(ipStr)
+                : WindowsFirewallBlocker.unblockClientIp(ipStr);
+        auditService.record(authenticatedUser != null ? authenticatedUser : "cli-admin",
+                block ? "CUTOFF_DEVICE" : "RESTORE_DEVICE", ipStr, res);
+        return res;
     }
 
     private String setBlockMessage(String rawLine) {
@@ -528,6 +568,9 @@ public class CliCommandProcessor {
         }
         dnsCache.invalidate(normalized);
         WindowsFirewallBlocker.unblockDomainIps(normalized);
+        if (blockRuleRepository != null) {
+            blockRuleRepository.deleteByDomain(normalized);
+        }
         auditService.record("cli-admin", "REMOVE_RULE", normalized, "Removed " + removedCount + " rule(s)");
         return "Removed " + removedCount + " rule(s) for " + normalized;
     }
@@ -572,7 +615,10 @@ public class CliCommandProcessor {
             return "No app matched '" + parts[1].trim() + "'. Run 'apps' to see catalog.";
         }
         matches.forEach(e -> {
-            ruleService.addRule(e.domainPattern(), mode, "App policy: " + e.appName());
+            BlockRule rule = ruleService.addRule(e.domainPattern(), mode, "App policy: " + e.appName());
+            if (blockRuleRepository != null) {
+                blockRuleRepository.save(rule);
+            }
             dnsCache.invalidate(e.domainPattern());
             if (mode == BlockMode.BLOCK) {
                 WindowsFirewallBlocker.blockDomainIps(e.domainPattern());
