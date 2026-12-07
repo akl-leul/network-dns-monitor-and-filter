@@ -31,7 +31,7 @@ public class InteractiveCliShell {
     private static final int LEFT_WIDTH = 122;
     private static final int RIGHT_WIDTH = 58;
     private static final int RIGHT_COL_START = LEFT_WIDTH + 4; // after " | "
-    private static final int PANE_ROWS = 22;
+    private static final int PANE_ROWS = 25;
     private static final DateTimeFormatter TIME_FMT =
             DateTimeFormatter.ofPattern("HH:mm:ss").withZone(ZoneId.systemDefault());
 

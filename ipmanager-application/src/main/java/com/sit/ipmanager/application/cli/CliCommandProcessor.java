@@ -268,19 +268,20 @@ public class CliCommandProcessor {
 
     private String helpText() {
         return """
-                Commands:
-                  interfaces             | subnet [N] | subnet <cidr>
-                  scan                   | devices | devices [N]
-                  device <ip|N>          | alerts | status
-                  block <domain>         | allow <domain>
-                  unblock <domain>       | rules
-                  apps | websites        | systems
-                  block-app <app>        | allow-app <app>
-                  block-msg <text>       | ignore <domain> | unignore <d>
-                  logs [n|clear|filter]  | up | down | top | scroll <dir>
-                  log-add <ip> <domain>  | import-logs <fmt> <p>
-                  stats | report [csv]   | login <u> <p> | logout | whoami
-                  create-admin <u> <p>   | help | exit | quit""";
+                Commands (all <= 54 chars):
+                  interfaces          | subnet [N] | subnet <cidr>
+                  scan                | devices | devices [N]
+                  device <ip|N>       | alerts | status
+                  block <domain|app>  | allow <domain>
+                  unblock <domain>    | rules
+                  apps | websites     | systems
+                  block-app <app>     | allow-app <app>
+                  block-msg <text>    | ignore / unignore <d>
+                  logs [n|clear|flt]  | up | down | top
+                  log-add <ip> <dom>  | import-logs <fmt> <p>
+                  stats | report      | login <u> <p> | logout
+                  whoami              | create-admin <u> <p>
+                  help                | exit | quit""";
     }
 
     private String login(String[] parts) {
