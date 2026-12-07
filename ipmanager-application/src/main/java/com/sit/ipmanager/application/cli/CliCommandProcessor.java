@@ -168,6 +168,10 @@ public class CliCommandProcessor {
         return activeSubnet;
     }
 
+    public List<NetworkInterfaceInspector.InterfaceInfo> getAvailableInterfaces() {
+        return interfaceInspector.listActiveIpv4Interfaces();
+    }
+
     public record CommandOutcome(String output, boolean shouldExit) {}
 
     public CommandOutcome execute(String rawLine) {
@@ -214,7 +218,7 @@ public class CliCommandProcessor {
     private String helpText() {
         return """
                 Commands:
-                  interfaces             | subnet <cidr>
+                  interfaces             | subnet [N] | subnet <cidr>
                   scan                   | devices | devices [N]
                   device <ip|N>          | alerts | status
                   block <domain>         | allow <domain>

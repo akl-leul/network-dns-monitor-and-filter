@@ -32,7 +32,7 @@ public class InteractiveCliShell {
     private static final int RIGHT_WIDTH = 70;
     private static final int RIGHT_COL_START = LEFT_WIDTH + 4; // after " | "
     private static final int BODY_START_ROW = 13;
-    private static final int PANE_ROWS = 24;
+    private static final int PANE_ROWS = 26;
     private static final DateTimeFormatter TIME_FMT =
             DateTimeFormatter.ofPattern("HH:mm:ss").withZone(ZoneId.systemDefault());
 
@@ -171,6 +171,21 @@ public class InteractiveCliShell {
 
     private List<String> buildRightColumn() {
         List<String> lines = new ArrayList<>();
+        var interfaces = processor.getAvailableInterfaces();
+        String activeCidr = processor.getActiveSubnet().getCidr();
+        lines.add(ORANGE + "Networks (use 'subnet [1]' to switch):" + RESET);
+        if (interfaces.isEmpty()) {
+            lines.add("  (no active interfaces)");
+        } else {
+            for (int i = 0; i < Math.min(interfaces.size(), 4); i++) {
+                var info = interfaces.get(i);
+                boolean isActive = activeCidr.equals(info.subnet().getCidr());
+                String prefix = isActive ? GREEN + "*[" + (i + 1) + "] " : " [" + (i + 1) + "] ";
+                lines.add(prefix + info.subnet().getCidr() + " (" + info.localIp() + ")" + RESET);
+            }
+        }
+        lines.add("");
+
         List<Device> devices = processor.getTrackedDevices();
         Device selected = processor.getSelectedDevice();
 
