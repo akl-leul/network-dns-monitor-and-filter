@@ -31,6 +31,7 @@ import com.sit.ipmanager.infrastructure.logparser.CsvLogParser;
 import com.sit.ipmanager.infrastructure.logparser.DnsmasqLogParser;
 import com.sit.ipmanager.infrastructure.logparser.SquidLogParser;
 import com.sit.ipmanager.infrastructure.report.CsvReport;
+import com.sit.ipmanager.infrastructure.web.WindowsFirewallBlocker;
 
 import java.nio.file.Path;
 import java.util.ArrayList;
@@ -481,8 +482,14 @@ public class CliCommandProcessor {
         try {
             BlockRule rule = ruleService.addRule(domain, mode, comment);
             dnsCache.invalidate(domain);
+            String fwStatus = mode == BlockMode.BLOCK
+                    ? " | " + WindowsFirewallBlocker.blockDomainIps(rule.getDomainPattern())
+                    : "";
+            if (mode == BlockMode.ALLOW) {
+                WindowsFirewallBlocker.unblockDomainIps(rule.getDomainPattern());
+            }
             auditService.record("cli-admin", "ADD_" + mode.name() + "_RULE", domain, comment);
-            return mode + " rule added: " + rule.getDomainPattern() + " (id=" + rule.getId() + ")";
+            return mode + " rule added: " + rule.getDomainPattern() + fwStatus;
         } catch (IllegalArgumentException e) {
             return "Invalid domain: " + e.getMessage();
         }
@@ -520,6 +527,7 @@ public class CliCommandProcessor {
             }
         }
         dnsCache.invalidate(normalized);
+        WindowsFirewallBlocker.unblockDomainIps(normalized);
         auditService.record("cli-admin", "REMOVE_RULE", normalized, "Removed " + removedCount + " rule(s)");
         return "Removed " + removedCount + " rule(s) for " + normalized;
     }
@@ -566,6 +574,11 @@ public class CliCommandProcessor {
         matches.forEach(e -> {
             ruleService.addRule(e.domainPattern(), mode, "App policy: " + e.appName());
             dnsCache.invalidate(e.domainPattern());
+            if (mode == BlockMode.BLOCK) {
+                WindowsFirewallBlocker.blockDomainIps(e.domainPattern());
+            } else {
+                WindowsFirewallBlocker.unblockDomainIps(e.domainPattern());
+            }
         });
         return mode + " rules applied for " + matches.size() + " domain(s) matching '" + parts[1].trim() + "'.";
     }

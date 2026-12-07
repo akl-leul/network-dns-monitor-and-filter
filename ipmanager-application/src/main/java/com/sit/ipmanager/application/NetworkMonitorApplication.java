@@ -314,9 +314,12 @@ public class NetworkMonitorApplication {
             } catch (Exception ignored) {
             }
 
+            String blockPageStatus;
             try {
                 blockPageServer.start();
-            } catch (Exception ignored) {
+                blockPageStatus = "BlockPage HTTP:" + blockPageServer.getPort() + " ACTIVE";
+            } catch (Exception e) {
+                blockPageStatus = "BlockPage HTTP:" + config.httpBlockPort() + " FAILED (" + e.getMessage() + ")";
             }
 
             CliCommandProcessor cliProcessor = new CliCommandProcessor(
@@ -354,6 +357,7 @@ public class NetworkMonitorApplication {
             };
 
             startSnifferForIp.accept(primaryLocalIp);
+            cliProcessor.setCaptureStatus(cliProcessor.getCaptureStatus() + " | " + blockPageStatus);
             cliProcessor.setOnSubnetSwitch(startSnifferForIp);
             cliProcessor.setOnBlockMessageChange(blockPageServer::setCustomMessage);
             monitoringService.addListener(new MonitoringListener() {
