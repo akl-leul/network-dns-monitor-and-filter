@@ -144,9 +144,9 @@ public class InteractiveCliShell {
         List<DnsQuery> queries = processor.getLiveQueries(PANE_ROWS);
         if (queries.isEmpty()) {
             lines.add(padRight("(no live DNS queries yet)", LEFT_WIDTH));
-            lines.add(DIM + padRight("Port 53 is held by Windows SharedAccess (ICS).", LEFT_WIDTH) + RESET);
-            lines.add(DIM + padRight("Listening on UDP 5300. Use Npcap/WinDivert or", LEFT_WIDTH) + RESET);
-            lines.add(DIM + padRight("'log-add <ip> <domain>' / 'import-logs' to test.", LEFT_WIDTH) + RESET);
+            lines.add(DIM + padRight(processor.getCaptureStatus(), LEFT_WIDTH) + RESET);
+            lines.add(DIM + padRight("Install Npcap (npcap.com) for automatic port 53,", LEFT_WIDTH) + RESET);
+            lines.add(DIM + padRight("or use 'log-add <ip> <domain>' to test live.", LEFT_WIDTH) + RESET);
         } else {
             for (DnsQuery q : queries) {
                 String time = TIME_FMT.format(q.getTimestamp());

@@ -40,6 +40,7 @@ import com.sit.ipmanager.infrastructure.dns.DnsFilterServer;
 import com.sit.ipmanager.infrastructure.dns.DnsMessage;
 import com.sit.ipmanager.infrastructure.dns.DnsPacketCodec;
 import com.sit.ipmanager.infrastructure.dns.DnsQuestion;
+import com.sit.ipmanager.infrastructure.dns.PacketCaptureDnsSniffer;
 import com.sit.ipmanager.infrastructure.dns.UpstreamResolver;
 import com.sit.ipmanager.infrastructure.persistence.DatabaseManager;
 import com.sit.ipmanager.infrastructure.persistence.InMemoryDeviceRepository;
@@ -182,9 +183,13 @@ public class NetworkMonitorApplication {
         CsvReport csvReport = new CsvReport();
 
         if (config.interactiveCli()) {
+            IPAddress primaryLocalIp = primaryIf
+                    .map(NetworkInterfaceInspector.InterfaceInfo::localIp)
+                    .orElse(config.sinkholeIp());
             runInteractiveDaemon(
                     config,
                     primarySubnet,
+                    primaryLocalIp,
                     monitoringService,
                     inventoryService,
                     ruleService,
@@ -267,6 +272,7 @@ public class NetworkMonitorApplication {
     private static void runInteractiveDaemon(
             AppConfig config,
             Subnet primarySubnet,
+            IPAddress primaryLocalIp,
             MonitoringService monitoringService,
             InventoryService inventoryService,
             RuleService ruleService,
@@ -298,7 +304,9 @@ public class NetworkMonitorApplication {
                 dnsEvaluator,
                 rateLimiter,
                 upstreamResolver::forward);
-             BlockPageServer blockPageServer = new BlockPageServer(config.httpBlockPort())) {
+             BlockPageServer blockPageServer = new BlockPageServer(config.httpBlockPort());
+             PacketCaptureDnsSniffer sniffer = new PacketCaptureDnsSniffer(
+                     primaryLocalIp, packetCodec, queryRecorder::recordEvaluation)) {
 
             try {
                 dnsServer.start();
@@ -330,8 +338,32 @@ public class NetworkMonitorApplication {
                 authService.createUser("admin", "admin123".toCharArray(), "ADMIN");
             }
             cliProcessor.setAuthService(authService);
+            sniffer.start();
+            cliProcessor.setCaptureStatus(sniffer.getStatusMessage());
+            monitoringService.addListener(new MonitoringListener() {
+                @Override
+                public void onAlertsRaised(List<Alert> alerts) {
+                    cliProcessor.recordAlerts(alerts);
+                }
+            });
             monitoringService.runMonitoringCycle(primarySubnet);
-            new InteractiveCliShell(cliProcessor).runLoop();
+            java.util.concurrent.ScheduledExecutorService bgScanner =
+                    java.util.concurrent.Executors.newSingleThreadScheduledExecutor(r -> {
+                        Thread t = new Thread(r, "ndmf-bg-scanner");
+                        t.setDaemon(true);
+                        return t;
+                    });
+            bgScanner.scheduleAtFixedRate(() -> {
+                try {
+                    monitoringService.runMonitoringCycle(cliProcessor.getActiveSubnet());
+                } catch (Exception ignored) {
+                }
+            }, 15, 15, java.util.concurrent.TimeUnit.SECONDS);
+            try {
+                new InteractiveCliShell(cliProcessor).runLoop();
+            } finally {
+                bgScanner.shutdownNow();
+            }
         }
     }
 

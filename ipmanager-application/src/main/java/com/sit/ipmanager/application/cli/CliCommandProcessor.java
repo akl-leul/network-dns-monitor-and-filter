@@ -62,6 +62,7 @@ public class CliCommandProcessor {
     private String authenticatedUser;
     private Device selectedDevice;
     private String liveFeedFilter = "";
+    private String captureStatus = "Listening on UDP 5300";
 
     public CliCommandProcessor(
             Subnet activeSubnet,
@@ -122,6 +123,23 @@ public class CliCommandProcessor {
 
     public String getLiveFeedFilter() {
         return liveFeedFilter;
+    }
+
+    public void setCaptureStatus(String captureStatus) {
+        if (captureStatus != null && !captureStatus.isBlank()) {
+            this.captureStatus = captureStatus;
+        }
+    }
+
+    public String getCaptureStatus() {
+        return captureStatus;
+    }
+
+    public synchronized void recordAlerts(List<Alert> alerts) {
+        if (alerts != null && !alerts.isEmpty()) {
+            recentAlerts.clear();
+            recentAlerts.addAll(alerts);
+        }
     }
 
     public List<Device> getTrackedDevices() {
