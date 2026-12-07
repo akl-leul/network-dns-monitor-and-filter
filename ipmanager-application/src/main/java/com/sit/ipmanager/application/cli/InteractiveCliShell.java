@@ -28,11 +28,11 @@ public class InteractiveCliShell {
     private static final String ORANGE = "\u001B[38;5;208m";
     private static final String DIM = "\u001B[90m";
     private static final String RESET = "\u001B[0m";
-    private static final int LEFT_WIDTH = 66;
-    private static final int RIGHT_WIDTH = 64;
+    private static final int LEFT_WIDTH = 76;
+    private static final int RIGHT_WIDTH = 68;
     private static final int RIGHT_COL_START = LEFT_WIDTH + 4; // after " | "
     private static final int BODY_START_ROW = 12;
-    private static final int PANE_ROWS = 22;
+    private static final int PANE_ROWS = 24;
     private static final DateTimeFormatter TIME_FMT =
             DateTimeFormatter.ofPattern("HH:mm:ss").withZone(ZoneId.systemDefault());
 
@@ -152,10 +152,14 @@ public class InteractiveCliShell {
                 String time = TIME_FMT.format(q.getTimestamp());
                 String app = processor.resolveAppName(q.getDomain());
                 String tag = q.isBlocked() ? "BLOCKED" : "ALLOWED";
-                String raw = String.format("%s %-15s %-18s %-10s %s",
-                        time, q.getClientIp(), truncate(q.getDomain(), 18), truncate(app, 10), tag);
+                String raw = time + " " + q.getClientIp() + " " + q.getDomain() + " [" + app + "] " + tag;
                 String color = q.isBlocked() ? ORANGE : GREEN;
-                lines.add(color + padRight(raw, LEFT_WIDTH) + RESET);
+                for (String wrapped : wrapText(raw, LEFT_WIDTH)) {
+                    if (lines.size() >= PANE_ROWS) {
+                        break;
+                    }
+                    lines.add(color + padRight(wrapped, LEFT_WIDTH) + RESET);
+                }
             }
         }
         while (lines.size() < PANE_ROWS) {
@@ -178,16 +182,18 @@ public class InteractiveCliShell {
                 boolean isSel = selected != null && selected.getMacAddress().equals(d.getMacAddress());
                 String prefix = isSel ? GREEN + "*[" + (i + 1) + "] " : " [" + (i + 1) + "] ";
                 String host = d.getHostname().isBlank() ? d.getMacAddress().toString() : d.getHostname();
-                lines.add(truncate(prefix + d.getIpAddress() + " (" + host + ")" + RESET, RIGHT_WIDTH + 10));
+                lines.add(prefix + d.getIpAddress() + " (" + host + ")" + RESET);
             }
         }
         lines.add("");
         lines.add(ORANGE + "Command Output:" + RESET);
         for (String outLine : lastOutput.split("\\R")) {
-            if (lines.size() >= PANE_ROWS - 1) {
-                break;
+            for (String wrapped : wrapText(outLine, RIGHT_WIDTH)) {
+                if (lines.size() >= PANE_ROWS - 1) {
+                    break;
+                }
+                lines.add(wrapped);
             }
-            lines.add(truncate(outLine, RIGHT_WIDTH));
         }
         while (lines.size() < PANE_ROWS - 1) {
             lines.add("");
@@ -205,17 +211,24 @@ public class InteractiveCliShell {
 
     private static String padRight(String text, int width) {
         String clean = text == null ? "" : text;
-        if (clean.length() > width) {
-            return clean.substring(0, width - 3) + "...";
+        if (clean.length() >= width) {
+            return clean.substring(0, width);
         }
         return clean + " ".repeat(width - clean.length());
     }
 
-    private static String truncate(String text, int max) {
-        if (text == null) {
-            return "";
+    private static List<String> wrapText(String text, int width) {
+        if (text == null || text.isEmpty()) {
+            return List.of("");
         }
-        return text.length() <= max ? text : text.substring(0, max - 3) + "...";
+        List<String> out = new ArrayList<>();
+        int idx = 0;
+        while (idx < text.length()) {
+            int end = Math.min(idx + width, text.length());
+            out.add(text.substring(idx, end));
+            idx = end;
+        }
+        return out;
     }
 
     private void printWelcomeBanner() {

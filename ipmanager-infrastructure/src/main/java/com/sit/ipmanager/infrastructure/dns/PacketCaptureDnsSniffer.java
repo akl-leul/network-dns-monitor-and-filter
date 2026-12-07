@@ -6,17 +6,24 @@ import org.pcap4j.core.PcapAddress;
 import org.pcap4j.core.PcapHandle;
 import org.pcap4j.core.PcapNetworkInterface;
 import org.pcap4j.core.Pcaps;
+import org.pcap4j.packet.EthernetPacket;
 import org.pcap4j.packet.IpV4Packet;
+import org.pcap4j.packet.IpV4Rfc791Tos;
 import org.pcap4j.packet.Packet;
 import org.pcap4j.packet.UdpPacket;
+import org.pcap4j.packet.UnknownPacket;
+import org.pcap4j.packet.namednumber.IpNumber;
+import org.pcap4j.packet.namednumber.IpVersion;
+import org.pcap4j.packet.namednumber.UdpPort;
 import java.net.Inet4Address;
 import java.util.Objects;
 import java.util.concurrent.atomic.AtomicBoolean;
 
 /**
- * Packet-level DNS sniffer using Npcap/libpcap (Pcap4J) to capture live UDP port 53
- * queries on a local adapter (such as Windows Mobile Hotspot 192.168.137.1) even when
- * Windows SharedAccess (ICS) holds the UDP socket on port 53.
+ * Packet-level DNS sniffer and sinkhole injector using Npcap/libpcap (Pcap4J).
+ * Captures live UDP port 53 queries on a local adapter (e.g. 192.168.137.1) even when
+ * Windows SharedAccess (ICS) holds port 53, and injects forged DNS sinkhole/NXDOMAIN
+ * responses for blocked domains/apps so client devices are blocked immediately.
  */
 public class PacketCaptureDnsSniffer implements AutoCloseable {
 
@@ -27,6 +34,7 @@ public class PacketCaptureDnsSniffer implements AutoCloseable {
 
     private final IPAddress targetInterfaceIp;
     private final DnsPacketCodec codec;
+    private final DnsFilterServer.QueryEvaluator evaluator;
     private final CapturedQueryListener listener;
     private final AtomicBoolean running = new AtomicBoolean(false);
     private volatile String statusMessage = "Not started";
@@ -37,8 +45,17 @@ public class PacketCaptureDnsSniffer implements AutoCloseable {
             IPAddress targetInterfaceIp,
             DnsPacketCodec codec,
             CapturedQueryListener listener) {
+        this(targetInterfaceIp, codec, null, listener);
+    }
+
+    public PacketCaptureDnsSniffer(
+            IPAddress targetInterfaceIp,
+            DnsPacketCodec codec,
+            DnsFilterServer.QueryEvaluator evaluator,
+            CapturedQueryListener listener) {
         this.targetInterfaceIp = Objects.requireNonNull(targetInterfaceIp, "targetInterfaceIp must not be null");
         this.codec = Objects.requireNonNull(codec, "codec must not be null");
+        this.evaluator = evaluator;
         this.listener = Objects.requireNonNull(listener, "listener must not be null");
     }
 
@@ -52,10 +69,10 @@ public class PacketCaptureDnsSniffer implements AutoCloseable {
                 statusMessage = "Npcap interface not found for " + targetInterfaceIp;
                 return false;
             }
-            handle = nif.openLive(65536, PcapNetworkInterface.PromiscuousMode.PROMISCUOUS, 50);
+            handle = nif.openLive(65536, PcapNetworkInterface.PromiscuousMode.PROMISCUOUS, 20);
             handle.setFilter("udp dst port 53", BpfProgram.BpfCompileMode.OPTIMIZE);
             running.set(true);
-            statusMessage = "Npcap live capture active on " + targetInterfaceIp + " (UDP 53)";
+            statusMessage = "Npcap live capture + blocking active on " + targetInterfaceIp + " (UDP 53)";
 
             captureThread = new Thread(this::captureLoop, "ndmf-pcap-dns-sniffer");
             captureThread.setDaemon(true);
@@ -77,6 +94,7 @@ public class PacketCaptureDnsSniffer implements AutoCloseable {
                 if (packet == null) {
                     continue;
                 }
+                EthernetPacket eth = packet.get(EthernetPacket.class);
                 IpV4Packet ipv4 = packet.get(IpV4Packet.class);
                 UdpPacket udp = packet.get(UdpPacket.class);
                 if (ipv4 == null || udp == null || udp.getPayload() == null) {
@@ -88,10 +106,67 @@ public class PacketCaptureDnsSniffer implements AutoCloseable {
                     continue;
                 }
                 IPAddress clientIp = IPAddress.parse(ipv4.getHeader().getSrcAddr().getHostAddress());
-                listener.onDnsQuery(clientIp, msg.primaryDomain());
+                String domain = msg.primaryDomain();
+
+                if (evaluator != null) {
+                    DnsFilterServer.DnsDecision decision = evaluator.evaluate(clientIp, domain);
+                    if (decision instanceof DnsFilterServer.DnsDecision.Sinkhole sinkhole) {
+                        byte[] dnsResp = codec.encodeSinkholeResponse(msg, sinkhole.address(), 60);
+                        injectReply(eth, ipv4, udp, dnsResp);
+                    } else if (decision instanceof DnsFilterServer.DnsDecision.NxDomain) {
+                        byte[] dnsResp = codec.encodeNxDomainResponse(msg);
+                        injectReply(eth, ipv4, udp, dnsResp);
+                    }
+                } else {
+                    listener.onDnsQuery(clientIp, domain);
+                }
             } catch (Exception ignored) {
                 // Ignore malformed packets or transient timeout ticks
             }
+        }
+    }
+
+    private void injectReply(EthernetPacket eth, IpV4Packet ipv4, UdpPacket udp, byte[] dnsResp) {
+        if (eth == null || handle == null || !handle.isOpen()) {
+            return;
+        }
+        try {
+            Inet4Address srcIp = ipv4.getHeader().getDstAddr();
+            Inet4Address dstIp = ipv4.getHeader().getSrcAddr();
+            UdpPort srcPort = udp.getHeader().getDstPort();
+            UdpPort dstPort = udp.getHeader().getSrcPort();
+
+            UnknownPacket.Builder dnsPayload = new UnknownPacket.Builder().rawData(dnsResp);
+            UdpPacket.Builder udpBuilder = new UdpPacket.Builder()
+                    .srcPort(srcPort)
+                    .dstPort(dstPort)
+                    .srcAddr(srcIp)
+                    .dstAddr(dstIp)
+                    .correctChecksumAtBuild(true)
+                    .correctLengthAtBuild(true)
+                    .payloadBuilder(dnsPayload);
+
+            IpV4Packet.Builder ipBuilder = new IpV4Packet.Builder()
+                    .version(IpVersion.IPV4)
+                    .tos(IpV4Rfc791Tos.newInstance((byte) 0))
+                    .ttl((byte) 64)
+                    .protocol(IpNumber.UDP)
+                    .srcAddr(srcIp)
+                    .dstAddr(dstIp)
+                    .correctChecksumAtBuild(true)
+                    .correctLengthAtBuild(true)
+                    .payloadBuilder(udpBuilder);
+
+            EthernetPacket reply = new EthernetPacket.Builder()
+                    .srcAddr(eth.getHeader().getDstAddr())
+                    .dstAddr(eth.getHeader().getSrcAddr())
+                    .type(eth.getHeader().getType())
+                    .payloadBuilder(ipBuilder)
+                    .paddingAtBuild(true)
+                    .build();
+
+            handle.sendPacket(reply);
+        } catch (Exception ignored) {
         }
     }
 

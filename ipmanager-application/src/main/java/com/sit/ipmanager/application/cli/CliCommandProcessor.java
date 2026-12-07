@@ -63,6 +63,11 @@ public class CliCommandProcessor {
     private Device selectedDevice;
     private String liveFeedFilter = "";
     private String captureStatus = "Listening on UDP 5300";
+    private java.util.function.Consumer<IPAddress> onSubnetSwitch;
+
+    public void setOnSubnetSwitch(java.util.function.Consumer<IPAddress> onSubnetSwitch) {
+        this.onSubnetSwitch = onSubnetSwitch;
+    }
 
     public CliCommandProcessor(
             Subnet activeSubnet,
@@ -136,9 +141,18 @@ public class CliCommandProcessor {
     }
 
     public synchronized void recordAlerts(List<Alert> alerts) {
-        if (alerts != null && !alerts.isEmpty()) {
-            recentAlerts.clear();
-            recentAlerts.addAll(alerts);
+        if (alerts == null || alerts.isEmpty()) {
+            return;
+        }
+        for (Alert alert : alerts) {
+            boolean alreadyExists = recentAlerts.stream()
+                    .anyMatch(a -> a.getType() == alert.getType() && a.getMessage().equals(alert.getMessage()));
+            if (!alreadyExists) {
+                recentAlerts.add(0, alert);
+            }
+        }
+        while (recentAlerts.size() > 100) {
+            recentAlerts.remove(recentAlerts.size() - 1);
         }
     }
 
@@ -268,32 +282,57 @@ public class CliCommandProcessor {
             return "No active non-loopback IPv4 interfaces found.";
         }
         StringBuilder sb = new StringBuilder();
-        for (NetworkInterfaceInspector.InterfaceInfo info : ifs) {
-            sb.append(String.format("  %-12s %-15s subnet=%s mac=%s%n",
-                    info.name(),
+        for (int i = 0; i < ifs.size(); i++) {
+            NetworkInterfaceInspector.InterfaceInfo info = ifs.get(i);
+            sb.append(String.format("[%d] %-15s subnet=%-18s %s%n",
+                    i + 1,
                     info.localIp(),
                     info.subnet().getCidr(),
-                    info.macAddress().map(Object::toString).orElse("N/A")));
+                    info.displayName()));
         }
         return sb.toString().stripTrailing();
     }
 
     private String switchSubnet(String[] parts) {
         if (parts.length < 2 || parts[1].isBlank()) {
-            return "Active subnet: " + activeSubnet + "\nUsage: subnet <cidr> (e.g. subnet 192.168.137.0/24)";
+            return "Active subnet: " + activeSubnet + "\nUsage: subnet <cidr|N> (run 'interfaces' to see N)";
+        }
+        String target = parts[1].trim();
+        if (target.startsWith("[") && target.endsWith("]") && target.length() >= 3) {
+            target = target.substring(1, target.length() - 1).trim();
         }
         try {
-            this.activeSubnet = new Subnet("Custom Subnet", parts[1].trim());
-            return "Switched active subnet to " + activeSubnet + ". Run 'scan' to discover hosts.";
+            IPAddress interfaceIp = null;
+            if (target.chars().allMatch(Character::isDigit) && !target.isEmpty()) {
+                List<NetworkInterfaceInspector.InterfaceInfo> ifs = interfaceInspector.listActiveIpv4Interfaces();
+                int idx = Integer.parseInt(target);
+                if (idx < 1 || idx > ifs.size()) {
+                    return "Interface [" + idx + "] not found. Run 'interfaces'.";
+                }
+                NetworkInterfaceInspector.InterfaceInfo chosen = ifs.get(idx - 1);
+                this.activeSubnet = chosen.subnet();
+                interfaceIp = chosen.localIp();
+            } else {
+                this.activeSubnet = new Subnet("Custom Subnet", target);
+                interfaceIp = interfaceInspector.listActiveIpv4Interfaces().stream()
+                        .filter(i -> activeSubnet.contains(i.localIp()))
+                        .map(NetworkInterfaceInspector.InterfaceInfo::localIp)
+                        .findFirst()
+                        .orElse(null);
+            }
+            if (onSubnetSwitch != null && interfaceIp != null) {
+                onSubnetSwitch.accept(interfaceIp);
+            }
+            runScan();
+            return "Switched to " + activeSubnet + " (" + captureStatus + ")";
         } catch (RuntimeException ex) {
-            return "Invalid CIDR: " + ex.getMessage();
+            return "Invalid subnet/index: " + ex.getMessage();
         }
     }
 
     private String runScan() {
         MonitoringService.CycleSummary summary = monitoringService.runMonitoringCycle(activeSubnet);
-        recentAlerts.clear();
-        recentAlerts.addAll(summary.alerts());
+        recordAlerts(summary.alerts());
         return "Scan complete for " + activeSubnet.getCidr()
                 + ": devices=" + summary.devicesInSubnet().size()
                 + ", alerts=" + summary.alerts().size();

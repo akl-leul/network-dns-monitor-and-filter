@@ -288,15 +288,18 @@ public class NetworkMonitorApplication {
             CsvReport csvReport,
             NetworkInterfaceInspector interfaceInspector,
             AuditService auditService) {
+        final java.util.concurrent.atomic.AtomicReference<IPAddress> activeSinkholeIp =
+                new java.util.concurrent.atomic.AtomicReference<>(primaryLocalIp);
         DnsFilterServer.QueryEvaluator dnsEvaluator = (srcIp, domain) -> {
             FilterDecision decision = queryRecorder.recordEvaluation(srcIp, domain);
-            DnsAnswer answer = blockResponse.answer(decision);
-            return switch (answer.kind()) {
-                case SINKHOLE -> new DnsFilterServer.DnsDecision.Sinkhole(answer.address());
-                case NXDOMAIN -> new DnsFilterServer.DnsDecision.NxDomain();
-                case FORWARD -> new DnsFilterServer.DnsDecision.Forward();
-            };
+            if (decision.blocked()) {
+                return new DnsFilterServer.DnsDecision.Sinkhole(activeSinkholeIp.get());
+            }
+            return new DnsFilterServer.DnsDecision.Forward();
         };
+
+        final java.util.concurrent.atomic.AtomicReference<PacketCaptureDnsSniffer> activeSniffer =
+                new java.util.concurrent.atomic.AtomicReference<>();
 
         try (DnsFilterServer dnsServer = new DnsFilterServer(
                 new InetSocketAddress(config.dnsPort()),
@@ -304,9 +307,7 @@ public class NetworkMonitorApplication {
                 dnsEvaluator,
                 rateLimiter,
                 upstreamResolver::forward);
-             BlockPageServer blockPageServer = new BlockPageServer(config.httpBlockPort());
-             PacketCaptureDnsSniffer sniffer = new PacketCaptureDnsSniffer(
-                     primaryLocalIp, packetCodec, queryRecorder::recordEvaluation)) {
+             BlockPageServer blockPageServer = new BlockPageServer(config.httpBlockPort())) {
 
             try {
                 dnsServer.start();
@@ -338,8 +339,22 @@ public class NetworkMonitorApplication {
                 authService.createUser("admin", "admin123".toCharArray(), "ADMIN");
             }
             cliProcessor.setAuthService(authService);
-            sniffer.start();
-            cliProcessor.setCaptureStatus(sniffer.getStatusMessage());
+
+            java.util.function.Consumer<IPAddress> startSnifferForIp = ip -> {
+                PacketCaptureDnsSniffer prev = activeSniffer.getAndSet(null);
+                if (prev != null) {
+                    prev.close();
+                }
+                activeSinkholeIp.set(ip);
+                PacketCaptureDnsSniffer next = new PacketCaptureDnsSniffer(
+                        ip, packetCodec, dnsEvaluator, queryRecorder::recordEvaluation);
+                next.start();
+                activeSniffer.set(next);
+                cliProcessor.setCaptureStatus(next.getStatusMessage());
+            };
+
+            startSnifferForIp.accept(primaryLocalIp);
+            cliProcessor.setOnSubnetSwitch(startSnifferForIp);
             monitoringService.addListener(new MonitoringListener() {
                 @Override
                 public void onAlertsRaised(List<Alert> alerts) {
@@ -363,6 +378,10 @@ public class NetworkMonitorApplication {
                 new InteractiveCliShell(cliProcessor).runLoop();
             } finally {
                 bgScanner.shutdownNow();
+                PacketCaptureDnsSniffer s = activeSniffer.getAndSet(null);
+                if (s != null) {
+                    s.close();
+                }
             }
         }
     }
