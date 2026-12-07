@@ -18,9 +18,9 @@ import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.TimeUnit;
 
 /**
- * Interactive two-column REPL shell:
+ * Fullscreen-aware two-column REPL shell:
  * Left column shows live DNS log activity; right column shows numbered devices,
- * selected device details, command output, and the interactive prompt.
+ * selected device details, command output, and the interactive prompt inside the right pane.
  */
 public class InteractiveCliShell {
 
@@ -28,8 +28,10 @@ public class InteractiveCliShell {
     private static final String ORANGE = "\u001B[38;5;208m";
     private static final String DIM = "\u001B[90m";
     private static final String RESET = "\u001B[0m";
-    private static final int LEFT_WIDTH = 52;
-    private static final int RIGHT_WIDTH = 56;
+    private static final int LEFT_WIDTH = 60;
+    private static final int RIGHT_WIDTH = 64;
+    private static final int RIGHT_COL_START = LEFT_WIDTH + 4; // after " | "
+    private static final int BODY_START_ROW = 12;
     private static final DateTimeFormatter TIME_FMT =
             DateTimeFormatter.ofPattern("HH:mm:ss").withZone(ZoneId.systemDefault());
 
@@ -39,6 +41,7 @@ public class InteractiveCliShell {
     private final Object renderLock = new Object();
     private volatile String lastOutput = "Type 'help' for commands or 'devices [1]' to inspect a device.";
     private volatile boolean running = true;
+    private volatile int promptRow = BODY_START_ROW + 10;
 
     public InteractiveCliShell(CliCommandProcessor processor, InputStream in, PrintStream out) {
         this.processor = Objects.requireNonNull(processor, "processor must not be null");
@@ -51,15 +54,12 @@ public class InteractiveCliShell {
     }
 
     public void runLoop() {
-        ScheduledExecutorService refresher = null;
-        if (System.console() != null) {
-            refresher = Executors.newSingleThreadScheduledExecutor(r -> {
-                Thread t = new Thread(r, "ndmf-live-feed");
-                t.setDaemon(true);
-                return t;
-            });
-            refresher.scheduleAtFixedRate(this::refreshLeftPaneIfIdle, 2, 2, TimeUnit.SECONDS);
-        }
+        ScheduledExecutorService refresher = Executors.newSingleThreadScheduledExecutor(r -> {
+            Thread t = new Thread(r, "ndmf-live-feed");
+            t.setDaemon(true);
+            return t;
+        });
+        refresher.scheduleAtFixedRate(this::refreshLeftPaneIfIdle, 2, 2, TimeUnit.SECONDS);
 
         renderScreen();
         BufferedReader reader = new BufferedReader(new InputStreamReader(in, StandardCharsets.UTF_8));
@@ -79,7 +79,8 @@ public class InteractiveCliShell {
                 if (outcome.shouldExit()) {
                     running = false;
                     synchronized (renderLock) {
-                        out.println("\n" + ORANGE + outcome.output() + RESET);
+                        out.print("\u001B[" + (BODY_START_ROW + 20) + ";1H\n" + ORANGE + outcome.output() + RESET + "\n");
+                        out.flush();
                     }
                     break;
                 }
@@ -90,9 +91,7 @@ public class InteractiveCliShell {
             }
         } finally {
             running = false;
-            if (refresher != null) {
-                refresher.shutdownNow();
-            }
+            refresher.shutdownNow();
         }
     }
 
@@ -102,26 +101,23 @@ public class InteractiveCliShell {
         }
         synchronized (renderLock) {
             List<String> leftLines = buildLeftColumn();
-            out.print("\u001B[s"); // save cursor
-            int startRow = 11;
+            out.print("\u001B[s"); // save cursor at right-pane prompt
             for (int i = 0; i < leftLines.size(); i++) {
-                out.print("\u001B[" + (startRow + i) + ";1H");
+                out.print("\u001B[" + (BODY_START_ROW + i) + ";1H");
                 out.print(leftLines.get(i));
             }
-            out.print("\u001B[u"); // restore cursor
+            out.print("\u001B[u"); // restore cursor to right-pane prompt
             out.flush();
         }
     }
 
     private void renderScreen() {
         synchronized (renderLock) {
-            if (System.console() != null) {
-                out.print("\u001B[2J\u001B[H");
-            }
+            out.print("\u001B[2J\u001B[H");
             printWelcomeBanner();
             List<String> left = buildLeftColumn();
             List<String> right = buildRightColumn();
-            int rows = Math.max(left.size(), right.size());
+            int rows = Math.max(left.size(), right.size() + 2);
 
             out.println(GREEN + padRight("LIVE DNS LOGS (who accesses what)", LEFT_WIDTH)
                     + ORANGE + " | "
@@ -134,13 +130,17 @@ public class InteractiveCliShell {
                 out.println(l + ORANGE + " | " + RESET + r);
             }
             out.println(DIM + "-".repeat(LEFT_WIDTH) + "-+-" + "-".repeat(RIGHT_WIDTH) + RESET);
+
+            // Position the prompt inside the right column right below Command Output
+            this.promptRow = BODY_START_ROW + right.size() + 1;
+            out.print("\u001B[" + promptRow + ";" + RIGHT_COL_START + "H");
             printPrompt();
         }
     }
 
     private List<String> buildLeftColumn() {
         List<String> lines = new ArrayList<>();
-        List<DnsQuery> queries = processor.getLiveQueries(14);
+        List<DnsQuery> queries = processor.getLiveQueries(16);
         if (queries.isEmpty()) {
             lines.add(padRight("(no live DNS queries yet)", LEFT_WIDTH));
             lines.add(padRight("Waiting for client DNS traffic...", LEFT_WIDTH));
@@ -153,7 +153,7 @@ public class InteractiveCliShell {
                 lines.add(color + padRight(raw, LEFT_WIDTH) + RESET);
             }
         }
-        while (lines.size() < 12) {
+        while (lines.size() < 16) {
             lines.add(padRight("", LEFT_WIDTH));
         }
         return lines;
