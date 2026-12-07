@@ -62,6 +62,7 @@ public class CliCommandProcessor {
     private String authenticatedUser;
     private Device selectedDevice;
     private String liveFeedFilter = "";
+    private int liveFeedOffset = 0;
     private String captureStatus = "Listening on UDP 5300";
     private java.util.function.Consumer<IPAddress> onSubnetSwitch;
 
@@ -103,21 +104,38 @@ public class CliCommandProcessor {
     }
 
     public List<DnsQuery> getLiveQueries(int limit) {
-        List<DnsQuery> all = queryLogService.getRecentQueries(Math.max(limit * 3, 100));
+        List<DnsQuery> all = queryLogService.getRecentQueries(500);
+        List<DnsQuery> filtered;
         if (liveFeedFilter == null || liveFeedFilter.isBlank()) {
-            return all.stream().limit(limit).toList();
+            filtered = all;
+        } else {
+            String f = liveFeedFilter.toLowerCase();
+            filtered = all.stream()
+                    .filter(q -> {
+                        if ("blocked".equals(f)) return q.isBlocked();
+                        if ("allowed".equals(f)) return !q.isBlocked();
+                        return q.getDomain().contains(f)
+                                || q.getClientIp().toString().contains(f)
+                                || resolveAppName(q.getDomain()).toLowerCase().contains(f);
+                    })
+                    .toList();
         }
-        String f = liveFeedFilter.toLowerCase();
-        return all.stream()
-                .filter(q -> {
-                    if ("blocked".equals(f)) return q.isBlocked();
-                    if ("allowed".equals(f)) return !q.isBlocked();
-                    return q.getDomain().contains(f)
-                            || q.getClientIp().toString().contains(f)
-                            || resolveAppName(q.getDomain()).toLowerCase().contains(f);
-                })
-                .limit(limit)
-                .toList();
+        int maxOffset = Math.max(0, filtered.size() - limit);
+        if (liveFeedOffset > maxOffset) {
+            liveFeedOffset = maxOffset;
+        }
+        return filtered.stream().skip(liveFeedOffset).limit(limit).toList();
+    }
+
+    public int getLiveFeedOffset() {
+        return liveFeedOffset;
+    }
+
+    public String scrollLiveFeed(int delta) {
+        liveFeedOffset = Math.max(0, liveFeedOffset + delta);
+        return liveFeedOffset == 0
+                ? "Live feed at top (newest)."
+                : "Scrolled live feed to offset " + liveFeedOffset + " ('top' to return).";
     }
 
     public String resolveAppName(String domain) {
@@ -212,6 +230,10 @@ public class CliCommandProcessor {
             case "ignore" -> new CommandOutcome(addIgnore(parts), false);
             case "unignore" -> new CommandOutcome(removeIgnore(parts), false);
             case "logs" -> new CommandOutcome(handleLogsCommand(parts), false);
+            case "up", "prev" -> new CommandOutcome(scrollLiveFeed(-10), false);
+            case "down", "next" -> new CommandOutcome(scrollLiveFeed(10), false);
+            case "top", "live" -> new CommandOutcome(scrollLiveFeed(-Integer.MAX_VALUE / 2), false);
+            case "scroll" -> new CommandOutcome(handleScrollCommand(parts), false);
             case "log-add", "simulate" -> new CommandOutcome(simulateLog(parts), false);
             case "import-logs" -> new CommandOutcome(importLogs(parts), false);
             case "stats" -> new CommandOutcome(usageStats(), false);
@@ -237,10 +259,10 @@ public class CliCommandProcessor {
                   apps | websites        | systems
                   block-app <app>        | allow-app <app>
                   ignore <domain>        | unignore <domain>
-                  logs [n|clear|filter]  | log-add <ip> <domain>
-                  import-logs <fmt> <p>  | stats | report [csv]
-                  login <u> <p> | logout | whoami | create-admin <u> <p>
-                  help                   | exit | quit""";
+                  logs [n|clear|filter]  | up | down | top | scroll <dir>
+                  log-add <ip> <domain>  | import-logs <fmt> <p>
+                  stats | report [csv]   | login <u> <p> | logout | whoami
+                  create-admin <u> <p>   | help | exit | quit""";
     }
 
     private String login(String[] parts) {
@@ -521,6 +543,27 @@ public class CliCommandProcessor {
         return ignoreListService.remove(parts[1].trim())
                 ? "Removed from system ignore list: " + parts[1].trim()
                 : "Not in ignore list: " + parts[1].trim();
+    }
+
+    private String handleScrollCommand(String[] parts) {
+        if (parts.length < 2 || parts[1].isBlank()) {
+            return "Usage: up | down | top | scroll <up|down|top|N>";
+        }
+        String arg = parts[1].trim().toLowerCase();
+        return switch (arg) {
+            case "up" -> scrollLiveFeed(-10);
+            case "down" -> scrollLiveFeed(10);
+            case "top" -> scrollLiveFeed(-Integer.MAX_VALUE / 2);
+            default -> {
+                try {
+                    int pos = Math.max(0, Integer.parseInt(arg));
+                    liveFeedOffset = pos;
+                    yield "Scrolled live feed to offset " + liveFeedOffset + ".";
+                } catch (NumberFormatException ex) {
+                    yield "Usage: up | down | top | scroll <up|down|top|N>";
+                }
+            }
+        };
     }
 
     private String handleLogsCommand(String[] parts) {

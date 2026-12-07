@@ -120,7 +120,8 @@ public class InteractiveCliShell {
             List<String> right = buildRightColumn();
 
             String filterTag = processor.getLiveFeedFilter().isBlank() ? "" : " [filter: " + processor.getLiveFeedFilter() + "]";
-            out.println(GREEN + padRight("LIVE DNS & APP FEED" + filterTag, LEFT_WIDTH)
+            String scrollTag = processor.getLiveFeedOffset() > 0 ? " [offset: " + processor.getLiveFeedOffset() + "]" : "";
+            out.println(GREEN + padRight("LIVE DNS & APP FEED" + filterTag + scrollTag + " ('up'/'down'/'top')", LEFT_WIDTH)
                     + ORANGE + " | "
                     + GREEN + "INTERACTIVE CONTROL (" + processor.getActiveSubnet().getCidr() + ")" + RESET);
             out.println(DIM + "-".repeat(LEFT_WIDTH) + "-+-" + "-".repeat(RIGHT_WIDTH) + RESET);
