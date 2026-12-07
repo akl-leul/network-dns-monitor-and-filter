@@ -43,6 +43,52 @@ public class DnsPacketCodec {
         return new DnsMessage(txId, flags, questions);
     }
 
+    /** Extracts IPv4 A-record addresses from the Answer section of a DNS response packet. */
+    public List<String> extractAnswerIpv4s(byte[] packet) {
+        if (packet == null || packet.length < HEADER_SIZE) {
+            return List.of();
+        }
+        try {
+            ByteBuffer buf = ByteBuffer.wrap(packet);
+            buf.getShort(); // txId
+            buf.getShort(); // flags
+            int qdCount = buf.getShort() & 0xFFFF;
+            int anCount = buf.getShort() & 0xFFFF;
+            buf.getShort(); // nsCount
+            buf.getShort(); // arCount
+
+            for (int i = 0; i < qdCount; i++) {
+                readName(buf);
+                if (buf.remaining() < 4) return List.of();
+                buf.getShort(); // qtype
+                buf.getShort(); // qclass
+            }
+
+            List<String> ips = new ArrayList<>();
+            for (int i = 0; i < anCount; i++) {
+                readName(buf);
+                if (buf.remaining() < 10) break;
+                int type = buf.getShort() & 0xFFFF;
+                buf.getShort(); // class
+                buf.getInt();   // ttl
+                int rdLength = buf.getShort() & 0xFFFF;
+                if (buf.remaining() < rdLength) break;
+                if (type == DnsQuestion.TYPE_A && rdLength == 4) {
+                    int b0 = buf.get() & 0xFF;
+                    int b1 = buf.get() & 0xFF;
+                    int b2 = buf.get() & 0xFF;
+                    int b3 = buf.get() & 0xFF;
+                    ips.add(b0 + "." + b1 + "." + b2 + "." + b3);
+                } else {
+                    buf.position(buf.position() + rdLength);
+                }
+            }
+            return ips;
+        } catch (Exception ex) {
+            return List.of();
+        }
+    }
+
     public byte[] encodeQuery(int transactionId, String domain, int qtype) {
         Objects.requireNonNull(domain, "domain must not be null");
         try {

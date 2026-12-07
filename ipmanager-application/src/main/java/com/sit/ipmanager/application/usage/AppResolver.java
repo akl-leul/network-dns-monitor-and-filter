@@ -3,6 +3,11 @@ package com.sit.ipmanager.application.usage;
 import com.sit.ipmanager.core.model.AppCatalogEntry;
 import com.sit.ipmanager.core.model.UsageCategory;
 import com.sit.ipmanager.core.util.Validators;
+import java.io.BufferedReader;
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.InputStreamReader;
+import java.nio.charset.StandardCharsets;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -24,6 +29,16 @@ public class AppResolver {
     }
 
     private void loadDefaults() {
+        try (InputStream in = AppResolver.class.getResourceAsStream("/data/app_catalog.csv")) {
+            if (in != null) {
+                loadFromCsv(in);
+                if (!catalog.isEmpty()) {
+                    return;
+                }
+            }
+        } catch (IOException ignored) {
+            // Fall back to minimal built-in defaults below
+        }
         register(new AppCatalogEntry("youtube.com", "YouTube", UsageCategory.STREAMING));
         register(new AppCatalogEntry("googlevideo.com", "YouTube", UsageCategory.STREAMING));
         register(new AppCatalogEntry("netflix.com", "Netflix", UsageCategory.STREAMING));
@@ -35,14 +50,50 @@ public class AppResolver {
         register(new AppCatalogEntry("cdninstagram.com", "Instagram", UsageCategory.SOCIAL_MEDIA));
         register(new AppCatalogEntry("ig.me", "Instagram", UsageCategory.SOCIAL_MEDIA));
         register(new AppCatalogEntry("fbcdn.net", "Instagram/Facebook", UsageCategory.SOCIAL_MEDIA));
-        register(new AppCatalogEntry("whatsapp.net", "WhatsApp", UsageCategory.SOCIAL_MEDIA));
-        register(new AppCatalogEntry("whatsapp.com", "WhatsApp", UsageCategory.SOCIAL_MEDIA));
-        register(new AppCatalogEntry("dns.google", "Google DNS", UsageCategory.OTHER));
-        register(new AppCatalogEntry("googleapis.com", "Google", UsageCategory.PRODUCTIVITY));
-        register(new AppCatalogEntry("gstatic.com", "Google", UsageCategory.OTHER));
-        register(new AppCatalogEntry("in-addr.arpa", "System/PTR", UsageCategory.OTHER));
-        register(new AppCatalogEntry("mshome.net", "Local/mDNS", UsageCategory.OTHER));
+        register(new AppCatalogEntry("whatsapp.net", "WhatsApp", UsageCategory.COMMUNICATION));
+        register(new AppCatalogEntry("whatsapp.com", "WhatsApp", UsageCategory.COMMUNICATION));
+        register(new AppCatalogEntry("chatgpt.com", "ChatGPT", UsageCategory.AI));
+        register(new AppCatalogEntry("openai.com", "ChatGPT", UsageCategory.AI));
+        register(new AppCatalogEntry("claude.ai", "Claude", UsageCategory.AI));
+        register(new AppCatalogEntry("gemini.google.com", "Google Gemini", UsageCategory.AI));
         register(new AppCatalogEntry("steampowered.com", "Steam", UsageCategory.GAMING));
+    }
+
+    private void loadFromCsv(InputStream in) throws IOException {
+        try (BufferedReader reader = new BufferedReader(new InputStreamReader(in, StandardCharsets.UTF_8))) {
+            String line;
+            while ((line = reader.readLine()) != null) {
+                String trimmed = line.trim();
+                if (trimmed.isEmpty() || trimmed.startsWith("#") || trimmed.startsWith("domain_pattern,")) {
+                    continue;
+                }
+                String[] cols = trimmed.split(",", 3);
+                if (cols.length < 3) {
+                    continue;
+                }
+                String domain = cols[0].trim();
+                String appName = cols[1].trim();
+                UsageCategory category = parseCategory(cols[2].trim());
+                if (!domain.isEmpty() && !appName.isEmpty()) {
+                    register(new AppCatalogEntry(domain, appName, category));
+                }
+            }
+        }
+    }
+
+    private static UsageCategory parseCategory(String raw) {
+        try {
+            return UsageCategory.valueOf(raw.toUpperCase());
+        } catch (IllegalArgumentException ex) {
+            return UsageCategory.OTHER;
+        }
+    }
+
+    public long countDistinctApps() {
+        return catalog.values().stream()
+                .map(AppCatalogEntry::appName)
+                .distinct()
+                .count();
     }
 
     public void register(AppCatalogEntry entry) {

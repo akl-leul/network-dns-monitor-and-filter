@@ -1,13 +1,2298 @@
 domain_pattern,app_name,category
-youtube.com,YouTube,STREAMING
-googlevideo.com,YouTube,STREAMING
-netflix.com,Netflix,STREAMING
-github.com,GitHub,PRODUCTIVITY
-stackoverflow.com,Stack Overflow,PRODUCTIVITY
-docs.google.com,Google Docs,EDUCATION
-wikipedia.org,Wikipedia,EDUCATION
-facebook.com,Facebook,SOCIAL_MEDIA
+chatgpt.com,ChatGPT,AI
+openai.com,ChatGPT,AI
+oaistatic.com,ChatGPT,AI
+oaiusercontent.com,ChatGPT,AI
+chat.openai.com,ChatGPT,AI
+claude.ai,Claude,AI
+anthropic.com,Claude,AI
+gemini.google.com,Google Gemini,AI
+aistudio.google.com,Google Gemini,AI
+bard.google.com,Google Gemini,AI
+generativelanguage.googleapis.com,Google Gemini,AI
+notebooklm.google.com,NotebookLM,AI
+perplexity.ai,Perplexity,AI
+pplx.ai,Perplexity,AI
+grok.com,Grok,AI
+x.ai,Grok,AI
+copilot.microsoft.com,Microsoft Copilot,AI
+bing.com,Microsoft Copilot,AI
+deepseek.com,DeepSeek,AI
+chat.deepseek.com,DeepSeek,AI
+meta.ai,Meta AI,AI
+mistral.ai,Mistral Le Chat,AI
+chat.mistral.ai,Mistral Le Chat,AI
+cohere.com,Cohere,AI
+cohere.ai,Cohere,AI
+huggingface.co,Hugging Face,AI
+hf.co,Hugging Face,AI
+midjourney.com,Midjourney,AI
+stability.ai,Stability AI,AI
+dreamstudio.ai,Stability AI,AI
+runwayml.com,Runway,AI
+elevenlabs.io,ElevenLabs,AI
+suno.com,Suno,AI
+suno.ai,Suno,AI
+udio.com,Udio,AI
+character.ai,Character.AI,AI
+poe.com,Poe,AI
+cursor.com,Cursor,AI
+cursor.sh,Cursor,AI
+windsurf.com,Windsurf,AI
+codeium.com,Windsurf,AI
+githubcopilot.com,GitHub Copilot,AI
+v0.dev,v0 by Vercel,AI
+bolt.new,Bolt.new,AI
+lovable.dev,Lovable,AI
+devin.ai,Devin,AI
+cognition.ai,Devin,AI
+groq.com,Groq,AI
+together.ai,Together AI,AI
+together.xyz,Together AI,AI
+fireworks.ai,Fireworks AI,AI
+replicate.com,Replicate,AI
+fal.ai,Fal.ai,AI
+civitai.com,Civitai,AI
+leonardo.ai,Leonardo.ai,AI
+ideogram.ai,Ideogram,AI
+klingai.com,Kling AI,AI
+pika.art,Pika,AI
+lumalabs.ai,Luma Dream Machine,AI
+heygen.com,HeyGen,AI
+synthesia.io,Synthesia,AI
+descript.com,Descript,AI
+otter.ai,Otter.ai,AI
+fireflies.ai,Fireflies.ai,AI
+fathom.video,Fathom,AI
+quillbot.com,QuillBot,AI
+jasper.ai,Jasper,AI
+copy.ai,Copy.ai,AI
+writesonic.com,Writesonic,AI
+you.com,You.com,AI
+phind.com,Phind,AI
+kagi.com,Kagi,AI
+pi.ai,Pi AI,AI
+inflection.ai,Pi AI,AI
+qwen.ai,Qwen,AI
+qwenlm.ai,Qwen,AI
+kimi.moonshot.cn,Kimi,AI
+moonshot.cn,Kimi,AI
+doubao.com,Doubao,AI
+yiyan.baidu.com,Ernie Bot,AI
+manus.im,Manus,AI
+openrouter.ai,OpenRouter,AI
+ollama.com,Ollama,AI
+ollama.ai,Ollama,AI
+lmstudio.ai,LM Studio,AI
+langchain.com,LangChain,AI
+smith.langchain.com,LangChain,AI
+llamaindex.ai,LlamaIndex,AI
+wandb.ai,Weights & Biases,AI
+kaggle.com,Kaggle,AI
+scale.com,Scale AI,AI
+harvey.ai,Harvey,AI
+glean.com,Glean,AI
+tabnine.com,Tabnine,AI
+sourcegraph.com,Sourcegraph Cody,AI
+continue.dev,Continue,AI
+aider.chat,Aider,AI
+cline.bot,Cline,AI
+augmentcode.com,Augment Code,AI
+poolside.ai,Poolside,AI
+magic.dev,Magic.dev,AI
+replit.com,Replit Agent,AI
+repl.co,Replit Agent,AI
+blackbox.ai,Blackbox AI,AI
+perchance.org,Perchance,AI
+janitorai.com,JanitorAI,AI
+chai.ml,Chai AI,AI
+chai-research.com,Chai AI,AI
+replika.com,Replika,AI
+replika.ai,Replika,AI
+talkie-ai.com,Talkie,AI
+crushon.ai,CrushOn AI,AI
+gamma.app,Gamma,AI
+tome.app,Tome,AI
+beautiful.ai,Beautiful.ai,AI
+pitch.com,Pitch,AI
+deepl.com,DeepL,AI
+wordtune.com,Wordtune,AI
+rytr.me,Rytr,AI
+anyword.com,Anyword,AI
+sudowrite.com,Sudowrite,AI
+novelai.net,NovelAI,AI
+nightcafe.studio,NightCafe,AI
+playground.com,Playground AI,AI
+playgroundai.com,Playground AI,AI
+clipdrop.co,Clipdrop,AI
+photoroom.com,Photoroom,AI
+remove.bg,Remove.bg,AI
+magnific.ai,Magnific AI,AI
+krea.ai,Krea AI,AI
+recraft.ai,Recraft,AI
+blackforestlabs.ai,Flux / Black Forest Labs,AI
+bfl.ml,Flux / Black Forest Labs,AI
+higgsfield.ai,Higgsfield,AI
+vidu.studio,Vidu,AI
+vidu.com,Vidu,AI
+hailuoai.video,Hailuo AI,AI
+minimaxi.com,Hailuo AI,AI
+d-id.com,D-ID,AI
+murf.ai,Murf AI,AI
+play.ht,PlayHT,AI
+speechify.com,Speechify,AI
+aiva.ai,AIVA,AI
+boomy.com,Boomy,AI
+lalal.ai,Lalal.ai,AI
+consensus.app,Consensus,AI
+elicit.com,Elicit,AI
+elicit.org,Elicit,AI
+scite.ai,Scite,AI
+connectedpapers.com,Connected Papers,AI
+humata.ai,Humata,AI
+chatpdf.com,ChatPDF,AI
+julius.ai,Julius AI,AI
+rows.com,Rows AI,AI
+zapier.com,Zapier Central,AI
+relevanceai.com,Relevance AI,AI
+dify.ai,Dify,AI
+flowiseai.com,Flowise,AI
+crewai.com,CrewAI,AI
+n8n.io,n8n AI,AI
+modal.com,Modal,AI
+baseten.co,Baseten,AI
+anyscale.com,Anyscale,AI
+runpod.io,RunPod,AI
+lambdalabs.com,Lambda Labs,AI
+lambda.ai,Lambda Labs,AI
+cerebras.ai,Cerebras,AI
+sambanova.ai,SambaNova,AI
+deepgram.com,Deepgram,AI
+assemblyai.com,AssemblyAI,AI
+gladia.io,Gladia,AI
+pinecone.io,Pinecone,AI
+weaviate.io,Weaviate,AI
+qdrant.tech,Qdrant,AI
+trychroma.com,Chroma,AI
+milvus.io,Milvus,AI
+zilliz.com,Milvus,AI
+roboflow.com,Roboflow,AI
+labelbox.com,Labelbox,AI
+ultralytics.com,Ultralytics,AI
+clarifai.com,Clarifai,AI
+snorkel.ai,Snorkel AI,AI
+datarobot.com,DataRobot,AI
+h2o.ai,H2O.ai,AI
+databricks.com,Databricks,AI
+palantir.com,Palantir,AI
+c3.ai,C3.ai,AI
+sierra.ai,Sierra AI,AI
+decagon.ai,Decagon,AI
+ada.cx,Ada AI,AI
 instagram.com,Instagram,SOCIAL_MEDIA
+cdninstagram.com,Instagram,SOCIAL_MEDIA
+ig.me,Instagram,SOCIAL_MEDIA
+fbcdn.net,Instagram/Facebook,SOCIAL_MEDIA
+facebook.com,Facebook,SOCIAL_MEDIA
+fb.com,Facebook,SOCIAL_MEDIA
+fbsbx.com,Facebook,SOCIAL_MEDIA
+messenger.com,Facebook,SOCIAL_MEDIA
 tiktok.com,TikTok,SOCIAL_MEDIA
+tiktokcdn.com,TikTok,SOCIAL_MEDIA
+tiktokv.com,TikTok,SOCIAL_MEDIA
+musical.ly,TikTok,SOCIAL_MEDIA
+byteoversea.com,TikTok,SOCIAL_MEDIA
+snapchat.com,Snapchat,SOCIAL_MEDIA
+snap.com,Snapchat,SOCIAL_MEDIA
+sc-cdn.net,Snapchat,SOCIAL_MEDIA
+snapkit.com,Snapchat,SOCIAL_MEDIA
+x.com,X (Twitter),SOCIAL_MEDIA
+twitter.com,X (Twitter),SOCIAL_MEDIA
+twimg.com,X (Twitter),SOCIAL_MEDIA
+t.co,X (Twitter),SOCIAL_MEDIA
+threads.net,Threads,SOCIAL_MEDIA
+bsky.app,Bluesky,SOCIAL_MEDIA
+bsky.social,Bluesky,SOCIAL_MEDIA
+mastodon.social,Mastodon,SOCIAL_MEDIA
+joinmastodon.org,Mastodon,SOCIAL_MEDIA
+reddit.com,Reddit,SOCIAL_MEDIA
+redd.it,Reddit,SOCIAL_MEDIA
+redditstatic.com,Reddit,SOCIAL_MEDIA
+redditmedia.com,Reddit,SOCIAL_MEDIA
+pinterest.com,Pinterest,SOCIAL_MEDIA
+pinimg.com,Pinterest,SOCIAL_MEDIA
+linkedin.com,LinkedIn,SOCIAL_MEDIA
+licdn.com,LinkedIn,SOCIAL_MEDIA
+tumblr.com,Tumblr,SOCIAL_MEDIA
+quora.com,Quora,SOCIAL_MEDIA
+vk.com,VK,SOCIAL_MEDIA
+ok.ru,Odnoklassniki,SOCIAL_MEDIA
+weibo.com,Weibo,SOCIAL_MEDIA
+xiaohongshu.com,Xiaohongshu,SOCIAL_MEDIA
+douyin.com,Douyin,SOCIAL_MEDIA
+kuaishou.com,Kuaishou,SOCIAL_MEDIA
+bereal.com,BeReal,SOCIAL_MEDIA
+lemon8-app.com,Lemon8,SOCIAL_MEDIA
+clubhouse.com,Clubhouse,SOCIAL_MEDIA
+nextdoor.com,Nextdoor,SOCIAL_MEDIA
+meetup.com,Meetup,SOCIAL_MEDIA
+flickr.com,Flickr,SOCIAL_MEDIA
+deviantart.com,DeviantArt,SOCIAL_MEDIA
+behance.net,Behance,SOCIAL_MEDIA
+dribbble.com,Dribbble,SOCIAL_MEDIA
+artstation.com,ArtStation,SOCIAL_MEDIA
+pixiv.net,Pixiv,SOCIAL_MEDIA
+imgur.com,Imgur,SOCIAL_MEDIA
+9gag.com,9GAG,SOCIAL_MEDIA
+ifunny.co,iFunny,SOCIAL_MEDIA
+tinder.com,Tinder,SOCIAL_MEDIA
+gotinder.com,Tinder,SOCIAL_MEDIA
+bumble.com,Bumble,SOCIAL_MEDIA
+hinge.co,Hinge,SOCIAL_MEDIA
+grindr.com,Grindr,SOCIAL_MEDIA
+badoo.com,Badoo,SOCIAL_MEDIA
+okcupid.com,OkCupid,SOCIAL_MEDIA
+match.com,Match,SOCIAL_MEDIA
+pof.com,Plenty of Fish,SOCIAL_MEDIA
+feeld.co,Feeld,SOCIAL_MEDIA
+rayatheapp.com,Raya,SOCIAL_MEDIA
+tagged.com,Tagged,SOCIAL_MEDIA
+mewe.com,MeWe,SOCIAL_MEDIA
+gab.com,Gab,SOCIAL_MEDIA
+truthsocial.com,Truth Social,SOCIAL_MEDIA
+parler.com,Parler,SOCIAL_MEDIA
+locals.com,Rumble Social,SOCIAL_MEDIA
+minds.com,Minds,SOCIAL_MEDIA
+diasporafoundation.org,Diaspora,SOCIAL_MEDIA
+pixelfed.org,Pixelfed,SOCIAL_MEDIA
+lemmy.ml,Lemmy,SOCIAL_MEDIA
+join-lemmy.org,Lemmy,SOCIAL_MEDIA
+kbin.social,Kbin,SOCIAL_MEDIA
+hivesocial.app,Hive Social,SOCIAL_MEDIA
+yubo.live,Yubo,SOCIAL_MEDIA
+getwinkapp.com,Wink,SOCIAL_MEDIA
+locket.camera,Locket,SOCIAL_MEDIA
+vsco.co,VSCO,SOCIAL_MEDIA
+500px.com,500px,SOCIAL_MEDIA
+unsplash.com,Unsplash,SOCIAL_MEDIA
+pexels.com,Pexels,SOCIAL_MEDIA
+goodreads.com,Goodreads,SOCIAL_MEDIA
+letterboxd.com,Letterboxd,SOCIAL_MEDIA
+last.fm,Last.fm,SOCIAL_MEDIA
+myanimelist.net,MyAnimeList,SOCIAL_MEDIA
+anilist.co,AniList,SOCIAL_MEDIA
+fandom.com,Fandom,SOCIAL_MEDIA
+wattpad.com,Wattpad,SOCIAL_MEDIA
+archiveofourown.org,Archive of Our Own,SOCIAL_MEDIA
+fanfiction.net,FanFiction.net,SOCIAL_MEDIA
+aminoapps.com,Amino,SOCIAL_MEDIA
+tellonym.me,Tellonym,SOCIAL_MEDIA
+ngl.link,NGL,SOCIAL_MEDIA
+sarahah.com,Sarahah,SOCIAL_MEDIA
+ask.fm,Ask.fm,SOCIAL_MEDIA
+yikyak.com,Yik Yak,SOCIAL_MEDIA
+whisper.sh,Whisper,SOCIAL_MEDIA
+teamblind.com,Blind,SOCIAL_MEDIA
+fishbowlapp.com,Fishbowl,SOCIAL_MEDIA
+glassdoor.com,Glassdoor,SOCIAL_MEDIA
+xing.com,Xing,SOCIAL_MEDIA
+viadeo.com,Viadeo,SOCIAL_MEDIA
+academia.edu,ResearchGate Social,SOCIAL_MEDIA
+patreon.com,Patreon,SOCIAL_MEDIA
+ko-fi.com,Ko-fi,SOCIAL_MEDIA
+buymeacoffee.com,Buy Me a Coffee,SOCIAL_MEDIA
+onlyfans.com,OnlyFans,SOCIAL_MEDIA
+fansly.com,Fansly,SOCIAL_MEDIA
+cameo.com,Cameo,SOCIAL_MEDIA
+livejournal.com,LiveJournal,SOCIAL_MEDIA
+dreamwidth.org,Dreamwidth,SOCIAL_MEDIA
+myspace.com,Myspace,SOCIAL_MEDIA
+hi5.com,Hi5,SOCIAL_MEDIA
+taringa.net,Taringa,SOCIAL_MEDIA
+meneame.net,Meneame,SOCIAL_MEDIA
+zhihu.com,Zhihu,SOCIAL_MEDIA
+tieba.baidu.com,Tieba,SOCIAL_MEDIA
+douban.com,Douban,SOCIAL_MEDIA
+sharechat.com,ShareChat,SOCIAL_MEDIA
+whatsapp.com,WhatsApp,COMMUNICATION
+whatsapp.net,WhatsApp,COMMUNICATION
+wa.me,WhatsApp,COMMUNICATION
+discord.com,Discord,COMMUNICATION
+discordapp.com,Discord,COMMUNICATION
+discord.gg,Discord,COMMUNICATION
+discordapp.net,Discord,COMMUNICATION
+discord.media,Discord,COMMUNICATION
+telegram.org,Telegram,COMMUNICATION
+t.me,Telegram,COMMUNICATION
+telegram.me,Telegram,COMMUNICATION
+telegra.ph,Telegram,COMMUNICATION
+signal.org,Signal,COMMUNICATION
+slack.com,Slack,COMMUNICATION
+slack-edge.com,Slack,COMMUNICATION
+slack-imgs.com,Slack,COMMUNICATION
+teams.microsoft.com,Microsoft Teams,COMMUNICATION
+teams.live.com,Microsoft Teams,COMMUNICATION
+zoom.us,Zoom,COMMUNICATION
+zoom.com,Zoom,COMMUNICATION
+zoomgov.com,Zoom,COMMUNICATION
+meet.google.com,Google Meet,COMMUNICATION
+chat.google.com,Google Chat,COMMUNICATION
+skype.com,Skype,COMMUNICATION
+webex.com,Webex,COMMUNICATION
+viber.com,Viber,COMMUNICATION
+line.me,Line,COMMUNICATION
+line-apps.com,Line,COMMUNICATION
+wechat.com,WeChat,COMMUNICATION
+weixin.qq.com,WeChat,COMMUNICATION
+qq.com,QQ,COMMUNICATION
+kakao.com,KakaoTalk,COMMUNICATION
+zalo.me,Zalo,COMMUNICATION
+imo.im,IMO,COMMUNICATION
+threema.ch,Threema,COMMUNICATION
+getsession.org,Session,COMMUNICATION
+element.io,Element,COMMUNICATION
+matrix.org,Element,COMMUNICATION
+mattermost.com,Mattermost,COMMUNICATION
+rocket.chat,Rocket.Chat,COMMUNICATION
+zulip.com,Zulip,COMMUNICATION
+twist.com,Twist,COMMUNICATION
+flock.com,Flock,COMMUNICATION
+chanty.com,Chanty,COMMUNICATION
+pumble.com,Pumble,COMMUNICATION
+teamspeak.com,TeamSpeak,COMMUNICATION
+mumble.info,Mumble,COMMUNICATION
+ventrilo.com,Ventrilo,COMMUNICATION
+guilded.gg,Guilded,COMMUNICATION
+revolt.chat,Revolt,COMMUNICATION
+groupme.com,GroupMe,COMMUNICATION
+kik.com,Kik,COMMUNICATION
+textnow.com,TextNow,COMMUNICATION
+voice.google.com,Google Voice,COMMUNICATION
+ringcentral.com,RingCentral,COMMUNICATION
+8x8.com,8x8,COMMUNICATION
+dialpad.com,Dialpad,COMMUNICATION
+vonage.com,Vonage,COMMUNICATION
+goto.com,GoTo Meeting,COMMUNICATION
+gotomeeting.com,GoTo Meeting,COMMUNICATION
+bluejeans.com,BlueJeans,COMMUNICATION
+jit.si,Jitsi Meet,COMMUNICATION
+jitsi.org,Jitsi Meet,COMMUNICATION
+whereby.com,Whereby,COMMUNICATION
+daily.co,Daily.co,COMMUNICATION
+gather.town,Gather,COMMUNICATION
+around.co,Around,COMMUNICATION
+tandem.chat,Tandem,COMMUNICATION
+mail.google.com,Gmail,COMMUNICATION
+outlook.live.com,Outlook,COMMUNICATION
+outlook.office.com,Outlook,COMMUNICATION
+mail.yahoo.com,Yahoo Mail,COMMUNICATION
+proton.me,Proton Mail,COMMUNICATION
+protonmail.com,Proton Mail,COMMUNICATION
+tuta.com,Tuta Mail,COMMUNICATION
+tutanota.com,Tuta Mail,COMMUNICATION
+fastmail.com,Fastmail,COMMUNICATION
+zoho.com,Zoho Mail,COMMUNICATION
+gmx.com,GMX,COMMUNICATION
+gmx.net,GMX,COMMUNICATION
+mail.ru,Mail.ru,COMMUNICATION
+hey.com,Hey Email,COMMUNICATION
+superhuman.com,Superhuman,COMMUNICATION
+sparkmailapp.com,Spark Mail,COMMUNICATION
+thunderbird.net,Thunderbird,COMMUNICATION
+aircall.io,Aircall,COMMUNICATION
+openphone.com,OpenPhone,COMMUNICATION
+grasshopper.com,Grasshopper,COMMUNICATION
+youtube.com,YouTube,STREAMING
+youtu.be,YouTube,STREAMING
+googlevideo.com,YouTube,STREAMING
+ytimg.com,YouTube,STREAMING
+youtube-nocookie.com,YouTube,STREAMING
+music.youtube.com,YouTube Music,STREAMING
+netflix.com,Netflix,STREAMING
+nflxvideo.net,Netflix,STREAMING
+nflximg.net,Netflix,STREAMING
+nflxso.net,Netflix,STREAMING
+nflxext.com,Netflix,STREAMING
+spotify.com,Spotify,STREAMING
+scdn.co,Spotify,STREAMING
+spotifycdn.com,Spotify,STREAMING
+twitch.tv,Twitch,STREAMING
+ttvnw.net,Twitch,STREAMING
+jtvnw.net,Twitch,STREAMING
+primevideo.com,Prime Video,STREAMING
+disneyplus.com,Disney+,STREAMING
+bamgrid.com,Disney+,STREAMING
+hulu.com,Hulu,STREAMING
+max.com,Max (HBO),STREAMING
+hbomax.com,Max (HBO),STREAMING
+tv.apple.com,Apple TV+,STREAMING
+music.apple.com,Apple Music,STREAMING
+peacocktv.com,Peacock,STREAMING
+paramountplus.com,Paramount+,STREAMING
+crunchyroll.com,Crunchyroll,STREAMING
+funimation.com,Funimation,STREAMING
+hidive.com,HIDIVE,STREAMING
+vimeo.com,Vimeo,STREAMING
+vimeocdn.com,Vimeo,STREAMING
+dailymotion.com,Dailymotion,STREAMING
+rumble.com,Rumble,STREAMING
+kick.com,Kick,STREAMING
+odysee.com,Odysee,STREAMING
+bitchute.com,Bitchute,STREAMING
+bilibili.com,Bilibili,STREAMING
+hdslb.com,Bilibili,STREAMING
+nicovideo.jp,Niconico,STREAMING
+iq.com,iQIYI,STREAMING
+iqiyi.com,iQIYI,STREAMING
+youku.com,Youku,STREAMING
+v.qq.com,Tencent Video,STREAMING
+wetv.vip,Tencent Video,STREAMING
+viki.com,Viki,STREAMING
+soundcloud.com,SoundCloud,STREAMING
+sndcdn.com,SoundCloud,STREAMING
+deezer.com,Deezer,STREAMING
+tidal.com,Tidal,STREAMING
+pandora.com,Pandora,STREAMING
+music.amazon.com,Amazon Music,STREAMING
+bandcamp.com,Bandcamp,STREAMING
+mixcloud.com,Mixcloud,STREAMING
+audiomack.com,Audiomack,STREAMING
+qobuz.com,Qobuz,STREAMING
+audible.com,Audible,STREAMING
+pocketcasts.com,Pocket Casts,STREAMING
+overcast.fm,Overcast,STREAMING
+castbox.fm,Castbox,STREAMING
+tunein.com,TuneIn,STREAMING
+iheart.com,iHeartRadio,STREAMING
+siriusxm.com,SiriusXM,STREAMING
+shazam.com,Shazam,STREAMING
+plex.tv,Plex,STREAMING
+jellyfin.org,Jellyfin,STREAMING
+emby.media,Emby,STREAMING
+kodi.tv,Kodi,STREAMING
+tubitv.com,Tubi,STREAMING
+pluto.tv,Pluto TV,STREAMING
+freevee.com,Freevee,STREAMING
+roku.com,Roku Channel,STREAMING
+therokuchannel.roku.com,Roku Channel,STREAMING
+sling.com,Sling TV,STREAMING
+fubo.tv,FuboTV,STREAMING
+philo.com,Philo,STREAMING
+tv.youtube.com,YouTube TV,STREAMING
+dazn.com,DAZN,STREAMING
+espn.com,ESPN+,STREAMING
+espnplus.com,ESPN+,STREAMING
+nba.com,NBA League Pass,STREAMING
+nfl.com,NFL+,STREAMING
+mlb.com,MLB.TV,STREAMING
+ufcfightpass.com,UFC Fight Pass,STREAMING
+ufc.com,UFC Fight Pass,STREAMING
+mubi.com,MUBI,STREAMING
+criterionchannel.com,Criterion Channel,STREAMING
+shudder.com,Shudder,STREAMING
+amcplus.com,AMC+,STREAMING
+starz.com,Starz,STREAMING
+sho.com,Showtime,STREAMING
+mgmplus.com,MGM+,STREAMING
+discoveryplus.com,Discovery+,STREAMING
+curiositystream.com,CuriosityStream,STREAMING
+nebula.tv,Nebula,STREAMING
+dropout.tv,Dropout,STREAMING
+floatplane.com,Floatplane,STREAMING
+streamable.com,Patreon Video,STREAMING
+giphy.com,Giphy,STREAMING
+tenor.com,Tenor,STREAMING
+bbc.co.uk,BBC iPlayer,STREAMING
+itv.com,ITVX,STREAMING
+channel4.com,Channel 4,STREAMING
+hotstar.com,Hotstar / JioCinema,STREAMING
+jiocinema.com,Hotstar / JioCinema,STREAMING
+sonyliv.com,SonyLIV,STREAMING
+zee5.com,ZEE5,STREAMING
+shahid.mbc.net,Shahid,STREAMING
+viu.com,Viu,STREAMING
+coupangplay.com,Coupang Play,STREAMING
+tving.com,TVING,STREAMING
+wavve.com,Wavve,STREAMING
+abema.tv,Abema,STREAMING
 steampowered.com,Steam,GAMING
-discord.com,Discord,SOCIAL_MEDIA
+steamcommunity.com,Steam,GAMING
+steamstatic.com,Steam,GAMING
+steamcontent.com,Steam,GAMING
+epicgames.com,Epic Games,GAMING
+unrealengine.com,Epic Games,GAMING
+roblox.com,Roblox,GAMING
+rbxcdn.com,Roblox,GAMING
+minecraft.net,Minecraft,GAMING
+mojang.com,Minecraft,GAMING
+riotgames.com,Riot Games,GAMING
+leagueoflegends.com,League of Legends,GAMING
+playvalorant.com,Valorant,GAMING
+ea.com,Electronic Arts,GAMING
+origin.com,Electronic Arts,GAMING
+ubisoft.com,Ubisoft,GAMING
+ubi.com,Ubisoft,GAMING
+blizzard.com,Battle.net / Blizzard,GAMING
+battle.net,Battle.net / Blizzard,GAMING
+playstation.com,PlayStation,GAMING
+playstation.net,PlayStation,GAMING
+xbox.com,Xbox,GAMING
+xboxlive.com,Xbox,GAMING
+nintendo.com,Nintendo,GAMING
+nintendo.net,Nintendo,GAMING
+rockstargames.com,Rockstar Games,GAMING
+gog.com,GOG,GAMING
+itch.io,Itch.io,GAMING
+humblebundle.com,Humble Bundle,GAMING
+greenmangaming.com,Green Man Gaming,GAMING
+fanatical.com,Fanatical,GAMING
+chess.com,Chess.com,GAMING
+lichess.org,Lichess,GAMING
+curseforge.com,CurseForge,GAMING
+modrinth.com,Modrinth,GAMING
+nexusmods.com,Nexus Mods,GAMING
+faceit.com,FACEIT,GAMING
+esea.net,ESEA,GAMING
+geforcenow.com,GeForce NOW,GAMING
+nvidia.com,GeForce NOW,GAMING
+boosteroid.com,Boosteroid,GAMING
+shadow.tech,Shadow PC,GAMING
+fortnite.com,Fortnite,GAMING
+pubg.com,PUBG,GAMING
+krafton.com,PUBG,GAMING
+playapex.com,Apex Legends,GAMING
+callofduty.com,Call of Duty,GAMING
+activision.com,Call of Duty,GAMING
+overwatch.blizzard.com,Overwatch,GAMING
+counter-strike.net,Counter-Strike,GAMING
+dota2.com,Dota 2,GAMING
+hoyoverse.com,HoYoverse / Genshin,GAMING
+mihoyo.com,HoYoverse / Genshin,GAMING
+hsr.hoyoverse.com,Honkai Star Rail,GAMING
+zenless.hoyoverse.com,Zenless Zone Zero,GAMING
+supercell.com,Supercell,GAMING
+nianticlabs.com,Niantic,GAMING
+pokemongolive.com,Niantic,GAMING
+zynga.com,Zynga,GAMING
+king.com,King,GAMING
+rovio.com,Rovio,GAMING
+garena.com,Garena,GAMING
+ff.garena.com,Garena,GAMING
+mobilelegends.com,Mobile Legends,GAMING
+brawlstars.com,Brawl Stars,GAMING
+clashofclans.com,Clash of Clans,GAMING
+clashroyale.com,Clash Royale,GAMING
+innersloth.com,Among Us / Innersloth,GAMING
+fallguys.com,Fall Guys,GAMING
+rocketleague.com,Rocket League,GAMING
+bungie.net,Destiny / Bungie,GAMING
+warframe.com,Warframe,GAMING
+pathofexile.com,Path of Exile,GAMING
+diablo4.blizzard.com,Diablo,GAMING
+worldofwarcraft.blizzard.com,World of Warcraft,GAMING
+wowhead.com,World of Warcraft,GAMING
+finalfantasyxiv.com,Final Fantasy XIV,GAMING
+square-enix.com,Final Fantasy XIV,GAMING
+guildwars2.com,Guild Wars 2,GAMING
+elderscrollsonline.com,Elder Scrolls Online,GAMING
+bethesda.net,Elder Scrolls Online,GAMING
+runescape.com,RuneScape,GAMING
+oldschool.runescape.com,RuneScape,GAMING
+eveonline.com,EVE Online,GAMING
+robertsspaceindustries.com,Star Citizen,GAMING
+escapefromtarkov.com,Escape from Tarkov,GAMING
+facepunch.com,Rust,GAMING
+playark.com,ARK,GAMING
+deadbydaylight.com,Dead by Daylight,GAMING
+seaofthieves.com,Sea of Thieves,GAMING
+nomanssky.com,No Man's Sky,GAMING
+terraria.org,Terraria,GAMING
+stardewvalley.net,Stardew Valley,GAMING
+pocketpair.jp,Palworld,GAMING
+larian.com,Baldur's Gate / Larian,GAMING
+cdprojektred.com,CD PROJEKT RED,GAMING
+cyberpunk.net,CD PROJEKT RED,GAMING
+thewitcher.com,CD PROJEKT RED,GAMING
+fromsoftware.jp,FromSoftware,GAMING
+eldenring.jp,FromSoftware,GAMING
+capcom.com,Capcom,GAMING
+bandainamcoent.com,Bandai Namco,GAMING
+sega.com,Sega,GAMING
+konami.com,Konami,GAMING
+2k.com,2K Games,GAMING
+take2games.com,Take-Two,GAMING
+paradoxplaza.com,Paradox Interactive,GAMING
+wargaming.net,Wargaming,GAMING
+worldoftanks.com,Wargaming,GAMING
+warthunder.com,Gaijin / War Thunder,GAMING
+gaijin.net,Gaijin / War Thunder,GAMING
+unity.com,Unity,GAMING
+unity3d.com,Unity,GAMING
+godotengine.org,Godot Engine,GAMING
+construct.net,Construct,GAMING
+gamemaker.io,GameMaker,GAMING
+speedrun.com,Speedrun.com,GAMING
+ign.com,IGN,GAMING
+gamespot.com,GameSpot,GAMING
+kotaku.com,Kotaku,GAMING
+polygon.com,Polygon,GAMING
+pcgamer.com,PC Gamer,GAMING
+eurogamer.net,Eurogamer,GAMING
+rockpapershotgun.com,Rock Paper Shotgun,GAMING
+poki.com,Poki,GAMING
+crazygames.com,CrazyGames,GAMING
+coolmathgames.com,Coolmath Games,GAMING
+miniclip.com,Miniclip,GAMING
+kongregate.com,Kongregate,GAMING
+newgrounds.com,Newgrounds,GAMING
+boardgamearena.com,Board Game Arena,GAMING
+googleapis.com,Google Workspace,PRODUCTIVITY
+workspace.google.com,Google Workspace,PRODUCTIVITY
+drive.google.com,Google Drive,PRODUCTIVITY
+docs.google.com,Google Docs,PRODUCTIVITY
+sheets.google.com,Google Sheets,PRODUCTIVITY
+slides.google.com,Google Slides,PRODUCTIVITY
+calendar.google.com,Google Calendar,PRODUCTIVITY
+keep.google.com,Google Keep,PRODUCTIVITY
+forms.google.com,Google Forms,PRODUCTIVITY
+office.com,Microsoft 365,PRODUCTIVITY
+microsoft365.com,Microsoft 365,PRODUCTIVITY
+live.com,Microsoft 365,PRODUCTIVITY
+onedrive.live.com,Microsoft OneDrive,PRODUCTIVITY
+onedrive.com,Microsoft OneDrive,PRODUCTIVITY
+sharepoint.com,Microsoft OneDrive,PRODUCTIVITY
+notion.so,Notion,PRODUCTIVITY
+notion.site,Notion,PRODUCTIVITY
+trello.com,Trello,PRODUCTIVITY
+asana.com,Asana,PRODUCTIVITY
+atlassian.com,Jira,PRODUCTIVITY
+atlassian.net,Jira,PRODUCTIVITY
+monday.com,Monday.com,PRODUCTIVITY
+clickup.com,ClickUp,PRODUCTIVITY
+linear.app,Linear,PRODUCTIVITY
+shortcut.com,Shortcut,PRODUCTIVITY
+basecamp.com,Basecamp,PRODUCTIVITY
+smartsheet.com,Smartsheet,PRODUCTIVITY
+wrike.com,Wrike,PRODUCTIVITY
+todoist.com,Todoist,PRODUCTIVITY
+ticktick.com,TickTick,PRODUCTIVITY
+culturedcode.com,Things,PRODUCTIVITY
+any.do,Any.do,PRODUCTIVITY
+evernote.com,Evernote,PRODUCTIVITY
+obsidian.md,Obsidian,PRODUCTIVITY
+roamresearch.com,Roam Research,PRODUCTIVITY
+logseq.com,Logseq,PRODUCTIVITY
+craft.do,Craft,PRODUCTIVITY
+bear.app,Bear,PRODUCTIVITY
+coda.io,Coda,PRODUCTIVITY
+airtable.com,Airtable,PRODUCTIVITY
+miro.com,Miro,PRODUCTIVITY
+mural.co,Mural,PRODUCTIVITY
+lucid.app,Lucidchart,PRODUCTIVITY
+lucidchart.com,Lucidchart,PRODUCTIVITY
+excalidraw.com,Excalidraw,PRODUCTIVITY
+whimsical.com,Whimsical,PRODUCTIVITY
+figma.com,FigJam / Figma,PRODUCTIVITY
+canva.com,Canva,PRODUCTIVITY
+adobe.com,Adobe Creative Cloud,PRODUCTIVITY
+creativecloud.adobe.com,Adobe Creative Cloud,PRODUCTIVITY
+sketch.com,Sketch,PRODUCTIVITY
+framer.com,Framer,PRODUCTIVITY
+webflow.com,Webflow,PRODUCTIVITY
+wix.com,Wix,PRODUCTIVITY
+squarespace.com,Squarespace,PRODUCTIVITY
+dropbox.com,Dropbox,PRODUCTIVITY
+dropboxusercontent.com,Dropbox,PRODUCTIVITY
+box.com,Box,PRODUCTIVITY
+mega.nz,Mega,PRODUCTIVITY
+mega.io,Mega,PRODUCTIVITY
+pcloud.com,pCloud,PRODUCTIVITY
+sync.com,Sync.com,PRODUCTIVITY
+nextcloud.com,Nextcloud,PRODUCTIVITY
+owncloud.com,ownCloud,PRODUCTIVITY
+wetransfer.com,WeTransfer,PRODUCTIVITY
+send-anywhere.com,SendAnywhere,PRODUCTIVITY
+icloud.com,iCloud,PRODUCTIVITY
+icloud-content.com,iCloud,PRODUCTIVITY
+docusign.com,DocuSign,PRODUCTIVITY
+docusign.net,DocuSign,PRODUCTIVITY
+pandadoc.com,PandaDoc,PRODUCTIVITY
+hellosign.com,Dropbox Sign,PRODUCTIVITY
+calendly.com,Calendly,PRODUCTIVITY
+cal.com,Cal.com,PRODUCTIVITY
+doodle.com,Doodle,PRODUCTIVITY
+loom.com,Loom,PRODUCTIVITY
+grammarly.com,Grammarly,PRODUCTIVITY
+hemingwayapp.com,Hemingway,PRODUCTIVITY
+prowritingaid.com,ProWritingAid,PRODUCTIVITY
+languagetool.org,LanguageTool,PRODUCTIVITY
+make.com,Make (Integromat),PRODUCTIVITY
+ifttt.com,IFTTT,PRODUCTIVITY
+typeform.com,Typeform,PRODUCTIVITY
+jotform.com,Jotform,PRODUCTIVITY
+surveymonkey.com,SurveyMonkey,PRODUCTIVITY
+tally.so,Tally,PRODUCTIVITY
+mailchimp.com,Mailchimp,PRODUCTIVITY
+kit.com,ConvertKit / Kit,PRODUCTIVITY
+convertkit.com,ConvertKit / Kit,PRODUCTIVITY
+hubspot.com,HubSpot,PRODUCTIVITY
+salesforce.com,Salesforce,PRODUCTIVITY
+pipedrive.com,Pipedrive,PRODUCTIVITY
+zendesk.com,Zendesk,PRODUCTIVITY
+intercom.com,Intercom,PRODUCTIVITY
+intercom.io,Intercom,PRODUCTIVITY
+freshworks.com,Freshworks,PRODUCTIVITY
+freshdesk.com,Freshworks,PRODUCTIVITY
+servicenow.com,ServiceNow,PRODUCTIVITY
+workday.com,Workday,PRODUCTIVITY
+bamboohr.com,BambooHR,PRODUCTIVITY
+gusto.com,Gusto,PRODUCTIVITY
+rippling.com,Rippling,PRODUCTIVITY
+deel.com,Deel,PRODUCTIVITY
+remote.com,Remote.com,PRODUCTIVITY
+toggl.com,Toggl,PRODUCTIVITY
+clockify.me,Clockify,PRODUCTIVITY
+getharvest.com,Harvest,PRODUCTIVITY
+rescuetime.com,RescueTime,PRODUCTIVITY
+forestapp.cc,Forest,PRODUCTIVITY
+pomofocus.io,Pomofocus,PRODUCTIVITY
+smallpdf.com,Smallpdf,PRODUCTIVITY
+ilovepdf.com,iLovePDF,PRODUCTIVITY
+pdf24.org,PDF24,PRODUCTIVITY
+sejda.com,Sejda,PRODUCTIVITY
+camscanner.com,CamScanner,PRODUCTIVITY
+productboard.com,Trello Power-Ups / Butler,PRODUCTIVITY
+height.app,Height,PRODUCTIVITY
+plane.so,Plane,PRODUCTIVITY
+jetbrains.space,YouTrack,PRODUCTIVITY
+raycast.com,RayCast,PRODUCTIVITY
+alfredapp.com,Alfred,PRODUCTIVITY
+setapp.com,Setapp,PRODUCTIVITY
+17track.net,17Track,PRODUCTIVITY
+linktr.ee,Linktree,PRODUCTIVITY
+bitly.com,Bitly,PRODUCTIVITY
+bit.ly,Bitly,PRODUCTIVITY
+tinyurl.com,TinyURL,PRODUCTIVITY
+qr-code-generator.com,QR Code Generator,PRODUCTIVITY
+mentimeter.com,Menti / Mentimeter,PRODUCTIVITY
+menti.com,Menti / Mentimeter,PRODUCTIVITY
+slido.com,Slido,PRODUCTIVITY
+sli.do,Slido,PRODUCTIVITY
+padlet.com,Padlet,PRODUCTIVITY
+prezi.com,Prezi,PRODUCTIVITY
+github.com,GitHub,DEVELOPER
+githubusercontent.com,GitHub,DEVELOPER
+github.io,GitHub,DEVELOPER
+githubassets.com,GitHub,DEVELOPER
+gitlab.com,GitLab,DEVELOPER
+gitlab.io,GitLab,DEVELOPER
+bitbucket.org,Bitbucket,DEVELOPER
+stackoverflow.com,Stack Overflow,DEVELOPER
+stackexchange.com,Stack Overflow,DEVELOPER
+sstatic.net,Stack Overflow,DEVELOPER
+npmjs.com,npm,DEVELOPER
+npmjs.org,npm,DEVELOPER
+yarnpkg.com,Yarn,DEVELOPER
+pnpm.io,pnpm,DEVELOPER
+pypi.org,PyPI,DEVELOPER
+pythonhosted.org,PyPI,DEVELOPER
+anaconda.com,Anaconda / Conda,DEVELOPER
+conda.io,Anaconda / Conda,DEVELOPER
+mvnrepository.com,Maven Central,DEVELOPER
+maven.org,Maven Central,DEVELOPER
+maven.apache.org,Maven Central,DEVELOPER
+gradle.org,Gradle,DEVELOPER
+nuget.org,NuGet,DEVELOPER
+crates.io,Crates.io,DEVELOPER
+rust-lang.org,Crates.io,DEVELOPER
+packagist.org,Packagist,DEVELOPER
+getcomposer.org,Packagist,DEVELOPER
+rubygems.org,RubyGems,DEVELOPER
+pkg.go.dev,Go Packages,DEVELOPER
+golang.org,Go Packages,DEVELOPER
+go.dev,Go Packages,DEVELOPER
+pub.dev,Pub.dev,DEVELOPER
+flutter.dev,Pub.dev,DEVELOPER
+dart.dev,Pub.dev,DEVELOPER
+brew.sh,Homebrew,DEVELOPER
+docker.com,Docker Hub,DEVELOPER
+docker.io,Docker Hub,DEVELOPER
+kubernetes.io,Kubernetes,DEVELOPER
+k8s.io,Kubernetes,DEVELOPER
+helm.sh,Helm,DEVELOPER
+terraform.io,Terraform,DEVELOPER
+hashicorp.com,Terraform,DEVELOPER
+ansible.com,Ansible,DEVELOPER
+jenkins.io,Jenkins,DEVELOPER
+circleci.com,CircleCI,DEVELOPER
+travis-ci.com,Travis CI,DEVELOPER
+buildkite.com,Buildkite,DEVELOPER
+jetbrains.com,TeamCity / JetBrains,DEVELOPER
+code.visualstudio.com,VS Code,DEVELOPER
+visualstudio.com,VS Code,DEVELOPER
+vscode.dev,VS Code,DEVELOPER
+sublimetext.com,Sublime Text,DEVELOPER
+neovim.io,Neovim,DEVELOPER
+eclipse.org,Eclipse,DEVELOPER
+developer.android.com,Android Studio,DEVELOPER
+developer.apple.com,Apple Developer,DEVELOPER
+postman.com,Postman,DEVELOPER
+getpostman.com,Postman,DEVELOPER
+insomnia.rest,Insomnia,DEVELOPER
+hoppscotch.io,Hoppscotch,DEVELOPER
+swagger.io,Swagger / OpenAPI,DEVELOPER
+graphql.org,GraphQL,DEVELOPER
+apollographql.com,Apollo GraphQL,DEVELOPER
+codepen.io,CodePen,DEVELOPER
+jsfiddle.net,JSFiddle,DEVELOPER
+stackblitz.com,StackBlitz,DEVELOPER
+codesandbox.io,CodeSandbox,DEVELOPER
+glitch.com,Glitch,DEVELOPER
+gitpod.io,Gitpod,DEVELOPER
+leetcode.com,LeetCode,DEVELOPER
+hackerrank.com,HackerRank,DEVELOPER
+codeforces.com,Codeforces,DEVELOPER
+atcoder.jp,AtCoder,DEVELOPER
+topcoder.com,Topcoder,DEVELOPER
+codewars.com,Codewars,DEVELOPER
+exercism.org,Exercism,DEVELOPER
+codechef.com,CodeChef,DEVELOPER
+spoj.com,SPOJ,DEVELOPER
+adventofcode.com,Advent of Code,DEVELOPER
+projecteuler.net,Project Euler,DEVELOPER
+sentry.io,Sentry,DEVELOPER
+datadoghq.com,Datadog,DEVELOPER
+grafana.com,Grafana,DEVELOPER
+prometheus.io,Prometheus,DEVELOPER
+newrelic.com,New Relic,DEVELOPER
+dynatrace.com,Dynatrace,DEVELOPER
+splunk.com,Splunk,DEVELOPER
+elastic.co,Elastic,DEVELOPER
+logz.io,Logz.io,DEVELOPER
+papertrailapp.com,Papertrail,DEVELOPER
+pagerduty.com,PagerDuty,DEVELOPER
+opsgenie.com,Opsgenie,DEVELOPER
+betterstack.com,Better Stack,DEVELOPER
+uptimerobot.com,UptimeRobot,DEVELOPER
+statuspage.io,Statuspage,DEVELOPER
+sonarsource.com,SonarQube,DEVELOPER
+sonarcloud.io,SonarQube,DEVELOPER
+snyk.io,Snyk,DEVELOPER
+mend.io,Dependabot / Renovate,DEVELOPER
+codecov.io,Codecov,DEVELOPER
+browserstack.com,BrowserStack,DEVELOPER
+saucelabs.com,Sauce Labs,DEVELOPER
+playwright.dev,Playwright,DEVELOPER
+cypress.io,Cypress,DEVELOPER
+selenium.dev,Selenium,DEVELOPER
+launchdarkly.com,LaunchDarkly,DEVELOPER
+posthog.com,PostHog,DEVELOPER
+mixpanel.com,Mixpanel,DEVELOPER
+amplitude.com,Amplitude,DEVELOPER
+segment.com,Segment,DEVELOPER
+plausible.io,Plausible,DEVELOPER
+umami.is,Umami,DEVELOPER
+twilio.com,Twilio,DEVELOPER
+sendgrid.com,SendGrid,DEVELOPER
+resend.com,Resend,DEVELOPER
+postmarkapp.com,Postmark,DEVELOPER
+mailgun.com,Mailgun,DEVELOPER
+algolia.com,Algolia,DEVELOPER
+meilisearch.com,Meilisearch,DEVELOPER
+typesense.org,Typesense,DEVELOPER
+auth0.com,Auth0,DEVELOPER
+okta.com,Okta,DEVELOPER
+clerk.com,Clerk,DEVELOPER
+workos.com,WorkOS,DEVELOPER
+keycloak.org,Keycloak,DEVELOPER
+react.dev,React,DEVELOPER
+reactjs.org,React,DEVELOPER
+nextjs.org,Next.js,DEVELOPER
+vuejs.org,Vue.js,DEVELOPER
+nuxt.com,Nuxt,DEVELOPER
+svelte.dev,Svelte,DEVELOPER
+angular.dev,Angular,DEVELOPER
+angular.io,Angular,DEVELOPER
+astro.build,Astro,DEVELOPER
+tailwindcss.com,Tailwind CSS,DEVELOPER
+nodejs.org,Node.js,DEVELOPER
+deno.com,Deno,DEVELOPER
+deno.land,Deno,DEVELOPER
+bun.sh,Bun,DEVELOPER
+spring.io,Spring,DEVELOPER
+quarkus.io,Quarkus,DEVELOPER
+djangoproject.com,Django,DEVELOPER
+fastapi.tiangolo.com,FastAPI,DEVELOPER
+palletsprojects.com,Flask,DEVELOPER
+rubyonrails.org,Ruby on Rails,DEVELOPER
+laravel.com,Laravel,DEVELOPER
+postgresql.org,PostgreSQL,DEVELOPER
+mysql.com,MySQL,DEVELOPER
+sqlite.org,SQLite,DEVELOPER
+prisma.io,Prisma,DEVELOPER
+orm.drizzle.team,Drizzle,DEVELOPER
+regex101.com,Regex101,DEVELOPER
+jsonlint.com,JSONLint,DEVELOPER
+gchq.github.io,CyberChef,DEVELOPER
+caniuse.com,Can I Use,DEVELOPER
+devdocs.io,DevDocs,DEVELOPER
+readthedocs.io,Read the Docs,DEVELOPER
+readthedocs.org,Read the Docs,DEVELOPER
+aws.amazon.com,Amazon Web Services,CLOUD
+amazonaws.com,Amazon Web Services,CLOUD
+cloud.google.com,Google Cloud,CLOUD
+azure.microsoft.com,Microsoft Azure,CLOUD
+portal.azure.com,Microsoft Azure,CLOUD
+azureedge.net,Microsoft Azure,CLOUD
+cloudflare.com,Cloudflare,CLOUD
+cloudflareinsights.com,Cloudflare,CLOUD
+workers.dev,Cloudflare,CLOUD
+pages.dev,Cloudflare,CLOUD
+vercel.com,Vercel,CLOUD
+vercel.app,Vercel,CLOUD
+netlify.com,Netlify,CLOUD
+netlify.app,Netlify,CLOUD
+heroku.com,Heroku,CLOUD
+herokuapp.com,Heroku,CLOUD
+render.com,Render,CLOUD
+onrender.com,Render,CLOUD
+railway.app,Railway,CLOUD
+railway.com,Railway,CLOUD
+fly.io,Fly.io,CLOUD
+fly.dev,Fly.io,CLOUD
+digitalocean.com,DigitalOcean,CLOUD
+digitaloceanspaces.com,DigitalOcean,CLOUD
+linode.com,Linode / Akamai,CLOUD
+akamai.com,Linode / Akamai,CLOUD
+vultr.com,Vultr,CLOUD
+hetzner.com,Hetzner,CLOUD
+hetzner.de,Hetzner,CLOUD
+ovhcloud.com,OVHcloud,CLOUD
+ovh.com,OVHcloud,CLOUD
+oracle.com,Oracle Cloud,CLOUD
+oraclecloud.com,Oracle Cloud,CLOUD
+cloud.ibm.com,IBM Cloud,CLOUD
+ibm.com,IBM Cloud,CLOUD
+alibabacloud.com,Alibaba Cloud,CLOUD
+tencentcloud.com,Tencent Cloud,CLOUD
+supabase.com,Supabase,CLOUD
+supabase.co,Supabase,CLOUD
+firebase.google.com,Firebase,CLOUD
+firebaseio.com,Firebase,CLOUD
+firebaseapp.com,Firebase,CLOUD
+appwrite.io,Appwrite,CLOUD
+pocketbase.io,PocketBase,CLOUD
+convex.dev,Convex,CLOUD
+planetscale.com,PlanetScale,CLOUD
+neon.tech,Neon,CLOUD
+turso.tech,Turso,CLOUD
+cockroachlabs.com,CockroachDB,CLOUD
+mongodb.com,MongoDB Atlas,CLOUD
+redis.io,Redis Cloud,CLOUD
+redis.com,Redis Cloud,CLOUD
+upstash.com,Upstash,CLOUD
+snowflake.com,Snowflake,CLOUD
+confluent.io,Confluent / Kafka,CLOUD
+cloudamqp.com,CloudAMQP,CLOUD
+fastly.com,Fastly,CLOUD
+fastly.net,Fastly,CLOUD
+bunny.net,Bunny.net,CLOUD
+cloudinary.com,Cloudinary,CLOUD
+imgix.com,Imgix,CLOUD
+uploadcare.com,Uploadcare,CLOUD
+backblaze.com,Backblaze,CLOUD
+wasabi.com,Wasabi,CLOUD
+min.io,MinIO,CLOUD
+namecheap.com,Namecheap,CLOUD
+godaddy.com,GoDaddy,CLOUD
+porkbun.com,Porkbun,CLOUD
+dash.cloudflare.com,Cloudflare Registrar,CLOUD
+domains.squarespace.com,Squarespace Domains,CLOUD
+hover.com,Hover,CLOUD
+dynadot.com,Dynadot,CLOUD
+gandi.net,Gandi,CLOUD
+cpanel.net,cPanel,CLOUD
+plesk.com,Plesk,CLOUD
+coolify.io,Coolify,CLOUD
+dokploy.com,Dokploy,CLOUD
+koyeb.com,Koyeb,CLOUD
+northflank.com,Northflank,CLOUD
+deno.dev,Deno Deploy,CLOUD
+val.town,Val Town,CLOUD
+scaleway.com,Scaleway,CLOUD
+upcloud.com,UpCloud,CLOUD
+wikipedia.org,Wikipedia,EDUCATION
+wikimedia.org,Wikipedia,EDUCATION
+wiktionary.org,Wikipedia,EDUCATION
+wikiquote.org,Wikipedia,EDUCATION
+khanacademy.org,Khan Academy,EDUCATION
+coursera.org,Coursera,EDUCATION
+edx.org,edX,EDUCATION
+udemy.com,Udemy,EDUCATION
+udacity.com,Udacity,EDUCATION
+skillshare.com,Skillshare,EDUCATION
+masterclass.com,MasterClass,EDUCATION
+lynda.com,LinkedIn Learning,EDUCATION
+pluralsight.com,Pluralsight,EDUCATION
+datacamp.com,DataCamp,EDUCATION
+codecademy.com,Codecademy,EDUCATION
+freecodecamp.org,freeCodeCamp,EDUCATION
+theodinproject.com,The Odin Project,EDUCATION
+w3schools.com,W3Schools,EDUCATION
+developer.mozilla.org,MDN Web Docs,EDUCATION
+geeksforgeeks.org,GeeksforGeeks,EDUCATION
+baeldung.com,Baeldung,EDUCATION
+realpython.com,Real Python,EDUCATION
+javatpoint.com,JavaTpoint,EDUCATION
+tutorialspoint.com,TutorialsPoint,EDUCATION
+duolingo.com,Duolingo,EDUCATION
+babbel.com,Babbel,EDUCATION
+rosettastone.com,Rosetta Stone,EDUCATION
+busuu.com,Busuu,EDUCATION
+memrise.com,Memrise,EDUCATION
+italki.com,italki,EDUCATION
+preply.com,Preply,EDUCATION
+brilliant.org,Brilliant,EDUCATION
+ocw.mit.edu,MIT OpenCourseWare,EDUCATION
+online.stanford.edu,Stanford Online,EDUCATION
+online.harvard.edu,Harvard Online,EDUCATION
+arxiv.org,arXiv,EDUCATION
+biorxiv.org,bioRxiv,EDUCATION
+medrxiv.org,medRxiv,EDUCATION
+scholar.google.com,Google Scholar,EDUCATION
+semanticscholar.org,Semantic Scholar,EDUCATION
+researchgate.net,ResearchGate,EDUCATION
+pubmed.ncbi.nlm.nih.gov,PubMed,EDUCATION
+ncbi.nlm.nih.gov,PubMed,EDUCATION
+ieeexplore.ieee.org,IEEE Xplore,EDUCATION
+dl.acm.org,ACM Digital Library,EDUCATION
+springer.com,Springer,EDUCATION
+link.springer.com,Springer,EDUCATION
+sciencedirect.com,ScienceDirect,EDUCATION
+jstor.org,JSTOR,EDUCATION
+nature.com,Nature,EDUCATION
+science.org,Science,EDUCATION
+plos.org,PLOS,EDUCATION
+frontiersin.org,Frontiers,EDUCATION
+mdpi.com,MDPI,EDUCATION
+ssrn.com,SSRN,EDUCATION
+orcid.org,ORCID,EDUCATION
+doi.org,DOI.org,EDUCATION
+zotero.org,Zotero,EDUCATION
+mendeley.com,Mendeley,EDUCATION
+overleaf.com,Overleaf,EDUCATION
+quizlet.com,Quizlet,EDUCATION
+ankiweb.net,Anki,EDUCATION
+chegg.com,Chegg,EDUCATION
+coursehero.com,Course Hero,EDUCATION
+brainly.com,Brainly,EDUCATION
+photomath.com,Photomath,EDUCATION
+symbolab.com,Symbolab,EDUCATION
+mathway.com,Mathway,EDUCATION
+wolframalpha.com,Wolfram Alpha,EDUCATION
+wolfram.com,Wolfram Alpha,EDUCATION
+desmos.com,Desmos,EDUCATION
+geogebra.org,GeoGebra,EDUCATION
+turnitin.com,Turnitin,EDUCATION
+instructure.com,Canvas LMS,EDUCATION
+blackboard.com,Blackboard,EDUCATION
+moodle.org,Moodle,EDUCATION
+moodle.com,Moodle,EDUCATION
+classroom.google.com,Google Classroom,EDUCATION
+kahoot.com,Kahoot!,EDUCATION
+kahoot.it,Kahoot!,EDUCATION
+quizizz.com,Quizizz,EDUCATION
+gimkit.com,Gimkit,EDUCATION
+blooket.com,Blooket,EDUCATION
+nearpod.com,Nearpod,EDUCATION
+edpuzzle.com,Edpuzzle,EDUCATION
+piazza.com,Piazza,EDUCATION
+gradescope.com,Gradescope,EDUCATION
+remind.com,Remind,EDUCATION
+classdojo.com,ClassDojo,EDUCATION
+seesaw.me,Seesaw,EDUCATION
+scratch.mit.edu,Scratch,EDUCATION
+code.org,Code.org,EDUCATION
+tynker.com,Tynker,EDUCATION
+ted.com,TED,EDUCATION
+nationalgeographic.com,National Geographic,EDUCATION
+britannica.com,Britannica,EDUCATION
+merriam-webster.com,Merriam-Webster,EDUCATION
+oed.com,Oxford Dictionaries,EDUCATION
+dictionary.cambridge.org,Cambridge Dictionary,EDUCATION
+urbandictionary.com,Urban Dictionary,EDUCATION
+archive.org,Internet Archive,EDUCATION
+gutenberg.org,Project Gutenberg,EDUCATION
+openlibrary.org,Open Library,EDUCATION
+amazon.com,Amazon,SHOPPING
+amazon.co.uk,Amazon,SHOPPING
+amazon.de,Amazon,SHOPPING
+amzn.to,Amazon,SHOPPING
+ebay.com,eBay,SHOPPING
+ebayimg.com,eBay,SHOPPING
+aliexpress.com,AliExpress,SHOPPING
+alicdn.com,AliExpress,SHOPPING
+alibaba.com,Alibaba,SHOPPING
+temu.com,Temu,SHOPPING
+shein.com,Shein,SHOPPING
+etsy.com,Etsy,SHOPPING
+etsystatic.com,Etsy,SHOPPING
+walmart.com,Walmart,SHOPPING
+target.com,Target,SHOPPING
+bestbuy.com,Best Buy,SHOPPING
+costco.com,Costco,SHOPPING
+homedepot.com,Home Depot,SHOPPING
+lowes.com,Lowe's,SHOPPING
+ikea.com,IKEA,SHOPPING
+wayfair.com,Wayfair,SHOPPING
+bedbathandbeyond.com,Overstock / Bed Bath,SHOPPING
+shopify.com,Shopify,SHOPPING
+myshopify.com,Shopify,SHOPPING
+woocommerce.com,WooCommerce,SHOPPING
+bigcommerce.com,BigCommerce,SHOPPING
+nike.com,Nike,SHOPPING
+adidas.com,Adidas,SHOPPING
+puma.com,Puma,SHOPPING
+underarmour.com,Under Armour,SHOPPING
+lululemon.com,Lululemon,SHOPPING
+gymshark.com,Gymshark,SHOPPING
+zara.com,Zara,SHOPPING
+hm.com,H&M,SHOPPING
+uniqlo.com,Uniqlo,SHOPPING
+asos.com,ASOS,SHOPPING
+zalando.com,Zalando,SHOPPING
+zalando.de,Zalando,SHOPPING
+boohoo.com,Boohoo,SHOPPING
+fashionnova.com,Fashion Nova,SHOPPING
+gap.com,Gap,SHOPPING
+oldnavy.com,Old Navy,SHOPPING
+levi.com,Levi's,SHOPPING
+nordstrom.com,Nordstrom,SHOPPING
+macys.com,Macy's,SHOPPING
+bloomingdales.com,Bloomingdale's,SHOPPING
+sephora.com,Sephora,SHOPPING
+ulta.com,Ulta Beauty,SHOPPING
+glossier.com,Glossier,SHOPPING
+apple.com,Apple Store,SHOPPING
+store.apple.com,Apple Store,SHOPPING
+samsung.com,Samsung Shop,SHOPPING
+newegg.com,Newegg,SHOPPING
+bhphotovideo.com,B&H Photo,SHOPPING
+microcenter.com,Micro Center,SHOPPING
+adorama.com,Adorama,SHOPPING
+stockx.com,StockX,SHOPPING
+goat.com,GOAT,SHOPPING
+grailed.com,Grailed,SHOPPING
+poshmark.com,Poshmark,SHOPPING
+depop.com,Depop,SHOPPING
+vinted.com,Vinted,SHOPPING
+mercari.com,Mercari,SHOPPING
+craigslist.org,Craigslist,SHOPPING
+offerup.com,OfferUp,SHOPPING
+mercadolibre.com,MercadoLibre,SHOPPING
+flipkart.com,Flipkart,SHOPPING
+myntra.com,Myntra,SHOPPING
+nykaa.com,Nykaa,SHOPPING
+rakuten.com,Rakuten,SHOPPING
+rakuten.co.jp,Rakuten,SHOPPING
+jd.com,JD.com,SHOPPING
+taobao.com,Taobao,SHOPPING
+tmall.com,Tmall,SHOPPING
+pinduoduo.com,Pinduoduo,SHOPPING
+shopee.com,Shopee,SHOPPING
+lazada.com,Lazada,SHOPPING
+tokopedia.com,Tokopedia,SHOPPING
+jumia.com,Jumia,SHOPPING
+noon.com,Noon,SHOPPING
+trendyol.com,Trendyol,SHOPPING
+hepsiburada.com,Hepsiburada,SHOPPING
+otto.de,Otto,SHOPPING
+argos.co.uk,Argos,SHOPPING
+currys.co.uk,Currys,SHOPPING
+chewy.com,Chewy,SHOPPING
+petco.com,Petco,SHOPPING
+petsmart.com,PetSmart,SHOPPING
+groupon.com,Groupon,SHOPPING
+joinhoney.com,Honey / PayPal Honey,SHOPPING
+retailmenot.com,RetailMeNot,SHOPPING
+slickdeals.net,Slickdeals,SHOPPING
+camelcamelcamel.com,CamelCamelCamel,SHOPPING
+nytimes.com,Wirecutter,SHOPPING
+trustpilot.com,Trustpilot,SHOPPING
+paypal.com,PayPal,FINANCE
+paypalobjects.com,PayPal,FINANCE
+stripe.com,Stripe,FINANCE
+wise.com,Wise,FINANCE
+transferwise.com,Wise,FINANCE
+revolut.com,Revolut,FINANCE
+cash.app,Cash App,FINANCE
+venmo.com,Venmo,FINANCE
+zellepay.com,Zelle,FINANCE
+payoneer.com,Payoneer,FINANCE
+remitly.com,Remitly,FINANCE
+westernunion.com,Western Union,FINANCE
+moneygram.com,MoneyGram,FINANCE
+worldremit.com,WorldRemit,FINANCE
+squareup.com,Square / Block,FINANCE
+block.xyz,Square / Block,FINANCE
+adyen.com,Adyen,FINANCE
+klarna.com,Klarna,FINANCE
+affirm.com,Affirm,FINANCE
+afterpay.com,Afterpay,FINANCE
+chase.com,Chase,FINANCE
+bankofamerica.com,Bank of America,FINANCE
+wellsfargo.com,Wells Fargo,FINANCE
+citi.com,Citibank,FINANCE
+capitalone.com,Capital One,FINANCE
+americanexpress.com,American Express,FINANCE
+discover.com,Discover,FINANCE
+usbank.com,US Bank,FINANCE
+hsbc.com,HSBC,FINANCE
+barclays.co.uk,Barclays,FINANCE
+monzo.com,Monzo,FINANCE
+starlingbank.com,Starling Bank,FINANCE
+n26.com,N26,FINANCE
+chime.com,Chime,FINANCE
+sofi.com,SoFi,FINANCE
+ally.com,Ally Bank,FINANCE
+mercury.com,Mercury,FINANCE
+brex.com,Brex,FINANCE
+ramp.com,Ramp,FINANCE
+robinhood.com,Robinhood,FINANCE
+fidelity.com,Fidelity,FINANCE
+schwab.com,Charles Schwab,FINANCE
+vanguard.com,Vanguard,FINANCE
+etrade.com,E*TRADE,FINANCE
+interactivebrokers.com,Interactive Brokers,FINANCE
+webull.com,Webull,FINANCE
+tradingview.com,TradingView,FINANCE
+finance.yahoo.com,Yahoo Finance,FINANCE
+marketwatch.com,MarketWatch,FINANCE
+seekingalpha.com,Seeking Alpha,FINANCE
+fool.com,Motley Fool,FINANCE
+morningstar.com,Morningstar,FINANCE
+investing.com,Investing.com,FINANCE
+coinbase.com,Coinbase,FINANCE
+binance.com,Binance,FINANCE
+binance.us,Binance,FINANCE
+kraken.com,Kraken,FINANCE
+bybit.com,Bybit,FINANCE
+okx.com,OKX,FINANCE
+kucoin.com,KuCoin,FINANCE
+gate.io,Gate.io,FINANCE
+crypto.com,Crypto.com,FINANCE
+gemini.com,Gemini Exchange,FINANCE
+bitstamp.net,Bitstamp,FINANCE
+coinmarketcap.com,CoinMarketCap,FINANCE
+coingecko.com,CoinGecko,FINANCE
+metamask.io,MetaMask,FINANCE
+phantom.app,Phantom,FINANCE
+trustwallet.com,Trust Wallet,FINANCE
+ledger.com,Ledger,FINANCE
+trezor.io,Trezor,FINANCE
+uniswap.org,Uniswap,FINANCE
+aave.com,Aave,FINANCE
+opensea.io,OpenSea,FINANCE
+etherscan.io,Etherscan,FINANCE
+solscan.io,Solscan,FINANCE
+defillama.com,DeFiLlama,FINANCE
+dexscreener.com,DexScreener,FINANCE
+polymarket.com,Polymarket,FINANCE
+kalshi.com,Kalshi,FINANCE
+quickbooks.intuit.com,QuickBooks,FINANCE
+intuit.com,QuickBooks,FINANCE
+turbotax.intuit.com,TurboTax,FINANCE
+creditkarma.com,Credit Karma,FINANCE
+nerdwallet.com,NerdWallet,FINANCE
+ynab.com,YNAB,FINANCE
+monarchmoney.com,Monarch Money,FINANCE
+xero.com,Xero,FINANCE
+freshbooks.com,FreshBooks,FINANCE
+waveapps.com,Wave,FINANCE
+bbc.com,BBC News,NEWS
+cnn.com,CNN,NEWS
+reuters.com,Reuters,NEWS
+apnews.com,Associated Press,NEWS
+washingtonpost.com,The Washington Post,NEWS
+wsj.com,The Wall Street Journal,NEWS
+theguardian.com,The Guardian,NEWS
+economist.com,The Economist,NEWS
+ft.com,Financial Times,NEWS
+bloomberg.com,Bloomberg,NEWS
+forbes.com,Forbes,NEWS
+businessinsider.com,Business Insider,NEWS
+fortune.com,Fortune,NEWS
+cnbc.com,CNBC,NEWS
+foxnews.com,Fox News,NEWS
+nbcnews.com,NBC News,NEWS
+abcnews.go.com,ABC News,NEWS
+cbsnews.com,CBS News,NEWS
+msnbc.com,MSNBC,NEWS
+npr.org,NPR,NEWS
+pbs.org,PBS,NEWS
+usatoday.com,USA Today,NEWS
+latimes.com,Los Angeles Times,NEWS
+nypost.com,New York Post,NEWS
+time.com,Time,NEWS
+newsweek.com,Newsweek,NEWS
+theatlantic.com,The Atlantic,NEWS
+newyorker.com,The New Yorker,NEWS
+politico.com,Politico,NEWS
+axios.com,Axios,NEWS
+thehill.com,The Hill,NEWS
+aljazeera.com,Al Jazeera,NEWS
+dw.com,DW (Deutsche Welle),NEWS
+france24.com,France 24,NEWS
+euronews.com,Euronews,NEWS
+news.sky.com,Sky News,NEWS
+independent.co.uk,The Independent,NEWS
+telegraph.co.uk,The Telegraph,NEWS
+dailymail.co.uk,Daily Mail,NEWS
+lemonde.fr,Le Monde,NEWS
+spiegel.de,Der Spiegel,NEWS
+elpais.com,El Pais,NEWS
+scmp.com,South China Morning Post,NEWS
+asia.nikkei.com,Nikkei Asia,NEWS
+nhk.or.jp,NHK World,NEWS
+timesofindia.indiatimes.com,The Times of India,NEWS
+thehindu.com,The Hindu,NEWS
+wired.com,Wired,NEWS
+theverge.com,The Verge,NEWS
+techcrunch.com,TechCrunch,NEWS
+arstechnica.com,Ars Technica,NEWS
+engadget.com,Engadget,NEWS
+gizmodo.com,Gizmodo,NEWS
+mashable.com,Mashable,NEWS
+zdnet.com,ZDNET,NEWS
+cnet.com,CNET,NEWS
+tomshardware.com,Tom's Hardware,NEWS
+anandtech.com,AnandTech,NEWS
+9to5mac.com,9to5Mac,NEWS
+macrumors.com,MacRumors,NEWS
+androidauthority.com,Android Authority,NEWS
+xda-developers.com,XDA Developers,NEWS
+bleepingcomputer.com,BleepingComputer,NEWS
+thehackernews.com,The Hacker News,NEWS
+krebsonsecurity.com,Krebs on Security,NEWS
+404media.co,404 Media,NEWS
+vice.com,Vice,NEWS
+vox.com,Vox,NEWS
+slate.com,Slate,NEWS
+salon.com,Salon,NEWS
+substack.com,Substack,NEWS
+medium.com,Medium,NEWS
+ghost.org,Ghost,NEWS
+news.ycombinator.com,Hacker News,NEWS
+producthunt.com,Product Hunt,NEWS
+slashdot.org,Slashdot,NEWS
+flipboard.com,Flipboard,NEWS
+ground.news,Ground News,NEWS
+news.google.com,Google News,NEWS
+maps.google.com,Google Maps,TRAVEL
+maps.apple.com,Apple Maps,TRAVEL
+waze.com,Waze,TRAVEL
+openstreetmap.org,OpenStreetMap,TRAVEL
+mapbox.com,Mapbox,TRAVEL
+here.com,HERE WeGo,TRAVEL
+uber.com,Uber,TRAVEL
+lyft.com,Lyft,TRAVEL
+bolt.eu,Bolt,TRAVEL
+grab.com,Grab,TRAVEL
+gojek.com,Gojek,TRAVEL
+didiglobal.com,DiDi,TRAVEL
+careem.com,Careem,TRAVEL
+indrive.com,inDrive,TRAVEL
+doordash.com,DoorDash,TRAVEL
+ubereats.com,Uber Eats,TRAVEL
+grubhub.com,Grubhub,TRAVEL
+instacart.com,Instacart,TRAVEL
+deliveroo.com,Deliveroo,TRAVEL
+deliveroo.co.uk,Deliveroo,TRAVEL
+just-eat.co.uk,Just Eat,TRAVEL
+glovoapp.com,Glovo,TRAVEL
+wolt.com,Wolt,TRAVEL
+foodpanda.com,foodpanda,TRAVEL
+airbnb.com,Airbnb,TRAVEL
+vrbo.com,Vrbo,TRAVEL
+booking.com,Booking.com,TRAVEL
+expedia.com,Expedia,TRAVEL
+hotels.com,Hotels.com,TRAVEL
+agoda.com,Agoda,TRAVEL
+priceline.com,Priceline,TRAVEL
+kayak.com,Kayak,TRAVEL
+skyscanner.com,Skyscanner,TRAVEL
+skyscanner.net,Skyscanner,TRAVEL
+flights.google.com,Google Flights,TRAVEL
+hopper.com,Hopper,TRAVEL
+tripadvisor.com,TripAdvisor,TRAVEL
+trivago.com,Trivago,TRAVEL
+hostelworld.com,Hostelworld,TRAVEL
+couchsurfing.com,Couchsurfing,TRAVEL
+getyourguide.com,GetYourGuide,TRAVEL
+viator.com,Viator,TRAVEL
+klook.com,Klook,TRAVEL
+trip.com,Trip.com,TRAVEL
+delta.com,Delta Air Lines,TRAVEL
+united.com,United Airlines,TRAVEL
+aa.com,American Airlines,TRAVEL
+southwest.com,Southwest Airlines,TRAVEL
+emirates.com,Emirates,TRAVEL
+qatarairways.com,Qatar Airways,TRAVEL
+lufthansa.com,Lufthansa,TRAVEL
+britishairways.com,British Airways,TRAVEL
+airfrance.com,Air France,TRAVEL
+klm.com,KLM,TRAVEL
+turkishairlines.com,Turkish Airlines,TRAVEL
+ethiopianairlines.com,Ethiopian Airlines,TRAVEL
+singaporeair.com,Singapore Airlines,TRAVEL
+ryanair.com,Ryanair,TRAVEL
+easyjet.com,easyJet,TRAVEL
+flightradar24.com,Flightradar24,TRAVEL
+flightaware.com,FlightAware,TRAVEL
+rome2rio.com,Rome2Rio,TRAVEL
+omio.com,Omio,TRAVEL
+thetrainline.com,Trainline,TRAVEL
+amtrak.com,Amtrak,TRAVEL
+enterprise.com,Enterprise,TRAVEL
+hertz.com,Hertz,TRAVEL
+turo.com,Turo,TRAVEL
+yelp.com,Yelp,TRAVEL
+opentable.com,OpenTable,TRAVEL
+myfitnesspal.com,MyFitnessPal,HEALTH
+strava.com,Strava,HEALTH
+garmin.com,Garmin Connect,HEALTH
+connect.garmin.com,Garmin Connect,HEALTH
+fitbit.com,Fitbit,HEALTH
+whoop.com,Whoop,HEALTH
+ouraring.com,Oura,HEALTH
+samsunghealth.com,Samsung Health,HEALTH
+onepeloton.com,Peloton,HEALTH
+zwift.com,Zwift,HEALTH
+alltrails.com,AllTrails,HEALTH
+komoot.com,Komoot,HEALTH
+nikerunning.com,Nike Run Club,HEALTH
+runkeeper.com,Runkeeper,HEALTH
+mapmyrun.com,MapMyRun,HEALTH
+cronometer.com,Cronometer,HEALTH
+loseit.com,Lose It!,HEALTH
+noom.com,Noom,HEALTH
+weightwatchers.com,WeightWatchers,HEALTH
+headspace.com,Headspace,HEALTH
+calm.com,Calm,HEALTH
+insighttimer.com,Insight Timer,HEALTH
+wakingup.com,Waking Up,HEALTH
+betterhelp.com,BetterHelp,HEALTH
+talkspace.com,Talkspace,HEALTH
+teladoc.com,Teladoc,HEALTH
+zocdoc.com,Zocdoc,HEALTH
+mychart.org,MyChart,HEALTH
+webmd.com,WebMD,HEALTH
+healthline.com,Healthline,HEALTH
+mayoclinic.org,Mayo Clinic,HEALTH
+clevelandclinic.org,Cleveland Clinic,HEALTH
+medlineplus.gov,MedlinePlus,HEALTH
+drugs.com,Drugs.com,HEALTH
+goodrx.com,GoodRx,HEALTH
+examine.com,Examine.com,HEALTH
+flo.health,Flo,HEALTH
+helloclue.com,Clue,HEALTH
+oviahealth.com,Ovia,HEALTH
+babycenter.com,BabyCenter,HEALTH
+23andme.com,23andMe,HEALTH
+ancestry.com,Ancestry,HEALTH
+eightsleep.com,Eight Sleep,HEALTH
+sleepcycle.com,Sleep Cycle,HEALTH
+strong.app,Strong,HEALTH
+hevyapp.com,Hevy,HEALTH
+jefit.com,JEFIT,HEALTH
+centr.com,Centr,HEALTH
+classpass.com,ClassPass,HEALTH
+mindbodyonline.com,Mindbody,HEALTH
+who.int,WHO,HEALTH
+cdc.gov,CDC,HEALTH
+1password.com,1Password,SECURITY
+bitwarden.com,Bitwarden,SECURITY
+lastpass.com,LastPass,SECURITY
+dashlane.com,Dashlane,SECURITY
+keepersecurity.com,Keeper,SECURITY
+nordpass.com,NordPass,SECURITY
+keepassxc.org,KeePassXC,SECURITY
+nordvpn.com,NordVPN,SECURITY
+expressvpn.com,ExpressVPN,SECURITY
+surfshark.com,Surfshark,SECURITY
+mullvad.net,Mullvad VPN,SECURITY
+protonvpn.com,Proton VPN,SECURITY
+cyberghostvpn.com,CyberGhost,SECURITY
+privateinternetaccess.com,Private Internet Access,SECURITY
+windscribe.com,Windscribe,SECURITY
+tailscale.com,Tailscale,SECURITY
+zerotier.com,ZeroTier,SECURITY
+wireguard.com,WireGuard,SECURITY
+openvpn.net,OpenVPN,SECURITY
+1.1.1.1,Cloudflare WARP,SECURITY
+one.one.one.one,Cloudflare WARP,SECURITY
+adguard.com,AdGuard,SECURITY
+adguard-dns.io,AdGuard,SECURITY
+nextdns.io,NextDNS,SECURITY
+pi-hole.net,Pi-hole,SECURITY
+quad9.net,Quad9,SECURITY
+opendns.com,OpenDNS,SECURITY
+controld.com,Control D,SECURITY
+malwarebytes.com,Malwarebytes,SECURITY
+bitdefender.com,Bitdefender,SECURITY
+kaspersky.com,Kaspersky,SECURITY
+norton.com,Norton,SECURITY
+mcafee.com,McAfee,SECURITY
+eset.com,ESET,SECURITY
+avast.com,Avast,SECURITY
+avg.com,AVG,SECURITY
+sophos.com,Sophos,SECURITY
+crowdstrike.com,CrowdStrike,SECURITY
+sentinelone.com,SentinelOne,SECURITY
+paloaltonetworks.com,Palo Alto Networks,SECURITY
+fortinet.com,Fortinet,SECURITY
+cisco.com,Cisco Security,SECURITY
+zscaler.com,Zscaler,SECURITY
+virustotal.com,VirusTotal,SECURITY
+shodan.io,Shodan,SECURITY
+censys.io,Censys,SECURITY
+haveibeenpwned.com,Have I Been Pwned,SECURITY
+urlscan.io,URLScan.io,SECURITY
+abuseipdb.com,AbuseIPDB,SECURITY
+otx.alienvault.com,AlienVault OTX,SECURITY
+attack.mitre.org,MITRE ATT&CK,SECURITY
+cve.org,CVE / NVD,SECURITY
+nvd.nist.gov,CVE / NVD,SECURITY
+hackerone.com,HackerOne,SECURITY
+bugcrowd.com,Bugcrowd,SECURITY
+tryhackme.com,TryHackMe,SECURITY
+hackthebox.com,Hack The Box,SECURITY
+portswigger.net,PortSwigger,SECURITY
+owasp.org,OWASP,SECURITY
+letsencrypt.org,Let's Encrypt,SECURITY
+ssllabs.com,Qualys SSL Labs,SECURITY
+duckduckgo.com,DuckDuckGo,SECURITY
+startpage.com,Startpage,SECURITY
+brave.com,Brave,SECURITY
+search.brave.com,Brave,SECURITY
+torproject.org,Tor Project,SECURITY
+tails.net,Tails OS,SECURITY
+yubico.com,Yubico,SECURITY
+google.com,Google Search,UTILITIES
+gstatic.com,Google Search,UTILITIES
+dns.google,Google DNS,UTILITIES
+translate.google.com,Google Translate,UTILITIES
+photos.google.com,Google Photos,UTILITIES
+earth.google.com,Google Earth,UTILITIES
+yahoo.com,Yahoo,UTILITIES
+baidu.com,Baidu,UTILITIES
+yandex.com,Yandex,UTILITIES
+yandex.ru,Yandex,UTILITIES
+naver.com,Naver,UTILITIES
+ecosia.org,Ecosia,UTILITIES
+qwant.com,Qwant,UTILITIES
+searx.space,SearXNG,UTILITIES
+speedtest.net,Speedtest by Ookla,UTILITIES
+fast.com,Fast.com,UTILITIES
+speed.cloudflare.com,Cloudflare Speed,UTILITIES
+downdetector.com,DownDetector,UTILITIES
+isitdownrightnow.com,IsItDownRightNow,UTILITIES
+whatismyipaddress.com,WhatIsMyIP,UTILITIES
+ipinfo.io,WhatIsMyIP,UTILITIES
+ipify.org,WhatIsMyIP,UTILITIES
+mxtoolbox.com,MXToolbox,UTILITIES
+whois.com,WHOIS,UTILITIES
+who.is,WHOIS,UTILITIES
+dnschecker.org,DNSChecker,UTILITIES
+accuweather.com,AccuWeather,UTILITIES
+weather.com,Weather.com,UTILITIES
+windy.com,Windy,UTILITIES
+ventusky.com,Ventusky,UTILITIES
+yr.no,Yr.no,UTILITIES
+time.is,Time.is,UTILITIES
+timeanddate.com,TimeAndDate,UTILITIES
+worldtimebuddy.com,WorldTimeBuddy,UTILITIES
+xe.com,XE Currency,UTILITIES
+oanda.com,OANDA,UTILITIES
+convertio.co,Convertio,UTILITIES
+cloudconvert.com,CloudConvert,UTILITIES
+tinypng.com,TinyPNG,UTILITIES
+squoosh.app,Squoosh,UTILITIES
+photopea.com,Photopea,UTILITIES
+pixlr.com,Pixlr,UTILITIES
+gimp.org,GIMP,UTILITIES
+blender.org,Blender,UTILITIES
+obsproject.com,OBS Studio,UTILITIES
+videolan.org,VLC / VideoLAN,UTILITIES
+ffmpeg.org,FFmpeg,UTILITIES
+handbrake.fr,HandBrake,UTILITIES
+audacityteam.org,Audacity,UTILITIES
+7-zip.org,7-Zip,UTILITIES
+win-rar.com,WinRAR,UTILITIES
+notepad-plus-plus.org,Notepad++,UTILITIES
+putty.org,PuTTY,UTILITIES
+filezilla-project.org,FileZilla,UTILITIES
+wireshark.org,Wireshark,UTILITIES
+nmap.org,Nmap,UTILITIES
+rufus.ie,Rufus,UTILITIES
+ventoy.net,Ventoy,UTILITIES
+virtualbox.org,VirtualBox,UTILITIES
+vmware.com,VMware,UTILITIES
+proxmox.com,Proxmox,UTILITIES
+truenas.com,TrueNAS,UTILITIES
+home-assistant.io,Home Assistant,UTILITIES
+meethue.com,Philips Hue,UTILITIES
+tp-link.com,TP-Link / Kasa,UTILITIES
+ui.com,Ubiquiti / UniFi,UTILITIES
+synology.com,Synology,UTILITIES
+qnap.com,QNAP,UTILITIES
+anydesk.com,AnyDesk,UTILITIES
+teamviewer.com,TeamViewer,UTILITIES
+rustdesk.com,RustDesk,UTILITIES
+parsec.app,Parsec,UTILITIES
+remotedesktop.google.com,Chrome Remote Desktop,UTILITIES
+pastebin.com,Pastebin,UTILITIES
+hastebin.com,Hastebin,UTILITIES
+rentry.co,Rentry,UTILITIES
+web.archive.org,Wayback Machine,UTILITIES
+archive.today,Archive.today,UTILITIES
+archive.ph,Archive.today,UTILITIES
+12ft.io,12ft.io,UTILITIES
+feedly.com,Feedly,UTILITIES
+inoreader.com,Inoreader,UTILITIES
+getpocket.com,Pocket,UTILITIES
+instapaper.com,Instapaper,UTILITIES
+raindrop.io,Raindrop.io,UTILITIES
+pinboard.in,Pinboard,UTILITIES
+gravatar.com,Gravatar,UTILITIES
+wordpress.com,WordPress,UTILITIES
+wordpress.org,WordPress,UTILITIES
+blogger.com,Blogger,UTILITIES
+blogspot.com,Blogger,UTILITIES
+carrd.co,Carrd,UTILITIES
+about.me,About.me,UTILITIES
+temp-mail.org,Temp Mail,UTILITIES
+10minutemail.com,10 Minute Mail,UTILITIES
+guerrillamail.com,Guerrilla Mail,UTILITIES
+simplelogin.io,SimpleLogin,UTILITIES
+addy.io,AnonAddy,UTILITIES
+mshome.net,Local/mDNS,OTHER
+local,Local/mDNS,OTHER
+in-addr.arpa,System/PTR,OTHER
+ip6.arpa,System/PTR,OTHER
+malware-domain.com,Malware Test,MALWARE
+weave.wandb.ai,Weights & Biases Weave,AI
+arize.com,Arize AI,AI
+langfuse.com,Langfuse,AI
+helicone.ai,Helicone,AI
+portkey.ai,Portkey,AI
+litellm.ai,LiteLLM,AI
+vllm.ai,vLLM,AI
+api.together.xyz,Together Playground,AI
+hyperbolic.xyz,Hyperbolic,AI
+lepton.ai,Lepton AI,AI
+novita.ai,Novita AI,AI
+siliconflow.cn,SiliconFlow,AI
+chatglm.cn,Zhipu AI / ChatGLM,AI
+zhipuai.cn,Zhipu AI / ChatGLM,AI
+baichuan-ai.com,Baichuan,AI
+sensetime.com,SenseTime,AI
+01.ai,01.AI / Yi,AI
+sakana.ai,Sakana AI,AI
+aleph-alpha.com,Aleph Alpha,AI
+ai21.com,AI21 Labs,AI
+writer.com,Writer,AI
+typeface.ai,Typeface,AI
+regie.ai,Regie.ai,AI
+lavender.ai,Lavender,AI
+clay.com,Clay,AI
+apollo.io,Apollo.io,AI
+gong.io,Gong,AI
+chorus.ai,Chorus.ai,AI
+grain.com,Grain,AI
+tldv.io,tl;dv,AI
+read.ai,Read.ai,AI
+avoma.com,Avoma,AI
+scribehow.com,Scribe,AI
+tango.us,Tango,AI
+guidde.com,Guidde,AI
+opus.pro,OpusClip,AI
+vizard.ai,Vizard,AI
+getmunch.com,Munch,AI
+kapwing.com,Kapwing,AI
+invideo.io,InVideo,AI
+deepmind.google,Veo / DeepMind,AI
+sora.com,Sora,AI
+genmo.ai,Genmo,AI
+kaiber.ai,Kaiber,AI
+domoai.app,DomoAI,AI
+tensor.art,Tensor.Art,AI
+seaart.ai,SeaArt,AI
+lexica.art,Lexica,AI
+openart.ai,OpenArt,AI
+artbreeder.com,Artbreeder,AI
+deepai.org,DeepAI,AI
+craiyon.com,Craiyon,AI
+wombo.ai,Dream by WOMBO,AI
+starryai.com,StarryAI,AI
+stockimg.ai,Stockimg.ai,AI
+looka.com,Looka,AI
+designs.ai,Designs.ai,AI
+uizard.io,Uizard,AI
+usegalileo.ai,Galileo AI,AI
+relume.io,Relume,AI
+10web.io,10Web,AI
+durable.co,Durable,AI
+mixo.io,Mixo,AI
+gamma.ai,Gamma Presentations,AI
+decktopus.com,Decktopus,AI
+slidebean.com,Slidebean,AI
+mindgrasp.ai,Mindgrasp,AI
+caktus.ai,Caktus AI,AI
+jenni.ai,Jenni AI,AI
+paperpal.com,Paperpal,AI
+trinka.ai,Trinka,AI
+scholarcy.com,Scholarcy,AI
+explainpaper.com,Explainpaper,AI
+sharly.ai,Sharly,AI
+askyourpdf.com,AskYourPDF,AI
+pdf.ai,PDF.ai,AI
+mem.ai,Mem.ai,AI
+reflect.app,Reflect,AI
+tana.inc,Tana,AI
+capacities.io,Capacities,AI
+usemotion.com,Motion,AI
+reclaim.ai,Reclaim.ai,AI
+getclockwise.com,Clockwise,AI
+trevorai.com,Trevor AI,AI
+shortwave.com,Shortwave,AI
+sanebox.com,SaneBox,AI
+fyxer.com,Fixer AI,AI
+lindy.ai,Lindy,AI
+bardeen.ai,Bardeen,AI
+browse.ai,Browse AI,AI
+apify.com,Apify,AI
+firecrawl.dev,Firecrawl,AI
+jina.ai,Jina AI,AI
+exa.ai,Exa AI,AI
+tavily.com,Tavily,AI
+serper.dev,Serper,AI
+e2b.dev,E2B,AI
+browserbase.com,Browserbase,AI
+stagehand.dev,Stagehand,AI
+vapi.ai,Vapi,AI
+retellai.com,Retell AI,AI
+bland.ai,Bland AI,AI
+cartesia.ai,Cartesia,AI
+hume.ai,Hume AI,AI
+sesame.com,Sesame,AI
+livekit.io,LiveKit,AI
+pipecat.ai,Pipecat,AI
+gradio.app,Gradio,AI
+streamlit.io,Streamlit,AI
+chainlit.io,Chainlit,AI
+wpvip.com,WordPress VIP,CLOUD
+pantheon.io,Pantheon,CLOUD
+wpengine.com,WP Engine,CLOUD
+kinsta.com,Kinsta,CLOUD
+siteground.com,SiteGround,CLOUD
+bluehost.com,Bluehost,CLOUD
+hostinger.com,Hostinger,CLOUD
+dreamhost.com,DreamHost,CLOUD
+ionos.com,IONOS,CLOUD
+rackspace.com,Rackspace,CLOUD
+shopifyplus.com,Shopify Plus,SHOPPING
+magento.com,Magento / Adobe Commerce,SHOPPING
+prestashop.com,PrestaShop,SHOPPING
+acuityscheduling.com,Squarespace Commerce,SHOPPING
+gumroad.com,Gumroad,SHOPPING
+lemonsqueezy.com,Lemon Squeezy,SHOPPING
+paddle.com,Paddle,FINANCE
+fastspring.com,FastSpring,FINANCE
+chargebee.com,Chargebee,FINANCE
+recurly.com,Recurly,FINANCE
+bill.com,Bill.com,FINANCE
+expensify.com,Expensify,FINANCE
+navan.com,Navan,TRAVEL
+travelperk.com,TravelPerk,TRAVEL
+concur.com,Concur,TRAVEL
+carta.com,Carta,FINANCE
+angellist.com,AngelList,FINANCE
+crunchbase.com,Crunchbase,NEWS
+pitchbook.com,PitchBook,FINANCE
+cbinsights.com,CB Insights,NEWS
+statista.com,Statista,EDUCATION
+ourworldindata.org,Our World in Data,EDUCATION
+gapminder.org,Gapminder,EDUCATION
+pewresearch.org,Pew Research,EDUCATION
+gallup.com,Gallup,NEWS
+fivethirtyeight.com,FiveThirtyEight,NEWS
+semafor.com,Semafor,NEWS
+puck.news,Puck News,NEWS
+theinformation.com,The Information,NEWS
+stratechery.com,Stratechery,NEWS
+platformer.news,Platformer,NEWS
+restofworld.org,Rest of World,NEWS
+technologyreview.com,MIT Technology Review,NEWS
+scientificamerican.com,Scientific American,NEWS
+newscientist.com,New Scientist,NEWS
+popsci.com,Popular Science,NEWS
+quantamagazine.org,Quanta Magazine,EDUCATION
+aeon.co,Aeon,EDUCATION
+nautil.us,Nautilus,EDUCATION
+smithsonianmag.com,Smithsonian Magazine,EDUCATION
+history.com,History.com,EDUCATION
+nasa.gov,NASA,EDUCATION
+esa.int,ESA,EDUCATION
+spacex.com,SpaceX,UTILITIES
+starlink.com,SpaceX,UTILITIES
+blueorigin.com,Blue Origin,UTILITIES
+tesla.com,Tesla,UTILITIES
+rivian.com,Rivian,UTILITIES
+lucidmotors.com,Lucid Motors,UTILITIES
+ford.com,Ford,UTILITIES
+toyota.com,Toyota,UTILITIES
+bmw.com,BMW,UTILITIES
+mercedes-benz.com,Mercedes-Benz,UTILITIES
+porsche.com,Porsche,UTILITIES
+carfax.com,Carfax,UTILITIES
+autotrader.com,AutoTrader,SHOPPING
+cars.com,Cars.com,SHOPPING
+cargurus.com,CarGurus,SHOPPING
+carvana.com,Carvana,SHOPPING
+zillow.com,Zillow,SHOPPING
+redfin.com,Redfin,SHOPPING
+realtor.com,Realtor.com,SHOPPING
+apartments.com,Apartments.com,SHOPPING
+trulia.com,Trulia,SHOPPING
+rightmove.co.uk,Rightmove,SHOPPING
+zoopla.co.uk,Zoopla,SHOPPING
+indeed.com,Indeed,PRODUCTIVITY
+monster.com,Monster,PRODUCTIVITY
+ziprecruiter.com,ZipRecruiter,PRODUCTIVITY
+wellfound.com,Wellfound,PRODUCTIVITY
+dice.com,Dice,PRODUCTIVITY
+upwork.com,Upwork,PRODUCTIVITY
+fiverr.com,Fiverr,PRODUCTIVITY
+toptal.com,Toptal,PRODUCTIVITY
+freelancer.com,Freelancer,PRODUCTIVITY
+99designs.com,99designs,PRODUCTIVITY
+taskrabbit.com,TaskRabbit,PRODUCTIVITY
+thumbtack.com,Thumbtack,PRODUCTIVITY
+angi.com,Angi,PRODUCTIVITY
+trustradius.com,TrustRadius,PRODUCTIVITY
+g2.com,G2,PRODUCTIVITY
+capterra.com,Capterra,PRODUCTIVITY
+alternativeto.net,AlternativeTo,UTILITIES
+slant.co,Slant,UTILITIES
+sourceforge.net,SourceForge,DEVELOPER
+launchpad.net,Launchpad,DEVELOPER
+codeberg.org,Codeberg,DEVELOPER
+gitea.io,Gitea,DEVELOPER
+gitea.com,Gitea,DEVELOPER
+forgejo.org,Forgejo,DEVELOPER
+f-droid.org,F-Droid,UTILITIES
+apkmirror.com,APKMirror,UTILITIES
+apkpure.com,APKPure,UTILITIES
+play.google.com,Google Play,UTILITIES
+apps.apple.com,Apple App Store,UTILITIES
+apps.microsoft.com,Microsoft Store,UTILITIES
+snapcraft.io,Snapcraft,DEVELOPER
+flathub.org,Flathub,DEVELOPER
+chocolatey.org,Chocolatey,DEVELOPER
+winget.run,Winget,DEVELOPER
+scoop.sh,Scoop,DEVELOPER
+debian.org,Debian,DEVELOPER
+ubuntu.com,Ubuntu,DEVELOPER
+fedoraproject.org,Fedora,DEVELOPER
+archlinux.org,Arch Linux,DEVELOPER
+alpinelinux.org,Alpine Linux,DEVELOPER
+nixos.org,NixOS,DEVELOPER
+redhat.com,Red Hat,DEVELOPER
+suse.com,SUSE,DEVELOPER
+canonical.com,Canonical,DEVELOPER
+mozilla.org,Mozilla,UTILITIES
+firefox.com,Firefox,UTILITIES
+chromium.org,Chromium,DEVELOPER
+opera.com,Opera,UTILITIES
+vivaldi.com,Vivaldi,UTILITIES
+arc.net,Arc Browser,UTILITIES
+zen-browser.app,Zen Browser,UTILITIES
+microsoft.com,Edge,UTILITIES
+logitech.com,Logitech,UTILITIES
+razer.com,Razer,GAMING
+corsair.com,Corsair,GAMING
+steelseries.com,SteelSeries,GAMING
+hyperx.com,HyperX,GAMING
+rog.asus.com,ASUS ROG,GAMING
+asus.com,ASUS ROG,GAMING
+msi.com,MSI,GAMING
+gigabyte.com,Gigabyte,GAMING
+amd.com,AMD,UTILITIES
+intel.com,Intel,UTILITIES
+qualcomm.com,Qualcomm,UTILITIES
+arm.com,ARM,DEVELOPER
+raspberrypi.com,Raspberry Pi,DEVELOPER
+raspberrypi.org,Raspberry Pi,DEVELOPER
+arduino.cc,Arduino,DEVELOPER
+adafruit.com,Adafruit,DEVELOPER
+sparkfun.com,SparkFun,DEVELOPER
+hackaday.com,Hackaday,DEVELOPER
+instructables.com,Instructables,EDUCATION
+thingiverse.com,Thingiverse,UTILITIES
+printables.com,Printables,UTILITIES
+cults3d.com,Cults3D,UTILITIES
+sketchfab.com,Sketchfab,UTILITIES
+polyhaven.com,Poly Haven,UTILITIES
+textures.com,Textures.com,UTILITIES
+shutterstock.com,Shutterstock,UTILITIES
+gettyimages.com,Getty Images,UTILITIES
+istockphoto.com,iStock,UTILITIES
+stock.adobe.com,Adobe Stock,UTILITIES
+envato.com,Envato,PRODUCTIVITY
+themeforest.net,Envato,PRODUCTIVITY
+creativemarket.com,Creative Market,PRODUCTIVITY
+freepik.com,Freepik,PRODUCTIVITY
+flaticon.com,Flaticon,PRODUCTIVITY
+thenounproject.com,Noun Project,PRODUCTIVITY
+fontawesome.com,Font Awesome,DEVELOPER
+fonts.google.com,Google Fonts,DEVELOPER
+dafont.com,DaFont,UTILITIES
+coolors.co,Coolors,UTILITIES
+colorhunt.co,Color Hunt,UTILITIES
+imdb.com,IMDb,STREAMING
+rottentomatoes.com,Rotten Tomatoes,STREAMING
+metacritic.com,Metacritic,STREAMING
+themoviedb.org,TMDB,STREAMING
+trakt.tv,Trakt,STREAMING
+justwatch.com,JustWatch,STREAMING
+tvtime.com,TV Time,STREAMING
+genius.com,Genius,STREAMING
+musixmatch.com,Musixmatch,STREAMING
+ultimate-guitar.com,Ultimate Guitar,STREAMING
+musescore.com,MuseScore,STREAMING
+splice.com,Splice,STREAMING
+soundtrap.com,Soundtrap,STREAMING
+bandlab.com,BandLab,STREAMING
+freesound.org,Freesound,STREAMING
+epidemicsound.com,Epidemic Sound,STREAMING
+artlist.io,Artlist,STREAMING
+boardgamegeek.com,Lichess TV,GAMING
+wizards.com,Magic: The Gathering,GAMING
+dndbeyond.com,D&D Beyond,GAMING
+roll20.net,Roll20,GAMING
+foundryvtt.com,Foundry VTT,GAMING
+berserk-games.com,Tabletop Simulator,GAMING
+howlongtobeat.com,HowLongToBeat,GAMING
+opencritic.com,Metacritic Games,GAMING
+steamdb.info,SteamDB,GAMING
+protondb.com,ProtonDB,GAMING
+isthereanydeal.com,IsThereAnyDeal,GAMING
+gg.deals,GG.deals,GAMING
+pcgamingwiki.com,PCGamingWiki,GAMING
+pcpartpicker.com,PCPartPicker,SHOPPING
+userbenchmark.com,UserBenchmark,UTILITIES
+cpubenchmark.net,PassMark,UTILITIES
+geekbench.com,Geekbench,UTILITIES
+3dmark.com,3DMark / UL,UTILITIES
+systemrequirementslab.com,Can You RUN It,GAMING
+iperf.fr,Speedtest CLI / Fast,UTILITIES
+pingdom.com,Pingdom,DEVELOPER
+gtmetrix.com,GTmetrix,DEVELOPER
+pagespeed.web.dev,PageSpeed Insights,DEVELOPER
+webpagetest.org,WebPageTest,DEVELOPER
+builtwith.com,BuiltWith,DEVELOPER
+wappalyzer.com,Wappalyzer,DEVELOPER
+similarweb.com,Similarweb,PRODUCTIVITY
+semrush.com,Semrush,PRODUCTIVITY
+ahrefs.com,Ahrefs,PRODUCTIVITY
+moz.com,Moz,PRODUCTIVITY
+analytics.google.com,Google Analytics,PRODUCTIVITY
+tagmanager.google.com,Google Tag Manager,PRODUCTIVITY
+search.google.com,Google Search Console,PRODUCTIVITY
+ads.google.com,Google Ads,PRODUCTIVITY
+business.facebook.com,Meta Business,PRODUCTIVITY
+hotjar.com,Hotjar,PRODUCTIVITY
+clarity.ms,Microsoft Clarity,PRODUCTIVITY
+fullstory.com,FullStory,PRODUCTIVITY
+logrocket.com,LogRocket,DEVELOPER
+heap.io,Heap,PRODUCTIVITY
+pendo.io,Pendo,PRODUCTIVITY
+walkme.com,WalkMe,PRODUCTIVITY
+appcues.com,Appcues,PRODUCTIVITY
+braze.com,Braze,PRODUCTIVITY
+customer.io,Customer.io,PRODUCTIVITY
+klaviyo.com,Klaviyo,PRODUCTIVITY
+activecampaign.com,ActiveCampaign,PRODUCTIVITY
+constantcontact.com,Constant Contact,PRODUCTIVITY
+brevo.com,Brevo,PRODUCTIVITY
+getresponse.com,GetResponse,PRODUCTIVITY
+aweber.com,AWeber,PRODUCTIVITY
+campaignmonitor.com,Campaign Monitor,PRODUCTIVITY
+beehiiv.com,Beehiiv,NEWS
+buttondown.com,Buttondown,NEWS
+getrevue.co,Revue,NEWS
+gum.co,Patreon Creator,SOCIAL_MEDIA
+teachable.com,Teachable,EDUCATION
+thinkific.com,Thinkific,EDUCATION
+kajabi.com,Kajabi,EDUCATION
+podia.com,Podia,EDUCATION
+circle.so,Circle.so,SOCIAL_MEDIA
+mightynetworks.com,Mighty Networks,SOCIAL_MEDIA
+heartbeat.chat,Heartbeat,SOCIAL_MEDIA
+geneva.com,Geneva,COMMUNICATION
+lu.ma,Luma Events,SOCIAL_MEDIA
+eventbrite.com,Eventbrite,SOCIAL_MEDIA
+partiful.com,Partiful,SOCIAL_MEDIA
+ticketmaster.com,Ticketmaster,SHOPPING
+stubhub.com,StubHub,SHOPPING
+seatgeek.com,SeatGeek,SHOPPING
+vividseats.com,Vivid Seats,SHOPPING
+fandango.com,Fandango,STREAMING
+amctheatres.com,AMC Theatres,STREAMING
+regmovies.com,Regal,STREAMING
+myvue.com,Vue Cinemas,STREAMING
+odeon.co.uk,Odeon,STREAMING
+allrecipes.com,AllRecipes,UTILITIES
+cooking.nytimes.com,NYT Cooking,UTILITIES
+seriouseats.com,Serious Eats,UTILITIES
+bonappetit.com,Bon Appetit,UTILITIES
+tasty.co,Tasty,UTILITIES
+yummly.com,Yummly,UTILITIES
+hellofresh.com,HelloFresh,SHOPPING
+blueapron.com,Blue Apron,SHOPPING
+factor75.com,Factor,SHOPPING
+gopuff.com,GoPuff,SHOPPING
+getir.com,Getir,SHOPPING
+gorillas.io,Gorillas,SHOPPING
+goflink.com,Flink,SHOPPING
+ocado.com,Ocado,SHOPPING
+tesco.com,Tesco,SHOPPING
+sainsburys.co.uk,Sainsbury's,SHOPPING
+asda.com,ASDA,SHOPPING
+waitrose.com,Waitrose,SHOPPING
+marksandspencer.com,Marks & Spencer,SHOPPING
+johnlewis.com,John Lewis,SHOPPING
+selfridges.com,Selfridges,SHOPPING
+harrods.com,Harrods,SHOPPING
+farfetch.com,Farfetch,SHOPPING
+ssense.com,SSENSE,SHOPPING
+net-a-porter.com,Net-a-Porter,SHOPPING
+mrporter.com,Mr Porter,SHOPPING
+revolve.com,Revolve,SHOPPING
+urbanoutfitters.com,Urban Outfitters,SHOPPING
+anthropologie.com,Anthropologie,SHOPPING
+freepeople.com,Free People,SHOPPING
+patagonia.com,Patagonia,SHOPPING
+thenorthface.com,The North Face,SHOPPING
+rei.com,REI,SHOPPING
+decathlon.com,Decathlon,SHOPPING
+columbia.com,Columbia,SHOPPING
+arcteryx.com,Arc'teryx,SHOPPING
+newbalance.com,New Balance,SHOPPING
+asics.com,ASICS,SHOPPING
+converse.com,Converse,SHOPPING
+vans.com,Vans,SHOPPING
+crocs.com,Crocs,SHOPPING
+birkenstock.com,Birkenstock,SHOPPING
+ugg.com,UGG,SHOPPING
+timberland.com,Timberland,SHOPPING
+drmartens.com,Dr. Martens,SHOPPING
+ray-ban.com,Ray-Ban,SHOPPING
+oakley.com,Oakley,SHOPPING
+warbyparker.com,Warby Parker,SHOPPING
+casper.com,Casper,SHOPPING
+purple.com,Purple,SHOPPING
+dyson.com,Dyson,SHOPPING
+sonos.com,Sonos,UTILITIES
+bose.com,Bose,UTILITIES
+sony.com,Sony,UTILITIES
+lg.com,LG,UTILITIES
+dell.com,Dell,UTILITIES
+hp.com,HP,UTILITIES
+lenovo.com,Lenovo,UTILITIES
+acer.com,Acer,UTILITIES
+frame.work,Framework,UTILITIES
+system76.com,System76,UTILITIES
+canon.com,Canon,UTILITIES
+nikon.com,Nikon,UTILITIES
+fujifilm.com,Fujifilm,UTILITIES
+gopro.com,GoPro,UTILITIES
+dji.com,DJI,UTILITIES
+insta360.com,Insta360,UTILITIES
+garmin.io,Garmin,TRAVEL
+ring.com,Ring,SECURITY
+arlo.com,Arlo,SECURITY
+wyze.com,Wyze,SECURITY
+eufy.com,Eufy,SECURITY
+simplisafe.com,SimpliSafe,SECURITY
+adt.com,ADT,SECURITY
+home.google.com,Nest / Google Home,UTILITIES
+ecobee.com,ecobee,UTILITIES
+irobot.com,Roomba / iRobot,UTILITIES
+roborock.com,Roborock,UTILITIES
+anker.com,Anker,SHOPPING
+belkin.com,Belkin,SHOPPING
+ugreen.com,UGREEN,SHOPPING
+baseus.com,Baseus,SHOPPING
+keychron.com,Keychron,SHOPPING
+wooting.io,Wooting,GAMING
+elgato.com,Elgato,STREAMING
+streamlabs.com,Streamlabs,STREAMING
+restream.io,Restream,STREAMING
+streamyard.com,StreamYard,STREAMING
+riverside.fm,Riverside.fm,STREAMING
+podbean.com,Podbean,STREAMING
+buzzsprout.com,Buzzsprout,STREAMING
+transistor.fm,Transistor.fm,STREAMING
+captivate.fm,Captivate,STREAMING
+acast.com,Acast,STREAMING
+podcasters.spotify.com,Anchor / Spotify Creators,STREAMING
+libsyn.com,Libsyn,STREAMING
+spreaker.com,Spreaker,STREAMING
+soundon.global,SoundOn,STREAMING
+distrokid.com,DistroKid,STREAMING
+tunecore.com,TuneCore,STREAMING
+cdbaby.com,CD Baby,STREAMING
+landr.com,Landr,STREAMING
+beatstars.com,BeatStars,STREAMING
+loopcloud.com,Loopcloud,STREAMING
+native-instruments.com,Native Instruments,STREAMING
+ableton.com,Ableton,STREAMING
+image-line.com,FL Studio / Image-Line,STREAMING
+steinberg.net,Steinberg,STREAMING
+presonus.com,PreSonus,STREAMING
+avid.com,Avid,STREAMING
+blackmagicdesign.com,Blackmagic Design,STREAMING
+capcut.com,CapCut,STREAMING
+vlognow.me,VN Video Editor,STREAMING
+clipchamp.com,Clipchamp,STREAMING
+wevideo.com,WeVideo,STREAMING
+animoto.com,Animoto,STREAMING
+powtoon.com,Powtoon,PRODUCTIVITY
+vyond.com,Vyond,PRODUCTIVITY
+lottiefiles.com,LottieFiles,DEVELOPER
+rive.app,Rive,DEVELOPER
+spline.design,Spline,DEVELOPER
+threejs.org,Three.js,DEVELOPER
+babylonjs.com,Babylon.js,DEVELOPER
+p5js.org,p5.js,EDUCATION
+processing.org,Processing,EDUCATION
+observablehq.com,Observable,DEVELOPER
+jupyter.org,Jupyter,EDUCATION
+colab.research.google.com,Google Colab,AI
+deepnote.com,Deepnote,AI
+hex.tech,Hex,AI
+mode.com,Mode,PRODUCTIVITY
+looker.com,Looker,PRODUCTIVITY
+tableau.com,Tableau,PRODUCTIVITY
+powerbi.microsoft.com,Power BI,PRODUCTIVITY
+metabase.com,Metabase,PRODUCTIVITY
+redash.io,Redash,PRODUCTIVITY
+superset.apache.org,Apache Superset,PRODUCTIVITY
+getdbt.com,dbt,DEVELOPER
+airbyte.com,Airbyte,DEVELOPER
+fivetran.com,Fivetran,DEVELOPER
+stitchdata.com,Stitch Data,DEVELOPER
+prefect.io,Prefect,DEVELOPER
+dagster.io,Dagster,DEVELOPER
+temporal.io,Temporal,DEVELOPER
+inngest.com,Inngest,DEVELOPER
+trigger.dev,Trigger.dev,DEVELOPER
+celeryq.dev,Celery,DEVELOPER
+rabbitmq.com,RabbitMQ,DEVELOPER
+nats.io,NATS,DEVELOPER
+grpc.io,gRPC,DEVELOPER
+protobuf.dev,Protobuf,DEVELOPER
+json-schema.org,JSON Schema,DEVELOPER
+opentelemetry.io,OpenTelemetry,DEVELOPER
+jaegertracing.io,Jaeger,DEVELOPER
+zipkin.io,Zipkin,DEVELOPER
+vaultproject.io,HashiCorp Vault,SECURITY
+doppler.com,Doppler,SECURITY
+infisical.com,Infisical,SECURITY
+developer.1password.com,1Password Developer,SECURITY
+login.tailscale.com,Tailscale SSH,SECURITY
+one.dash.cloudflare.com,Cloudflare Zero Trust,SECURITY
+goteleport.com,Teleport,SECURITY
+boundaryproject.io,Boundary,SECURITY
+nginx.org,Nginx,DEVELOPER
+nginx.com,Nginx,DEVELOPER
+caddyserver.com,Caddy,DEVELOPER
+traefik.io,Traefik,DEVELOPER
+envoyproxy.io,Envoy,DEVELOPER
+haproxy.org,HAProxy,DEVELOPER
+httpd.apache.org,Apache HTTP,DEVELOPER
+certbot.eff.org,Let's Encrypt Certbot,SECURITY
+eff.org,EFF,SECURITY
+privacytools.io,PrivacyTools,SECURITY
+privacyguides.org,Privacy Guides,SECURITY
+tosdr.org,AlternativeTo Privacy,SECURITY
+virusshare.com,VirusShare,SECURITY
+hybrid-analysis.com,Hybrid Analysis,SECURITY
+any.run,ANY.RUN,SECURITY
+joesandbox.com,Joe Sandbox,SECURITY
+tria.ge,Triage,SECURITY
+bazaar.abuse.ch,MalwareBazaar,SECURITY
+urlhaus.abuse.ch,URLhaus,SECURITY
+threatfox.abuse.ch,ThreatFox,SECURITY
+spamhaus.org,Spamhaus,SECURITY
+talosintelligence.com,Talos Intelligence,SECURITY
+greynoise.io,GreyNoise,SECURITY
+ipqualityscore.com,IPQualityScore,SECURITY
+maxmind.com,MaxMind,DEVELOPER
+db-ip.com,DB-IP,DEVELOPER
+bgpview.io,BGPView,UTILITIES
+bgp.he.net,Hurricane Electric BGP,UTILITIES
+stat.ripe.net,RIPEstat,UTILITIES
+arin.net,ARIN,UTILITIES
+icann.org,ICANN,UTILITIES
+iana.org,IANA,UTILITIES
+w3.org,W3C,DEVELOPER
+ietf.org,IETF,DEVELOPER
+datatracker.ietf.org,IETF,DEVELOPER
+iso.org,ISO,EDUCATION
+ieee.org,IEEE,EDUCATION
+acm.org,ACM,EDUCATION
+linuxfoundation.org,Linux Foundation,DEVELOPER
+cncf.io,CNCF,CLOUD
+apache.org,Apache Software Foundation,DEVELOPER
+projects.eclipse.org,Eclipse Foundation,DEVELOPER
+python.org,Python Software Foundation,DEVELOPER
+openjsf.org,OpenJS Foundation,DEVELOPER
+foundation.rust-lang.org,Rust Foundation,DEVELOPER
+openjdk.org,Java / OpenJDK,DEVELOPER
+java.com,Java / OpenJDK,DEVELOPER
+adoptium.net,Adoptium,DEVELOPER
+kotlinlang.org,Kotlin,DEVELOPER
+scala-lang.org,Scala,DEVELOPER
+typescriptlang.org,TypeScript,DEVELOPER
+swift.org,Swift,DEVELOPER
+php.net,PHP,DEVELOPER
+ruby-lang.org,Ruby,DEVELOPER
+elixir-lang.org,Elixir,DEVELOPER
+erlang.org,Erlang,DEVELOPER
+haskell.org,Haskell,DEVELOPER
+clojure.org,Clojure,DEVELOPER
+ziglang.org,Zig,DEVELOPER
+nim-lang.org,Nim,DEVELOPER
+julialang.org,Julia,EDUCATION
+r-project.org,R Project,EDUCATION
+rstudio.com,R Project,EDUCATION
+posit.co,R Project,EDUCATION
+mathworks.com,MATLAB / MathWorks,EDUCATION
+latex-project.org,LaTeX Project,EDUCATION
+ctan.org,LaTeX Project,EDUCATION
+pandoc.org,Pandoc,UTILITIES
+markdownguide.org,Markdown Guide,EDUCATION
+mermaid.js.org,Mermaid,DEVELOPER
+mermaid.live,Mermaid,DEVELOPER
+plantuml.com,PlantUML,DEVELOPER
+diagrams.net,Draw.io / diagrams.net,PRODUCTIVITY
+draw.io,Draw.io / diagrams.net,PRODUCTIVITY
+kroki.io,Kroki,DEVELOPER
+carbon.now.sh,Carbon,DEVELOPER
+ray.so,Ray.so,DEVELOPER
+gist.github.com,Gist,DEVELOPER
+pages.github.com,GitHub Pages,CLOUD
+api.github.com,GitHub Gist,DEVELOPER

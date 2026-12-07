@@ -247,7 +247,7 @@ public class CliCommandProcessor {
             case "allow" -> new CommandOutcome(addRule(parts, BlockMode.ALLOW), false);
             case "unblock" -> new CommandOutcome(removeRuleByDomain(parts), false);
             case "rules" -> new CommandOutcome(listRules(), false);
-            case "apps" -> new CommandOutcome(listApps(), false);
+            case "apps" -> new CommandOutcome(listApps(parts), false);
             case "websites" -> new CommandOutcome(listWebsites(), false);
             case "systems" -> new CommandOutcome(listSystems(), false);
             case "allow-app" -> new CommandOutcome(ruleByApp(parts, BlockMode.ALLOW), false);
@@ -579,12 +579,48 @@ public class CliCommandProcessor {
         return CliTableFormatter.formatRules(ruleService.getAllRules()).stripTrailing();
     }
 
-    private String listApps() {
-        StringBuilder sb = new StringBuilder();
-        appResolver.listAll().stream()
+    private String listApps(String[] parts) {
+        List<AppCatalogEntry> all = appResolver.listAll();
+        if (parts.length < 2 || parts[1].isBlank()) {
+            long distinctApps = appResolver.countDistinctApps();
+            StringBuilder sb = new StringBuilder();
+            sb.append(String.format("App Catalog: %d distinct apps across %d domains%n", distinctApps, all.size()));
+            sb.append("Categories:\n");
+            all.stream()
+                    .collect(java.util.stream.Collectors.groupingBy(
+                            AppCatalogEntry::category,
+                            java.util.stream.Collectors.mapping(AppCatalogEntry::appName, java.util.stream.Collectors.toSet())))
+                    .entrySet().stream()
+                    .sorted(java.util.Map.Entry.comparingByKey())
+                    .forEach(e -> sb.append(String.format("  %-14s : %d apps%n", e.getKey(), e.getValue().size())));
+            sb.append("Use 'apps <name|category>' (e.g. 'apps ai', 'apps chatgpt') or 'apps all'.");
+            return sb.toString();
+        }
+        String query = java.util.Arrays.stream(parts, 1, parts.length)
+                .collect(java.util.stream.Collectors.joining(" "))
+                .trim().toLowerCase();
+        boolean showAll = "all".equals(query);
+        List<AppCatalogEntry> filtered = all.stream()
+                .filter(e -> showAll
+                        || e.appName().toLowerCase().contains(query)
+                        || e.category().name().toLowerCase().contains(query)
+                        || e.domainPattern().toLowerCase().contains(query))
                 .sorted(java.util.Comparator.comparing(AppCatalogEntry::appName))
-                .forEach(e -> sb.append(String.format("%-16s | %-13s | %s%n",
-                        e.appName(), e.category(), e.domainPattern())));
+                .toList();
+        if (filtered.isEmpty()) {
+            return "No apps matched '" + query + "'.";
+        }
+        StringBuilder sb = new StringBuilder();
+        int limit = showAll ? filtered.size() : Math.min(filtered.size(), 80);
+        for (int i = 0; i < limit; i++) {
+            AppCatalogEntry e = filtered.get(i);
+            sb.append(String.format("%-22s | %-13s | %s%n",
+                    e.appName(), e.category(), e.domainPattern()));
+        }
+        if (filtered.size() > limit) {
+            sb.append(String.format("... showing %d of %d matches. Narrow your query or use 'apps all'.",
+                    limit, filtered.size()));
+        }
         return sb.toString().stripTrailing();
     }
 
@@ -607,12 +643,15 @@ public class CliCommandProcessor {
         if (parts.length < 2 || parts[1].isBlank()) {
             return "Usage: " + mode.name().toLowerCase() + "-app <appName>";
         }
-        String app = parts[1].trim().toLowerCase();
+        String rawQuery = java.util.Arrays.stream(parts, 1, parts.length)
+                .collect(java.util.stream.Collectors.joining(" "))
+                .trim();
+        String app = rawQuery.toLowerCase();
         List<AppCatalogEntry> matches = appResolver.listAll().stream()
                 .filter(e -> e.appName().toLowerCase().contains(app))
                 .toList();
         if (matches.isEmpty()) {
-            return "No app matched '" + parts[1].trim() + "'. Run 'apps' to see catalog.";
+            return "No app matched '" + rawQuery + "'. Run 'apps <query>' to search catalog.";
         }
         matches.forEach(e -> {
             BlockRule rule = ruleService.addRule(e.domainPattern(), mode, "App policy: " + e.appName());
@@ -626,7 +665,7 @@ public class CliCommandProcessor {
                 WindowsFirewallBlocker.unblockDomainIps(e.domainPattern());
             }
         });
-        return mode + " rules applied for " + matches.size() + " domain(s) matching '" + parts[1].trim() + "'.";
+        return mode + " rules applied for " + matches.size() + " domain(s) matching '" + rawQuery + "'.";
     }
 
     private String addIgnore(String[] parts) {
