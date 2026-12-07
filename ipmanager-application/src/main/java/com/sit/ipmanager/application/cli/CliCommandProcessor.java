@@ -47,6 +47,7 @@ public class CliCommandProcessor {
     private final List<Alert> recentAlerts = new ArrayList<>();
     private AdminAuthService authService;
     private String authenticatedUser;
+    private Device selectedDevice;
 
     public CliCommandProcessor(
             Subnet activeSubnet,
@@ -81,6 +82,22 @@ public class CliCommandProcessor {
         return authenticatedUser;
     }
 
+    public List<DnsQuery> getLiveQueries(int limit) {
+        return queryLogService.getRecentQueries(limit);
+    }
+
+    public List<Device> getTrackedDevices() {
+        return inventoryService.getDevicesInSubnet(activeSubnet);
+    }
+
+    public Device getSelectedDevice() {
+        return selectedDevice;
+    }
+
+    public Subnet getActiveSubnet() {
+        return activeSubnet;
+    }
+
     public record CommandOutcome(String output, boolean shouldExit) {}
 
     public CommandOutcome execute(String rawLine) {
@@ -96,7 +113,7 @@ public class CliCommandProcessor {
             case "interfaces" -> new CommandOutcome(listInterfaces(), false);
             case "subnet" -> new CommandOutcome(switchSubnet(parts), false);
             case "scan" -> new CommandOutcome(runScan(), false);
-            case "devices" -> new CommandOutcome(listDevices(), false);
+            case "devices" -> new CommandOutcome(handleDevicesCommand(parts), false);
             case "device" -> new CommandOutcome(inspectDevice(parts), false);
             case "block" -> new CommandOutcome(addRule(parts, BlockMode.BLOCK), false);
             case "allow" -> new CommandOutcome(addRule(parts, BlockMode.ALLOW), false);
@@ -121,8 +138,9 @@ public class CliCommandProcessor {
                   interfaces             List active IPv4 network interfaces on this host
                   subnet <cidr>          Switch active subnet (e.g. subnet 192.168.137.0/24)
                   scan                   Run a live subnet scan and evaluate anomaly detectors
-                  devices                Show all tracked devices in the active subnet
-                  device <ip>            Show detailed usage & DNS queries for one device
+                  devices                List numbered devices (1, 2, 3...) in active subnet
+                  devices [N]            Select & inspect device #N (e.g. devices [1] or device 1)
+                  device <ip|N>          Show detailed usage & DNS queries for one device
                   block <domain>         Add a DNS BLOCK rule for <domain>
                   allow <domain>         Add a DNS ALLOW rule for <domain>
                   unblock <domain>       Remove all DNS rules matching <domain>
@@ -224,23 +242,59 @@ public class CliCommandProcessor {
                 + ", alerts=" + summary.alerts().size();
     }
 
+    private String handleDevicesCommand(String[] parts) {
+        if (parts.length >= 2 && !parts[1].isBlank()) {
+            return inspectDevice(parts);
+        }
+        return listDevices();
+    }
+
     private String listDevices() {
         List<Device> devices = inventoryService.getDevicesInSubnet(activeSubnet);
-        return CliTableFormatter.formatDevices(devices).stripTrailing();
+        if (devices.isEmpty()) {
+            return "(no tracked devices)";
+        }
+        StringBuilder sb = new StringBuilder();
+        for (int i = 0; i < devices.size(); i++) {
+            Device d = devices.get(i);
+            String marker = selectedDevice != null && selectedDevice.getMacAddress().equals(d.getMacAddress()) ? "*" : " ";
+            sb.append(String.format("%s[%d] %-15s | %-17s | %-20s | %s%n",
+                    marker, i + 1, d.getIpAddress(), d.getMacAddress(), d.getHostname(), d.getStatus()));
+        }
+        return sb.toString().stripTrailing();
     }
 
     private String inspectDevice(String[] parts) {
         if (parts.length < 2 || parts[1].isBlank()) {
-            return "Usage: device <ip-address> (e.g. device 192.168.137.202)";
+            return "Usage: devices [N] or device <ip> (e.g. devices [1])";
+        }
+        String target = parts[1].trim();
+        if (target.startsWith("[") && target.endsWith("]") && target.length() >= 3) {
+            target = target.substring(1, target.length() - 1).trim();
         }
         IPAddress ip;
-        try {
-            ip = IPAddress.parse(parts[1].trim());
-        } catch (RuntimeException ex) {
-            return "Invalid IP address: " + ex.getMessage();
+        List<Device> devices = inventoryService.getDevicesInSubnet(activeSubnet);
+        if (target.chars().allMatch(Character::isDigit) && !target.isEmpty()) {
+            int idx = Integer.parseInt(target);
+            if (idx < 1 || idx > devices.size()) {
+                return "Device [" + idx + "] not found. Valid range: 1.." + devices.size();
+            }
+            Device chosen = devices.get(idx - 1);
+            this.selectedDevice = chosen;
+            ip = chosen.getIpAddress();
+        } else {
+            try {
+                ip = IPAddress.parse(target);
+                this.selectedDevice = devices.stream()
+                        .filter(d -> d.getIpAddress().equals(ip))
+                        .findFirst()
+                        .orElse(null);
+            } catch (RuntimeException ex) {
+                return "Invalid device index or IP: " + target;
+            }
         }
         StringBuilder sb = new StringBuilder();
-        inventoryService.getDevicesInSubnet(activeSubnet).stream()
+        devices.stream()
                 .filter(d -> d.getIpAddress().equals(ip))
                 .findFirst()
                 .ifPresentOrElse(
