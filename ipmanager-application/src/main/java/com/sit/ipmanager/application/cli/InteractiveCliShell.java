@@ -28,10 +28,10 @@ public class InteractiveCliShell {
     private static final String ORANGE = "\u001B[38;5;208m";
     private static final String DIM = "\u001B[90m";
     private static final String RESET = "\u001B[0m";
-    private static final int LEFT_WIDTH = 76;
-    private static final int RIGHT_WIDTH = 68;
+    private static final int LEFT_WIDTH = 104;
+    private static final int RIGHT_WIDTH = 70;
     private static final int RIGHT_COL_START = LEFT_WIDTH + 4; // after " | "
-    private static final int BODY_START_ROW = 12;
+    private static final int BODY_START_ROW = 13;
     private static final int PANE_ROWS = 24;
     private static final DateTimeFormatter TIME_FMT =
             DateTimeFormatter.ofPattern("HH:mm:ss").withZone(ZoneId.systemDefault());
@@ -151,8 +151,9 @@ public class InteractiveCliShell {
             for (DnsQuery q : queries) {
                 String time = TIME_FMT.format(q.getTimestamp());
                 String app = processor.resolveAppName(q.getDomain());
+                String appTag = app.equalsIgnoreCase(q.getDomain()) ? "" : " [" + app + "]";
                 String tag = q.isBlocked() ? "BLOCKED" : "ALLOWED";
-                String raw = time + " " + q.getClientIp() + " " + q.getDomain() + " [" + app + "] " + tag;
+                String raw = time + " " + q.getClientIp() + " " + q.getDomain() + appTag + " " + tag;
                 String color = q.isBlocked() ? ORANGE : GREEN;
                 for (String wrapped : wrapText(raw, LEFT_WIDTH)) {
                     if (lines.size() >= PANE_ROWS) {
