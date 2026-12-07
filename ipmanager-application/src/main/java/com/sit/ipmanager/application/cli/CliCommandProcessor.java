@@ -7,19 +7,29 @@ import com.sit.ipmanager.application.monitoring.MonitoringService;
 import com.sit.ipmanager.application.report.ReportService;
 import com.sit.ipmanager.application.security.AdminAuthService;
 import com.sit.ipmanager.application.security.AuditService;
+import com.sit.ipmanager.application.usage.AppResolver;
+import com.sit.ipmanager.application.usage.IgnoreListService;
+import com.sit.ipmanager.application.usage.SiteNameResolver;
 import com.sit.ipmanager.application.usage.UsageLogService;
 import com.sit.ipmanager.application.usage.UsageSummary;
 import com.sit.ipmanager.core.alert.Alert;
+import com.sit.ipmanager.core.model.AppCatalogEntry;
 import com.sit.ipmanager.core.model.BlockMode;
 import com.sit.ipmanager.core.model.BlockRule;
 import com.sit.ipmanager.core.model.Device;
+import com.sit.ipmanager.core.model.DnsLogEntry;
 import com.sit.ipmanager.core.model.DnsQuery;
 import com.sit.ipmanager.core.model.IPAddress;
+import com.sit.ipmanager.core.model.QueryDecision;
 import com.sit.ipmanager.core.model.Subnet;
+import com.sit.ipmanager.core.port.LogParser;
 import com.sit.ipmanager.core.report.Report;
 import com.sit.ipmanager.core.util.Validators;
 import com.sit.ipmanager.infrastructure.discovery.NetworkInterfaceInspector;
 import com.sit.ipmanager.infrastructure.dns.DnsCache;
+import com.sit.ipmanager.infrastructure.logparser.CsvLogParser;
+import com.sit.ipmanager.infrastructure.logparser.DnsmasqLogParser;
+import com.sit.ipmanager.infrastructure.logparser.SquidLogParser;
 import com.sit.ipmanager.infrastructure.report.CsvReport;
 
 import java.nio.file.Path;
@@ -45,9 +55,13 @@ public class CliCommandProcessor {
     private final NetworkInterfaceInspector interfaceInspector;
     private final AuditService auditService;
     private final List<Alert> recentAlerts = new ArrayList<>();
+    private final AppResolver appResolver = new AppResolver();
+    private final SiteNameResolver siteNameResolver = new SiteNameResolver();
+    private final IgnoreListService ignoreListService = new IgnoreListService();
     private AdminAuthService authService;
     private String authenticatedUser;
     private Device selectedDevice;
+    private String liveFeedFilter = "";
 
     public CliCommandProcessor(
             Subnet activeSubnet,
@@ -83,7 +97,31 @@ public class CliCommandProcessor {
     }
 
     public List<DnsQuery> getLiveQueries(int limit) {
-        return queryLogService.getRecentQueries(limit);
+        List<DnsQuery> all = queryLogService.getRecentQueries(Math.max(limit * 3, 100));
+        if (liveFeedFilter == null || liveFeedFilter.isBlank()) {
+            return all.stream().limit(limit).toList();
+        }
+        String f = liveFeedFilter.toLowerCase();
+        return all.stream()
+                .filter(q -> {
+                    if ("blocked".equals(f)) return q.isBlocked();
+                    if ("allowed".equals(f)) return !q.isBlocked();
+                    return q.getDomain().contains(f)
+                            || q.getClientIp().toString().contains(f)
+                            || resolveAppName(q.getDomain()).toLowerCase().contains(f);
+                })
+                .limit(limit)
+                .toList();
+    }
+
+    public String resolveAppName(String domain) {
+        return appResolver.resolve(domain)
+                .map(AppCatalogEntry::appName)
+                .orElseGet(() -> siteNameResolver.resolveDisplayName(domain));
+    }
+
+    public String getLiveFeedFilter() {
+        return liveFeedFilter;
     }
 
     public List<Device> getTrackedDevices() {
@@ -119,7 +157,16 @@ public class CliCommandProcessor {
             case "allow" -> new CommandOutcome(addRule(parts, BlockMode.ALLOW), false);
             case "unblock" -> new CommandOutcome(removeRuleByDomain(parts), false);
             case "rules" -> new CommandOutcome(listRules(), false);
-            case "logs" -> new CommandOutcome(listLogs(parts), false);
+            case "apps" -> new CommandOutcome(listApps(), false);
+            case "websites" -> new CommandOutcome(listWebsites(), false);
+            case "systems" -> new CommandOutcome(listSystems(), false);
+            case "allow-app" -> new CommandOutcome(ruleByApp(parts, BlockMode.ALLOW), false);
+            case "block-app" -> new CommandOutcome(ruleByApp(parts, BlockMode.BLOCK), false);
+            case "ignore" -> new CommandOutcome(addIgnore(parts), false);
+            case "unignore" -> new CommandOutcome(removeIgnore(parts), false);
+            case "logs" -> new CommandOutcome(handleLogsCommand(parts), false);
+            case "log-add", "simulate" -> new CommandOutcome(simulateLog(parts), false);
+            case "import-logs" -> new CommandOutcome(importLogs(parts), false);
             case "stats" -> new CommandOutcome(usageStats(), false);
             case "alerts" -> new CommandOutcome(listAlerts(), false);
             case "report" -> new CommandOutcome(exportReport(parts), false);
@@ -145,7 +192,13 @@ public class CliCommandProcessor {
                   allow <domain>         Add a DNS ALLOW rule for <domain>
                   unblock <domain>       Remove all DNS rules matching <domain>
                   rules                  List all active DNS filtering rules
-                  logs [limit]           Show recent DNS queries (default 15)
+                  apps | websites        List recognized apps and website mappings
+                  systems                List ignored/system background domains
+                  block-app / allow-app  Block or allow all domains for an app
+                  ignore / unignore <d>  Add or remove a system/ignored domain
+                  logs [n|clear|filter]  View, clear, or filter live DNS logs
+                  log-add <ip> <domain>  Record/test a live DNS query in the feed
+                  import-logs <fmt> <p>  Import csv, dnsmasq, or squid log file
                   stats                  Show DNS usage summary by category and top domains
                   alerts                 Show alerts raised during monitoring cycles
                   report [file.csv]      Export network & DNS CSV audit report
@@ -355,6 +408,121 @@ public class CliCommandProcessor {
 
     private String listRules() {
         return CliTableFormatter.formatRules(ruleService.getAllRules()).stripTrailing();
+    }
+
+    private String listApps() {
+        StringBuilder sb = new StringBuilder();
+        appResolver.listAll().stream()
+                .sorted(java.util.Comparator.comparing(AppCatalogEntry::appName))
+                .forEach(e -> sb.append(String.format("%-16s | %-13s | %s%n",
+                        e.appName(), e.category(), e.domainPattern())));
+        return sb.toString().stripTrailing();
+    }
+
+    private String listWebsites() {
+        StringBuilder sb = new StringBuilder();
+        siteNameResolver.listAll().entrySet().stream()
+                .sorted(java.util.Map.Entry.comparingByValue())
+                .forEach(e -> sb.append(String.format("%-18s -> %s%n", e.getValue(), e.getKey())));
+        return sb.toString().stripTrailing();
+    }
+
+    private String listSystems() {
+        StringBuilder sb = new StringBuilder("System / Ignored Domains:\n");
+        ignoreListService.listIgnored().stream().sorted()
+                .forEach(d -> sb.append("  - ").append(d).append('\n'));
+        return sb.toString().stripTrailing();
+    }
+
+    private String ruleByApp(String[] parts, BlockMode mode) {
+        if (parts.length < 2 || parts[1].isBlank()) {
+            return "Usage: " + mode.name().toLowerCase() + "-app <appName>";
+        }
+        String app = parts[1].trim().toLowerCase();
+        List<AppCatalogEntry> matches = appResolver.listAll().stream()
+                .filter(e -> e.appName().toLowerCase().contains(app))
+                .toList();
+        if (matches.isEmpty()) {
+            return "No app matched '" + parts[1].trim() + "'. Run 'apps' to see catalog.";
+        }
+        matches.forEach(e -> {
+            ruleService.addRule(e.domainPattern(), mode, "App policy: " + e.appName());
+            dnsCache.invalidate(e.domainPattern());
+        });
+        return mode + " rules applied for " + matches.size() + " domain(s) matching '" + parts[1].trim() + "'.";
+    }
+
+    private String addIgnore(String[] parts) {
+        if (parts.length < 2 || parts[1].isBlank()) return "Usage: ignore <domain>";
+        ignoreListService.add(parts[1].trim());
+        return "Added to system ignore list: " + parts[1].trim();
+    }
+
+    private String removeIgnore(String[] parts) {
+        if (parts.length < 2 || parts[1].isBlank()) return "Usage: unignore <domain>";
+        return ignoreListService.remove(parts[1].trim())
+                ? "Removed from system ignore list: " + parts[1].trim()
+                : "Not in ignore list: " + parts[1].trim();
+    }
+
+    private String handleLogsCommand(String[] parts) {
+        if (parts.length >= 2) {
+            String sub = parts[1].trim().toLowerCase();
+            if ("clear".equals(sub)) {
+                queryLogService.clear();
+                liveFeedFilter = "";
+                return "Live DNS log feed cleared.";
+            }
+            if ("filter".equals(sub)) {
+                String filterVal = parts.length >= 3 ? parts[2].trim() : "";
+                liveFeedFilter = "all".equalsIgnoreCase(filterVal) ? "" : filterVal;
+                return liveFeedFilter.isEmpty()
+                        ? "Live feed filter cleared (showing all)."
+                        : "Live feed filtered by: " + liveFeedFilter;
+            }
+        }
+        return listLogs(parts);
+    }
+
+    private String simulateLog(String[] parts) {
+        if (parts.length < 3 || parts[1].isBlank() || parts[2].isBlank()) {
+            return "Usage: log-add <clientIp> <domain>";
+        }
+        try {
+            IPAddress ip = IPAddress.parse(parts[1].trim());
+            String domain = Validators.normalizeDomain(parts[2].trim());
+            boolean blocked = ruleService.getAllRules().stream()
+                    .anyMatch(r -> r.isEnabled() && r.getMode() == BlockMode.BLOCK
+                            && (domain.equals(r.getDomainPattern()) || domain.endsWith("." + r.getDomainPattern())));
+            queryLogService.log(new DnsQuery(domain, ip, java.time.Instant.now(), blocked, blocked ? "CLI-RULE" : null));
+            return "Logged: " + ip + " -> " + domain + " (" + (blocked ? "BLOCKED" : "ALLOWED") + ")";
+        } catch (RuntimeException ex) {
+            return "Error: " + ex.getMessage();
+        }
+    }
+
+    private String importLogs(String[] parts) {
+        if (parts.length < 3 || parts[1].isBlank() || parts[2].isBlank()) {
+            return "Usage: import-logs <csv|dnsmasq|squid> <filePath>";
+        }
+        String fmt = parts[1].trim().toLowerCase();
+        LogParser parser = switch (fmt) {
+            case "csv" -> new CsvLogParser();
+            case "dnsmasq" -> new DnsmasqLogParser();
+            case "squid" -> new SquidLogParser();
+            default -> null;
+        };
+        if (parser == null) return "Unsupported format: " + fmt + " (use csv, dnsmasq, or squid)";
+        try {
+            List<DnsLogEntry> entries = parser.parse(Path.of(parts[2].trim()));
+            for (DnsLogEntry e : entries) {
+                queryLogService.log(new DnsQuery(e.domain(), e.clientIp(), e.timestamp(),
+                        e.decision() == QueryDecision.BLOCKED, "IMPORT-" + parser.formatName()));
+            }
+            return "Imported " + entries.size() + " log entries from " + parts[2].trim();
+        } catch (Exception ex) {
+            return "Import failed: " + ex.getMessage();
+        }
     }
 
     private String listLogs(String[] parts) {

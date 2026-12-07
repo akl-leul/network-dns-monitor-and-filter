@@ -57,4 +57,8 @@ public class SiteNameResolver {
         }
         return normalized;
     }
+
+    public Map<String, String> listAll() {
+        return Map.copyOf(siteNames);
+    }
 }

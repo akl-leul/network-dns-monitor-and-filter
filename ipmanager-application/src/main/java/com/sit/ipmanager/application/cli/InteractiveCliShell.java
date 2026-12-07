@@ -119,7 +119,8 @@ public class InteractiveCliShell {
             List<String> left = buildLeftColumn();
             List<String> right = buildRightColumn();
 
-            out.println(GREEN + padRight("LIVE DNS LOGS (who accesses what)", LEFT_WIDTH)
+            String filterTag = processor.getLiveFeedFilter().isBlank() ? "" : " [filter: " + processor.getLiveFeedFilter() + "]";
+            out.println(GREEN + padRight("LIVE DNS & APP FEED" + filterTag, LEFT_WIDTH)
                     + ORANGE + " | "
                     + GREEN + "INTERACTIVE CONTROL (" + processor.getActiveSubnet().getCidr() + ")" + RESET);
             out.println(DIM + "-".repeat(LEFT_WIDTH) + "-+-" + "-".repeat(RIGHT_WIDTH) + RESET);
@@ -147,8 +148,9 @@ public class InteractiveCliShell {
         } else {
             for (DnsQuery q : queries) {
                 String time = TIME_FMT.format(q.getTimestamp());
+                String app = processor.resolveAppName(q.getDomain());
                 String tag = q.isBlocked() ? "BLK" : "OK ";
-                String raw = time + " " + q.getClientIp() + " " + tag + " " + q.getDomain();
+                String raw = time + " " + q.getClientIp() + " " + tag + " " + app + " (" + q.getDomain() + ")";
                 String color = q.isBlocked() ? ORANGE : GREEN;
                 lines.add(color + padRight(raw, LEFT_WIDTH) + RESET);
             }

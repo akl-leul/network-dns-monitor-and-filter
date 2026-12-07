@@ -59,4 +59,8 @@ public class AppResolver {
         }
         return Optional.empty();
     }
+
+    public List<AppCatalogEntry> listAll() {
+        return List.copyOf(catalog.values());
+    }
 }

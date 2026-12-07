@@ -49,4 +49,8 @@ public class QueryLogService {
     public long getTotalCount() {
         return queryHistory.size();
     }
+
+    public void clear() {
+        queryHistory.clear();
+    }
 }
