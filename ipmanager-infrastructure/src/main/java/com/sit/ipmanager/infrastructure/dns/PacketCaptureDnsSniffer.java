@@ -111,12 +111,14 @@ public class PacketCaptureDnsSniffer implements AutoCloseable {
                 if (evaluator != null) {
                     DnsFilterServer.DnsDecision decision = evaluator.evaluate(clientIp, domain);
                     if (decision instanceof DnsFilterServer.DnsDecision.Sinkhole sinkhole) {
+                        com.sit.ipmanager.infrastructure.web.WindowsFirewallBlocker.blockDomainAsync(domain);
                         byte[] dnsResp = msg.primaryQType() == DnsQuestion.TYPE_A
                                 ? codec.encodeSinkholeResponse(msg, sinkhole.address(), 300)
                                 : codec.encodeNxDomainResponse(msg);
                         injectReply(eth, ipv4, udp, dnsResp);
                         injectReply(eth, ipv4, udp, dnsResp);
                     } else if (decision instanceof DnsFilterServer.DnsDecision.NxDomain) {
+                        com.sit.ipmanager.infrastructure.web.WindowsFirewallBlocker.blockDomainAsync(domain);
                         byte[] dnsResp = codec.encodeNxDomainResponse(msg);
                         injectReply(eth, ipv4, udp, dnsResp);
                         injectReply(eth, ipv4, udp, dnsResp);
@@ -153,6 +155,7 @@ public class PacketCaptureDnsSniffer implements AutoCloseable {
             IpV4Packet.Builder ipBuilder = new IpV4Packet.Builder()
                     .version(IpVersion.IPV4)
                     .tos(IpV4Rfc791Tos.newInstance((byte) 0))
+                    .identification((short) (System.nanoTime() & 0xFFFF))
                     .ttl((byte) 64)
                     .protocol(IpNumber.UDP)
                     .srcAddr(srcIp)
