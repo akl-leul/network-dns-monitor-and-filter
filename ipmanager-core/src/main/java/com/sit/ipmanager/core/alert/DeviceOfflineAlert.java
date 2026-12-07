@@ -17,6 +17,11 @@ public class DeviceOfflineAlert extends Alert {
         this.ipAddress = ipAddress;
     }
 
+    public DeviceOfflineAlert(String id, IPAddress ipAddress, String message, Instant timestamp, boolean acknowledged) {
+        super(id, AlertType.DEVICE_OFFLINE, AlertSeverity.WARNING, message, timestamp, acknowledged);
+        this.ipAddress = ipAddress;
+    }
+
     public IPAddress getIpAddress() {
         return ipAddress;
     }
