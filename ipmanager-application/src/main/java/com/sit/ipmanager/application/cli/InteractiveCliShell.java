@@ -32,6 +32,7 @@ public class InteractiveCliShell {
     private static final int RIGHT_WIDTH = 64;
     private static final int RIGHT_COL_START = LEFT_WIDTH + 4; // after " | "
     private static final int BODY_START_ROW = 12;
+    private static final int PANE_ROWS = 16;
     private static final DateTimeFormatter TIME_FMT =
             DateTimeFormatter.ofPattern("HH:mm:ss").withZone(ZoneId.systemDefault());
 
@@ -117,23 +118,22 @@ public class InteractiveCliShell {
             printWelcomeBanner();
             List<String> left = buildLeftColumn();
             List<String> right = buildRightColumn();
-            int rows = Math.max(left.size(), right.size() + 2);
 
             out.println(GREEN + padRight("LIVE DNS LOGS (who accesses what)", LEFT_WIDTH)
                     + ORANGE + " | "
                     + GREEN + "INTERACTIVE CONTROL (" + processor.getActiveSubnet().getCidr() + ")" + RESET);
             out.println(DIM + "-".repeat(LEFT_WIDTH) + "-+-" + "-".repeat(RIGHT_WIDTH) + RESET);
 
-            for (int i = 0; i < rows; i++) {
+            for (int i = 0; i < PANE_ROWS; i++) {
                 String l = i < left.size() ? left.get(i) : padRight("", LEFT_WIDTH);
                 String r = i < right.size() ? right.get(i) : "";
                 out.println(l + ORANGE + " | " + RESET + r);
             }
             out.println(DIM + "-".repeat(LEFT_WIDTH) + "-+-" + "-".repeat(RIGHT_WIDTH) + RESET);
 
-            // Position the prompt inside the right column right below Command Output
-            this.promptRow = BODY_START_ROW + right.size() + 1;
-            out.print("\u001B[" + promptRow + ";" + RIGHT_COL_START + "H");
+            // Fixed prompt row inside the right column so output never overlaps it
+            this.promptRow = BODY_START_ROW + PANE_ROWS;
+            out.print("\u001B[" + promptRow + ";" + RIGHT_COL_START + "H\u001B[K");
             printPrompt();
         }
     }
@@ -179,7 +179,13 @@ public class InteractiveCliShell {
         lines.add("");
         lines.add(ORANGE + "Command Output:" + RESET);
         for (String outLine : lastOutput.split("\\R")) {
+            if (lines.size() >= PANE_ROWS - 1) {
+                break;
+            }
             lines.add(truncate(outLine, RIGHT_WIDTH));
+        }
+        while (lines.size() < PANE_ROWS - 1) {
+            lines.add("");
         }
         return lines;
     }
