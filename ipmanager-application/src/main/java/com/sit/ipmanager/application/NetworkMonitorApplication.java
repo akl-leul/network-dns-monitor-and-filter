@@ -21,7 +21,9 @@ import com.sit.ipmanager.application.monitoring.MonitoringService;
 import com.sit.ipmanager.application.pool.IpPoolService;
 import com.sit.ipmanager.application.report.ReportService;
 import com.sit.ipmanager.application.scan.ScanService;
+import com.sit.ipmanager.application.security.AdminAuthService;
 import com.sit.ipmanager.application.security.AuditService;
+import com.sit.ipmanager.application.security.PasswordHasher;
 import com.sit.ipmanager.application.usage.CategoryClassifier;
 import com.sit.ipmanager.application.usage.UsageLogService;
 import com.sit.ipmanager.core.alert.Alert;
@@ -39,6 +41,7 @@ import com.sit.ipmanager.infrastructure.dns.DnsMessage;
 import com.sit.ipmanager.infrastructure.dns.DnsPacketCodec;
 import com.sit.ipmanager.infrastructure.dns.DnsQuestion;
 import com.sit.ipmanager.infrastructure.dns.UpstreamResolver;
+import com.sit.ipmanager.infrastructure.persistence.DatabaseManager;
 import com.sit.ipmanager.infrastructure.persistence.InMemoryDeviceRepository;
 import com.sit.ipmanager.infrastructure.report.CsvReport;
 import com.sit.ipmanager.infrastructure.web.BlockPageServer;
@@ -315,6 +318,13 @@ public class NetworkMonitorApplication {
                     interfaceInspector,
                     auditService
             );
+            DatabaseManager db = new DatabaseManager(java.nio.file.Path.of("ipmanager.db"));
+            db.initialize();
+            AdminAuthService authService = new AdminAuthService(db.adminUsers(), new PasswordHasher());
+            if (db.adminUsers().findByUsername("admin").isEmpty()) {
+                authService.createUser("admin", "admin123".toCharArray(), "ADMIN");
+            }
+            cliProcessor.setAuthService(authService);
             new InteractiveCliShell(cliProcessor).runLoop();
         }
     }

@@ -32,7 +32,8 @@ public class InteractiveCliShell {
         out.println("\nInteractive CLI ready. Type 'help' for commands, 'exit' to quit.");
         BufferedReader reader = new BufferedReader(new InputStreamReader(in, StandardCharsets.UTF_8));
         while (true) {
-            out.print("ipmon> ");
+            String user = processor.getAuthenticatedUser();
+            out.print(user != null ? "ndmf (" + user + ")> " : "ndmf> ");
             out.flush();
             String line;
             try {

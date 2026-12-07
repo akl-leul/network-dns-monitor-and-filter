@@ -5,6 +5,7 @@ import com.sit.ipmanager.application.filtering.RuleService;
 import com.sit.ipmanager.application.inventory.InventoryService;
 import com.sit.ipmanager.application.monitoring.MonitoringService;
 import com.sit.ipmanager.application.report.ReportService;
+import com.sit.ipmanager.application.security.AdminAuthService;
 import com.sit.ipmanager.application.security.AuditService;
 import com.sit.ipmanager.application.usage.UsageLogService;
 import com.sit.ipmanager.application.usage.UsageSummary;
@@ -43,6 +44,8 @@ public class CliCommandProcessor {
     private final NetworkInterfaceInspector interfaceInspector;
     private final AuditService auditService;
     private final List<Alert> recentAlerts = new ArrayList<>();
+    private AdminAuthService authService;
+    private String authenticatedUser;
 
     public CliCommandProcessor(
             Subnet activeSubnet,
@@ -69,6 +72,14 @@ public class CliCommandProcessor {
         this.auditService = Objects.requireNonNull(auditService, "auditService must not be null");
     }
 
+    public void setAuthService(AdminAuthService authService) {
+        this.authService = authService;
+    }
+
+    public String getAuthenticatedUser() {
+        return authenticatedUser;
+    }
+
     public record CommandOutcome(String output, boolean shouldExit) {}
 
     public CommandOutcome execute(String rawLine) {
@@ -93,6 +104,10 @@ public class CliCommandProcessor {
             case "alerts" -> new CommandOutcome(listAlerts(), false);
             case "report" -> new CommandOutcome(exportReport(parts), false);
             case "status" -> new CommandOutcome(statusSummary(), false);
+            case "login" -> new CommandOutcome(login(parts), false);
+            case "logout" -> new CommandOutcome(logout(), false);
+            case "whoami" -> new CommandOutcome(whoami(), false);
+            case "create-admin" -> new CommandOutcome(createAdmin(parts), false);
             default -> new CommandOutcome("Unknown command: '" + cmd + "'. Type 'help' for commands.", false);
         };
     }
@@ -112,7 +127,59 @@ public class CliCommandProcessor {
                   alerts                 Show alerts raised during monitoring cycles
                   report [file.csv]      Export network & DNS CSV audit report
                   status                 Show daemon metrics and cache statistics
+                  login <user> <pass>    Authenticate as an administrator
+                  logout                 Sign out of the current admin session
+                  whoami                 Show the currently signed-in admin
+                  create-admin <u> <p>   Create a new administrator account
                   exit | quit            Stop servers and exit""";
+    }
+
+    private String login(String[] parts) {
+        if (authService == null) {
+            return "Auth service is not configured.";
+        }
+        if (parts.length < 3 || parts[1].isBlank() || parts[2].isBlank()) {
+            return "Usage: login <username> <password>";
+        }
+        String username = parts[1].trim();
+        char[] password = parts[2].trim().toCharArray();
+        return authService.authenticate(username, password)
+                .map(user -> {
+                    this.authenticatedUser = user.getUsername();
+                    auditService.record(authenticatedUser, "CLI_LOGIN", authenticatedUser, "Admin signed in via CLI");
+                    return "Signed in as " + authenticatedUser + " (" + user.getRole() + ").";
+                })
+                .orElse("Invalid username or password.");
+    }
+
+    private String logout() {
+        if (authenticatedUser == null) {
+            return "Not currently signed in.";
+        }
+        String prev = authenticatedUser;
+        authenticatedUser = null;
+        return "Signed out (" + prev + ").";
+    }
+
+    private String whoami() {
+        return authenticatedUser != null ? "Signed in as: " + authenticatedUser : "Not signed in (guest).";
+    }
+
+    private String createAdmin(String[] parts) {
+        if (authService == null) {
+            return "Auth service is not configured.";
+        }
+        if (parts.length < 3 || parts[1].isBlank() || parts[2].isBlank()) {
+            return "Usage: create-admin <username> <password>";
+        }
+        try {
+            var created = authService.createUser(parts[1].trim(), parts[2].trim().toCharArray(), "ADMIN");
+            auditService.record(authenticatedUser != null ? authenticatedUser : "system",
+                    "CREATE_ADMIN", created.getUsername(), "Created admin account via CLI");
+            return "Created admin account: " + created.getUsername();
+        } catch (RuntimeException ex) {
+            return "Error: " + ex.getMessage();
+        }
     }
 
     private String listInterfaces() {

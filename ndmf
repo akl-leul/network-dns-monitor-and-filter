@@ -1,0 +1,4 @@
+#!/usr/bin/env bash
+set -euo pipefail
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+exec "$SCRIPT_DIR/gradlew" -p "$SCRIPT_DIR" :ipmanager-application:run --quiet --console=plain --args="--cli --dns-port=5353 --http-port=8080 --upstream=8.8.8.8 $*"
