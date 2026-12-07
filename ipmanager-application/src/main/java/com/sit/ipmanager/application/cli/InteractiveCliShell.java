@@ -80,7 +80,7 @@ public class InteractiveCliShell {
                 if (outcome.shouldExit()) {
                     running = false;
                     synchronized (renderLock) {
-                        out.print("\u001B[" + (BODY_START_ROW + 20) + ";1H\n" + ORANGE + outcome.output() + RESET + "\n");
+                        out.print("\u001B[" + (bodyStartRow + PANE_ROWS + 1) + ";1H\n" + ORANGE + outcome.output() + RESET + "\n");
                         out.flush();
                     }
                     break;
