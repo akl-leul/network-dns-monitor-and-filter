@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<VBox xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+      fx:controller="com.sit.ipmanager.ui.controller.AuthorizationDialogController" spacing="12">
+    <padding><Insets top="24" right="24" bottom="24" left="24"/></padding>
+    <Label text="Device Monitoring Authorization" styleClass="page-title"/>
+    <TextField fx:id="macField" promptText="MAC Address (e.g. 00:1A:2B:3C:4D:5E)"/>
+    <CheckBox fx:id="consentCheck" text="Owner consents to network monitoring &amp; DNS filtering"/>
+    <TextField fx:id="notesField" promptText="Notes"/>
+    <Button text="Save Consent" onAction="#saveConsent" styleClass="primary-button"/>
+    <Label fx:id="statusLabel"/>
+</VBox>

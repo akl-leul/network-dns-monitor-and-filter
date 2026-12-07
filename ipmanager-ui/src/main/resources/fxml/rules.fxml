@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<VBox xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+      fx:controller="com.sit.ipmanager.ui.controller.RulesController" spacing="12">
+    <padding><Insets top="24" right="24" bottom="24" left="24"/></padding>
+    <Label text="DNS Filtering Rules" styleClass="page-title"/>
+    <HBox spacing="8">
+        <TextField fx:id="domainField" promptText="Domain (e.g. youtube.com)" HBox.hgrow="ALWAYS"/>
+        <ComboBox fx:id="modeCombo"/>
+        <TextField fx:id="commentField" promptText="Comment"/>
+        <Button text="Add Rule" onAction="#addRule" styleClass="primary-button"/>
+    </HBox>
+    <TableView fx:id="rulesTable" VBox.vgrow="ALWAYS"/>
+</VBox>

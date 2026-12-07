@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<VBox xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+      fx:controller="com.sit.ipmanager.ui.controller.ReportsController" spacing="12">
+    <padding><Insets top="24" right="24" bottom="24" left="24"/></padding>
+    <Label text="Export Reports" styleClass="page-title"/>
+    <HBox spacing="8">
+        <ComboBox fx:id="formatCombo"/>
+        <TextField fx:id="outputPathField" HBox.hgrow="ALWAYS"/>
+        <Button text="Export Report" onAction="#exportReport" styleClass="primary-button"/>
+    </HBox>
+    <Label fx:id="statusLabel"/>
+</VBox>
