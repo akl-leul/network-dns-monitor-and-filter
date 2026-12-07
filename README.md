@@ -20,6 +20,8 @@ A lightweight, multi-module **Java 21** network visibility, anomaly detection, a
 
 ## Overview & Key Features
 
+![ndmf Live CLI Screenshot](docs/user-manual/screenshots/ndmf-cli-live.png)
+
 - **Live Subnet & Mobile Hotspot Discovery**
   - Automatically detects active IPv4 interfaces, prioritizing Windows Mobile Hotspot (`192.168.137.0/24`) and physical Wi-Fi/Ethernet adapters over virtual switches (`Hyper-V`, `WSL`).
   - Sweeps subnets with native OS ARP parsing and virtual-thread ICMP pings (`LiveArpDiscoveryStrategy`, `PingArpDiscoveryStrategy`).
