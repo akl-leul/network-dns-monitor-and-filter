@@ -31,9 +31,10 @@ public class AppResolver {
         register(new AppCatalogEntry("stackoverflow.com", "Stack Overflow", UsageCategory.PRODUCTIVITY));
         register(new AppCatalogEntry("wikipedia.org", "Wikipedia", UsageCategory.EDUCATION));
         register(new AppCatalogEntry("facebook.com", "Facebook", UsageCategory.SOCIAL_MEDIA));
-        register(new AppCatalogEntry("fbcdn.net", "Facebook", UsageCategory.SOCIAL_MEDIA));
         register(new AppCatalogEntry("instagram.com", "Instagram", UsageCategory.SOCIAL_MEDIA));
         register(new AppCatalogEntry("cdninstagram.com", "Instagram", UsageCategory.SOCIAL_MEDIA));
+        register(new AppCatalogEntry("ig.me", "Instagram", UsageCategory.SOCIAL_MEDIA));
+        register(new AppCatalogEntry("fbcdn.net", "Instagram/Facebook", UsageCategory.SOCIAL_MEDIA));
         register(new AppCatalogEntry("whatsapp.net", "WhatsApp", UsageCategory.SOCIAL_MEDIA));
         register(new AppCatalogEntry("whatsapp.com", "WhatsApp", UsageCategory.SOCIAL_MEDIA));
         register(new AppCatalogEntry("dns.google", "Google DNS", UsageCategory.OTHER));

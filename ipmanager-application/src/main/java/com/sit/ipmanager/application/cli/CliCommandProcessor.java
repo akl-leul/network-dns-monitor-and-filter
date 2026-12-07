@@ -65,9 +65,14 @@ public class CliCommandProcessor {
     private int liveFeedOffset = 0;
     private String captureStatus = "Listening on UDP 5300";
     private java.util.function.Consumer<IPAddress> onSubnetSwitch;
+    private java.util.function.Consumer<String> onBlockMessageChange;
 
     public void setOnSubnetSwitch(java.util.function.Consumer<IPAddress> onSubnetSwitch) {
         this.onSubnetSwitch = onSubnetSwitch;
+    }
+
+    public void setOnBlockMessageChange(java.util.function.Consumer<String> onBlockMessageChange) {
+        this.onBlockMessageChange = onBlockMessageChange;
     }
 
     public CliCommandProcessor(
@@ -155,6 +160,18 @@ public class CliCommandProcessor {
                 .orElse("-");
     }
 
+    public String resolveDeviceNameForIp(IPAddress ip) {
+        if (ip == null) {
+            return "-";
+        }
+        return inventoryService.getDevicesInSubnet(activeSubnet).stream()
+                .filter(d -> d.getIpAddress().equals(ip))
+                .map(Device::getHostname)
+                .filter(h -> h != null && !h.isBlank())
+                .findFirst()
+                .orElse("-");
+    }
+
     public String getLiveFeedFilter() {
         return liveFeedFilter;
     }
@@ -227,6 +244,7 @@ public class CliCommandProcessor {
             case "systems" -> new CommandOutcome(listSystems(), false);
             case "allow-app" -> new CommandOutcome(ruleByApp(parts, BlockMode.ALLOW), false);
             case "block-app" -> new CommandOutcome(ruleByApp(parts, BlockMode.BLOCK), false);
+            case "block-msg" -> new CommandOutcome(setBlockMessage(rawLine), false);
             case "ignore" -> new CommandOutcome(addIgnore(parts), false);
             case "unignore" -> new CommandOutcome(removeIgnore(parts), false);
             case "logs" -> new CommandOutcome(handleLogsCommand(parts), false);
@@ -258,7 +276,7 @@ public class CliCommandProcessor {
                   unblock <domain>       | rules
                   apps | websites        | systems
                   block-app <app>        | allow-app <app>
-                  ignore <domain>        | unignore <domain>
+                  block-msg <text>       | ignore <domain> | unignore <d>
                   logs [n|clear|filter]  | up | down | top | scroll <dir>
                   log-add <ip> <domain>  | import-logs <fmt> <p>
                   stats | report [csv]   | login <u> <p> | logout | whoami
@@ -449,9 +467,15 @@ public class CliCommandProcessor {
 
     private String addRule(String[] parts, BlockMode mode) {
         if (parts.length < 2 || parts[1].isBlank()) {
-            return "Usage: " + mode.name().toLowerCase() + " <domain>";
+            return "Usage: " + mode.name().toLowerCase() + " <domain|app>";
         }
         String domain = parts[1].trim();
+        if (!domain.contains(".")) {
+            String appResult = ruleByApp(parts, mode);
+            if (!appResult.startsWith("No app matched")) {
+                return appResult;
+            }
+        }
         String comment = parts.length >= 3 ? parts[2].trim() : "Added via CLI";
         try {
             BlockRule rule = ruleService.addRule(domain, mode, comment);
@@ -461,6 +485,19 @@ public class CliCommandProcessor {
         } catch (IllegalArgumentException e) {
             return "Invalid domain: " + e.getMessage();
         }
+    }
+
+    private String setBlockMessage(String rawLine) {
+        String msg = rawLine.trim().replaceFirst("(?i)^block-msg\\s*", "").trim();
+        if (msg.isEmpty()) {
+            return "Usage: block-msg <custom message shown on blocked page>";
+        }
+        if (onBlockMessageChange != null) {
+            onBlockMessageChange.accept(msg);
+        }
+        auditService.record(authenticatedUser != null ? authenticatedUser : "cli-admin",
+                "SET_BLOCK_MESSAGE", "BlockPageServer", msg);
+        return "Block page message updated: \"" + msg + "\"";
     }
 
     private String removeRuleByDomain(String[] parts) {

@@ -22,7 +22,7 @@ public class BlockPageServer implements AutoCloseable {
             <html lang="en">
             <head><meta charset="UTF-8"><title>Access Blocked</title></head>
             <body style="font-family:sans-serif;background:#0f172a;color:#e2e8f0;padding:2rem;">
-              <h1 style="color:#f87171;">Access Blocked</h1>
+              <h1 style="color:#f87171;">{{customMessage}}</h1>
               <p>The requested domain <strong>{{domain}}</strong> is blocked by network DNS policy.</p>
               <p>Client IP: {{clientIp}}</p>
             </body>
@@ -31,6 +31,7 @@ public class BlockPageServer implements AutoCloseable {
 
     private final InetSocketAddress bindAddress;
     private final String template;
+    private volatile String customMessage = "SIT doesn't allow you to access this website/app";
     private HttpServer server;
 
     public BlockPageServer(InetSocketAddress bindAddress) {
@@ -90,8 +91,19 @@ public class BlockPageServer implements AutoCloseable {
         }
     }
 
+    public void setCustomMessage(String customMessage) {
+        if (customMessage != null && !customMessage.isBlank()) {
+            this.customMessage = customMessage.trim();
+        }
+    }
+
+    public String getCustomMessage() {
+        return customMessage;
+    }
+
     public String renderHtml(String domain, String clientIp) {
         return template
+                .replace("{{customMessage}}", escapeHtml(customMessage))
                 .replace("{{domain}}", escapeHtml(domain))
                 .replace("{{clientIp}}", escapeHtml(clientIp));
     }

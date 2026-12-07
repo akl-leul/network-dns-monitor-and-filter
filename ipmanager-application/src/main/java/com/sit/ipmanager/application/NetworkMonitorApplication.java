@@ -355,6 +355,7 @@ public class NetworkMonitorApplication {
 
             startSnifferForIp.accept(primaryLocalIp);
             cliProcessor.setOnSubnetSwitch(startSnifferForIp);
+            cliProcessor.setOnBlockMessageChange(blockPageServer::setCustomMessage);
             monitoringService.addListener(new MonitoringListener() {
                 @Override
                 public void onAlertsRaised(List<Alert> alerts) {
