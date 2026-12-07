@@ -1,5 +1,6 @@
 package com.sit.ipmanager.infrastructure.report;
 
+import com.sit.ipmanager.core.port.Exportable;
 import com.sit.ipmanager.core.report.Report;
 import com.sit.ipmanager.core.report.ReportSection;
 
@@ -15,7 +16,12 @@ import java.util.stream.Collectors;
  * Renders structured {@link Report} data into RFC-4180 compliant CSV output
  * and writes reports to disk.
  */
-public class CsvReport {
+public class CsvReport implements Exportable {
+
+    @Override
+    public void export(Report report, Path destination) throws IOException {
+        writeToFile(report, destination);
+    }
 
     public String render(Report report) {
         Objects.requireNonNull(report, "report must not be null");
