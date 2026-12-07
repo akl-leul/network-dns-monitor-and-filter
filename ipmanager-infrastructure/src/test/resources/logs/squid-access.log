@@ -1,0 +1,2 @@
+1733047200.123 120 192.168.1.30 TCP_MISS/200 1024 GET https://wikipedia.org/wiki/Java - HIER_DIRECT/198.35.26.96 text/html
+1733047205.456 5 192.168.1.30 TCP_DENIED/403 450 GET https://youtube.com/watch - HIER_NONE/- text/html

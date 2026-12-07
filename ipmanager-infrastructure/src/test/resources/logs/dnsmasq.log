@@ -1,0 +1,2 @@
+Dec  1 10:00:01 dnsmasq[1234]: query[A] github.com from 192.168.1.20
+Dec  1 10:00:05 dnsmasq[1234]: query[A] youtube.com from 192.168.1.25
