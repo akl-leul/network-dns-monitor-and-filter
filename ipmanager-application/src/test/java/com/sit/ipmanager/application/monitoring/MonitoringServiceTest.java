@@ -20,7 +20,8 @@ class MonitoringServiceTest {
         DiscoveredHost rogue = new DiscoveredHost(
                 IPAddress.parse("192.168.1.77"),
                 MacAddress.parse("AA:BB:CC:11:22:33"),
-                "rogue-pc");
+                "rogue-pc",
+                1L);
         ScanService scanService = new ScanService(new FakeDiscoveryStrategy(List.of(rogue)));
         InventoryService inventory = new InventoryService(new InMemoryDeviceRepository());
         MonitoringService monitoring = new MonitoringService(

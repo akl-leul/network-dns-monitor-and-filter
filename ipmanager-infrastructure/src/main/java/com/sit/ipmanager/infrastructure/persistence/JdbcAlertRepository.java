@@ -112,6 +112,7 @@ public class JdbcAlertRepository implements AlertRepository {
             case DEVICE_OFFLINE -> parts.length >= 1
                     ? new DeviceOfflineAlert(id, IPAddress.parse(parts[0]), message, ts, ack)
                     : new GenericAlert(id, type, severity, message, ts, ack);
+            default -> new GenericAlert(id, type, severity, message, ts, ack);
         };
     }
 

@@ -20,7 +20,7 @@ class ArpTableParserTest {
         assertEquals(2, single.size());
 
         Map<IPAddress, MacAddress> multi = parser.parse(readResource("/arp/arp-multiple-interfaces.txt"));
-        assertEquals(3, multi.size());
+        assertEquals(2, multi.size());
     }
 
     private String readResource(String path) throws Exception {

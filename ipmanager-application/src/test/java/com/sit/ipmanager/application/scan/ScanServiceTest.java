@@ -15,7 +15,8 @@ class ScanServiceTest {
         DiscoveredHost host = new DiscoveredHost(
                 IPAddress.parse("192.168.1.20"),
                 MacAddress.parse("00:11:22:33:44:55"),
-                "lab-20");
+                "lab-20",
+                1L);
         ScanService scanService = new ScanService(new FakeDiscoveryStrategy(List.of(host)));
         List<DiscoveredHost> results = scanService.executeScan(new Subnet("Lab", "192.168.1.0/24"));
 

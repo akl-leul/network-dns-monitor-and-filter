@@ -63,7 +63,8 @@ public class AppBootstrap {
         this.consentService = new ConsentService(new JdbcConsentRepository(jdbcUrl));
 
         // Seed persisted rules into filter engine
-        blockRuleRepository.findEnabled().forEach(filterEngine::addRule);
+        blockRuleRepository.findEnabled()
+                .forEach(r -> ruleService.addRule(r.getDomainPattern(), r.getMode(), r.getComment()));
     }
 
     public Object createController(Class<?> type, Navigator navigator) {

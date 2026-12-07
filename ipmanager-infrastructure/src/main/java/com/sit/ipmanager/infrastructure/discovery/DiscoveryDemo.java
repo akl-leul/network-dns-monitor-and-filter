@@ -13,7 +13,7 @@ public final class DiscoveryDemo {
     public static void main(String[] args) {
         Subnet subnet = new Subnet("Local Lab", args.length > 0 ? args[0] : "192.168.1.0/24");
         LiveArpDiscoveryStrategy strategy = new LiveArpDiscoveryStrategy();
-        List<DiscoveredHost> hosts = strategy.discover(subnet);
+        List<DiscoveredHost> hosts = strategy.scan(subnet);
         System.out.println("Discovered " + hosts.size() + " host(s) in " + subnet.getCidr());
         hosts.forEach(h -> System.out.println(" - " + h.ipAddress() + " [" + h.macAddress() + "] " + h.hostname()));
     }

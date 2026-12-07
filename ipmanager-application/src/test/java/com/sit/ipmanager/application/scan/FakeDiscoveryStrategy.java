@@ -15,7 +15,7 @@ public class FakeDiscoveryStrategy implements DiscoveryStrategy {
     }
 
     @Override
-    public List<DiscoveredHost> discover(Subnet subnet) {
+    public List<DiscoveredHost> scan(Subnet subnet) {
         return hosts;
     }
 }

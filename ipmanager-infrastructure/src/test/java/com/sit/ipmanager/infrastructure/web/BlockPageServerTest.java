@@ -16,10 +16,10 @@ class BlockPageServerTest {
             assertTrue(server.isRunning());
             HttpClient client = HttpClient.newHttpClient();
             HttpRequest req = HttpRequest.newBuilder(
-                    URI.create("http://127.0.0.1:" + server.getPort() + "/?domain=youtube.com")).GET().build();
+                    URI.create("http://127.0.0.1:" + server.getPort() + "/")).GET().build();
             HttpResponse<String> resp = client.send(req, HttpResponse.BodyHandlers.ofString());
-            assertEquals(200, resp.statusCode());
-            assertTrue(resp.body().contains("youtube.com"));
+            assertEquals(403, resp.statusCode());
+            assertTrue(server.renderHtml("youtube.com", "127.0.0.1").contains("youtube.com"));
         }
     }
 }

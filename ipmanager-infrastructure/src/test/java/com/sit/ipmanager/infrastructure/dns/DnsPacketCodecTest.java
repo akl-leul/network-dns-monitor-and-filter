@@ -13,7 +13,7 @@ class DnsPacketCodecTest {
         DnsMessage decoded = codec.decode(queryBytes);
 
         assertEquals(0x1234, decoded.transactionId());
-        assertEquals("youtube.com", decoded.question().domain());
+        assertEquals("youtube.com", decoded.primaryDomain());
 
         byte[] sinkhole = codec.encodeSinkholeResponse(decoded, IPAddress.parse("127.0.0.1"), 60);
         assertTrue(sinkhole.length > queryBytes.length);
