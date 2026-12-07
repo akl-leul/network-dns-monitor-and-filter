@@ -28,11 +28,11 @@ public class InteractiveCliShell {
     private static final String ORANGE = "\u001B[38;5;208m";
     private static final String DIM = "\u001B[90m";
     private static final String RESET = "\u001B[0m";
-    private static final int LEFT_WIDTH = 60;
+    private static final int LEFT_WIDTH = 66;
     private static final int RIGHT_WIDTH = 64;
     private static final int RIGHT_COL_START = LEFT_WIDTH + 4; // after " | "
     private static final int BODY_START_ROW = 12;
-    private static final int PANE_ROWS = 16;
+    private static final int PANE_ROWS = 22;
     private static final DateTimeFormatter TIME_FMT =
             DateTimeFormatter.ofPattern("HH:mm:ss").withZone(ZoneId.systemDefault());
 
@@ -141,21 +141,24 @@ public class InteractiveCliShell {
 
     private List<String> buildLeftColumn() {
         List<String> lines = new ArrayList<>();
-        List<DnsQuery> queries = processor.getLiveQueries(16);
+        List<DnsQuery> queries = processor.getLiveQueries(PANE_ROWS);
         if (queries.isEmpty()) {
             lines.add(padRight("(no live DNS queries yet)", LEFT_WIDTH));
-            lines.add(padRight("Waiting for client DNS traffic...", LEFT_WIDTH));
+            lines.add(DIM + padRight("Port 53 is held by Windows SharedAccess (ICS).", LEFT_WIDTH) + RESET);
+            lines.add(DIM + padRight("Listening on UDP 5300. Use Npcap/WinDivert or", LEFT_WIDTH) + RESET);
+            lines.add(DIM + padRight("'log-add <ip> <domain>' / 'import-logs' to test.", LEFT_WIDTH) + RESET);
         } else {
             for (DnsQuery q : queries) {
                 String time = TIME_FMT.format(q.getTimestamp());
                 String app = processor.resolveAppName(q.getDomain());
-                String tag = q.isBlocked() ? "BLK" : "OK ";
-                String raw = time + " " + q.getClientIp() + " " + tag + " " + app + " (" + q.getDomain() + ")";
+                String tag = q.isBlocked() ? "BLOCKED" : "ALLOWED";
+                String raw = String.format("%s %-15s %-18s %-10s %s",
+                        time, q.getClientIp(), truncate(q.getDomain(), 18), truncate(app, 10), tag);
                 String color = q.isBlocked() ? ORANGE : GREEN;
                 lines.add(color + padRight(raw, LEFT_WIDTH) + RESET);
             }
         }
-        while (lines.size() < 16) {
+        while (lines.size() < PANE_ROWS) {
             lines.add(padRight("", LEFT_WIDTH));
         }
         return lines;

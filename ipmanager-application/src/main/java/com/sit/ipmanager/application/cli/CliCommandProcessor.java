@@ -181,33 +181,19 @@ public class CliCommandProcessor {
 
     private String helpText() {
         return """
-                Available Commands:
-                  interfaces             List active IPv4 network interfaces on this host
-                  subnet <cidr>          Switch active subnet (e.g. subnet 192.168.137.0/24)
-                  scan                   Run a live subnet scan and evaluate anomaly detectors
-                  devices                List numbered devices (1, 2, 3...) in active subnet
-                  devices [N]            Select & inspect device #N (e.g. devices [1] or device 1)
-                  device <ip|N>          Show detailed usage & DNS queries for one device
-                  block <domain>         Add a DNS BLOCK rule for <domain>
-                  allow <domain>         Add a DNS ALLOW rule for <domain>
-                  unblock <domain>       Remove all DNS rules matching <domain>
-                  rules                  List all active DNS filtering rules
-                  apps | websites        List recognized apps and website mappings
-                  systems                List ignored/system background domains
-                  block-app / allow-app  Block or allow all domains for an app
-                  ignore / unignore <d>  Add or remove a system/ignored domain
-                  logs [n|clear|filter]  View, clear, or filter live DNS logs
-                  log-add <ip> <domain>  Record/test a live DNS query in the feed
-                  import-logs <fmt> <p>  Import csv, dnsmasq, or squid log file
-                  stats                  Show DNS usage summary by category and top domains
-                  alerts                 Show alerts raised during monitoring cycles
-                  report [file.csv]      Export network & DNS CSV audit report
-                  status                 Show daemon metrics and cache statistics
-                  login <user> <pass>    Authenticate as an administrator
-                  logout                 Sign out of the current admin session
-                  whoami                 Show the currently signed-in admin
-                  create-admin <u> <p>   Create a new administrator account
-                  exit | quit            Stop servers and exit""";
+                Commands:
+                  interfaces             | subnet <cidr>
+                  scan                   | devices | devices [N]
+                  device <ip|N>          | alerts | status
+                  block <domain>         | allow <domain>
+                  unblock <domain>       | rules
+                  apps | websites        | systems
+                  block-app <app>        | allow-app <app>
+                  ignore <domain>        | unignore <domain>
+                  logs [n|clear|filter]  | log-add <ip> <domain>
+                  import-logs <fmt> <p>  | stats | report [csv]
+                  login <u> <p> | logout | whoami | create-admin <u> <p>
+                  help                   | exit | quit""";
     }
 
     private String login(String[] parts) {
