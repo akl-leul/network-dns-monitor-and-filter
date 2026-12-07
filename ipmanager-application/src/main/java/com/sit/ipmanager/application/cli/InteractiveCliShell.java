@@ -28,8 +28,13 @@ public class InteractiveCliShell {
         this(processor, System.in, System.out);
     }
 
+    private static final String GREEN = "\u001B[92m";
+    private static final String ORANGE = "\u001B[38;5;208m";
+    private static final String DIM = "\u001B[90m";
+    private static final String RESET = "\u001B[0m";
+
     public void runLoop() {
-        out.println("\nInteractive CLI ready. Type 'help' for commands, 'exit' to quit.");
+        printWelcomeBanner();
         BufferedReader reader = new BufferedReader(new InputStreamReader(in, StandardCharsets.UTF_8));
         while (true) {
             String user = processor.getAuthenticatedUser();
@@ -53,5 +58,19 @@ public class InteractiveCliShell {
                 break;
             }
         }
+    }
+
+    private void printWelcomeBanner() {
+        out.println();
+        out.println(GREEN + "   _   _ " + ORANGE + "\\  " + GREEN + " ____  " + ORANGE + "\\  " + GREEN + " __  __ " + ORANGE + "\\  " + GREEN + " _____ " + ORANGE + "\\" + RESET);
+        out.println(GREEN + "  | \\ | |" + ORANGE + " \\ " + GREEN + "|  _ \\ " + ORANGE + " \\ " + GREEN + "|  \\/  |" + ORANGE + " \\ " + GREEN + "|  ___|" + ORANGE + " \\" + RESET);
+        out.println(GREEN + "  |  \\| |" + ORANGE + "  |" + GREEN + "| | | |" + ORANGE + "  |" + GREEN + "| |\\/| |" + ORANGE + "  |" + GREEN + "| |_   " + ORANGE + "  |" + RESET);
+        out.println(GREEN + "  | |\\  |" + ORANGE + "  |" + GREEN + "| |_| |" + ORANGE + "  |" + GREEN + "| |  | |" + ORANGE + "  |" + GREEN + "|  _|  " + ORANGE + "  |" + RESET);
+        out.println(GREEN + "  |_| \\_|" + ORANGE + " / " + GREEN + "|____/ " + ORANGE + " / " + GREEN + "|_|  |_|" + ORANGE + " / " + GREEN + "|_|    " + ORANGE + " /" + RESET);
+        out.println(ORANGE + "   \\___\\_/   \\____/    \\___\\_/   \\__|/" + RESET);
+        out.println(ORANGE + "  ==================================================" + RESET);
+        out.println(GREEN + "   Network IP Monitor & DNS Filtering CLI" + DIM + " (v0.1.0)" + RESET);
+        out.println(DIM + "   Type " + ORANGE + "'help'" + DIM + " for commands, " + GREEN + "'login <user> <pass>'" + DIM + " to sign in, " + ORANGE + "'exit'" + DIM + " to quit." + RESET);
+        out.println();
     }
 }
