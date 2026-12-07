@@ -14,6 +14,7 @@ import com.sit.ipmanager.core.model.BlockMode;
 import com.sit.ipmanager.core.model.BlockRule;
 import com.sit.ipmanager.core.model.Device;
 import com.sit.ipmanager.core.model.DnsQuery;
+import com.sit.ipmanager.core.model.IPAddress;
 import com.sit.ipmanager.core.model.Subnet;
 import com.sit.ipmanager.core.report.Report;
 import com.sit.ipmanager.core.util.Validators;
@@ -96,6 +97,7 @@ public class CliCommandProcessor {
             case "subnet" -> new CommandOutcome(switchSubnet(parts), false);
             case "scan" -> new CommandOutcome(runScan(), false);
             case "devices" -> new CommandOutcome(listDevices(), false);
+            case "device" -> new CommandOutcome(inspectDevice(parts), false);
             case "block" -> new CommandOutcome(addRule(parts, BlockMode.BLOCK), false);
             case "allow" -> new CommandOutcome(addRule(parts, BlockMode.ALLOW), false);
             case "unblock" -> new CommandOutcome(removeRuleByDomain(parts), false);
@@ -120,6 +122,7 @@ public class CliCommandProcessor {
                   subnet <cidr>          Switch active subnet (e.g. subnet 192.168.137.0/24)
                   scan                   Run a live subnet scan and evaluate anomaly detectors
                   devices                Show all tracked devices in the active subnet
+                  device <ip>            Show detailed usage & DNS queries for one device
                   block <domain>         Add a DNS BLOCK rule for <domain>
                   allow <domain>         Add a DNS ALLOW rule for <domain>
                   unblock <domain>       Remove all DNS rules matching <domain>
@@ -224,6 +227,37 @@ public class CliCommandProcessor {
     private String listDevices() {
         List<Device> devices = inventoryService.getDevicesInSubnet(activeSubnet);
         return CliTableFormatter.formatDevices(devices).stripTrailing();
+    }
+
+    private String inspectDevice(String[] parts) {
+        if (parts.length < 2 || parts[1].isBlank()) {
+            return "Usage: device <ip-address> (e.g. device 192.168.137.202)";
+        }
+        IPAddress ip;
+        try {
+            ip = IPAddress.parse(parts[1].trim());
+        } catch (RuntimeException ex) {
+            return "Invalid IP address: " + ex.getMessage();
+        }
+        StringBuilder sb = new StringBuilder();
+        inventoryService.getDevicesInSubnet(activeSubnet).stream()
+                .filter(d -> d.getIpAddress().equals(ip))
+                .findFirst()
+                .ifPresentOrElse(
+                        d -> sb.append(String.format("Device: %s | MAC=%s | Hostname=%s | Status=%s%n",
+                                d.getIpAddress(), d.getMacAddress(), d.getHostname(), d.getStatus())),
+                        () -> sb.append("Device: ").append(ip).append(" (not in active subnet inventory)\n"));
+
+        UsageSummary summary = usageLogService.summarizeClient(ip, 10);
+        sb.append(String.format("Queries: Total=%d | Allowed=%d | Blocked=%d (%.1f%%)%n",
+                summary.totalQueries(), summary.allowedQueries(), summary.blockedQueries(), summary.blockedPercentage()));
+        sb.append("Categories: ").append(summary.categoryCounts()).append('\n');
+        sb.append("Top Domains: ").append(summary.topDomains()).append('\n');
+
+        List<DnsQuery> recent = queryLogService.findByClientIp(ip);
+        int from = Math.max(0, recent.size() - 20);
+        sb.append(CliTableFormatter.formatQueries(recent.subList(from, recent.size())).stripTrailing());
+        return sb.toString().stripTrailing();
     }
 
     private String addRule(String[] parts, BlockMode mode) {
