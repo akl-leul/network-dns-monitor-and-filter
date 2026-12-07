@@ -65,9 +65,37 @@ public class NetworkInterfaceInspector {
     public Optional<InterfaceInfo> findPrimaryInterface() {
         List<InterfaceInfo> active = listActiveIpv4Interfaces();
         return active.stream()
-                .filter(info -> info.localIp().isPrivate())
+                .filter(info -> isHotspotInterface(info))
                 .findFirst()
+                .or(() -> active.stream()
+                        .filter(info -> info.localIp().isPrivate() && !isVirtualOrLinkLocal(info))
+                        .findFirst())
+                .or(() -> active.stream()
+                        .filter(info -> info.localIp().isPrivate())
+                        .findFirst())
                 .or(() -> active.stream().findFirst());
+    }
+
+    private boolean isHotspotInterface(InterfaceInfo info) {
+        String ip = info.localIp().toString();
+        String desc = info.displayName().toLowerCase();
+        return ip.startsWith("192.168.137.")
+                || desc.contains("wi-fi direct")
+                || desc.contains("hotspot");
+    }
+
+    private boolean isVirtualOrLinkLocal(InterfaceInfo info) {
+        String ip = info.localIp().toString();
+        if (ip.startsWith("169.254.")) {
+            return true;
+        }
+        String desc = (info.name() + " " + info.displayName()).toLowerCase();
+        return desc.contains("hyper-v")
+                || desc.contains("vethernet")
+                || desc.contains("wsl")
+                || desc.contains("virtualbox")
+                || desc.contains("vmware")
+                || desc.contains("bluetooth");
     }
 
     private Optional<MacAddress> parseHardwareAddress(byte[] hw) {

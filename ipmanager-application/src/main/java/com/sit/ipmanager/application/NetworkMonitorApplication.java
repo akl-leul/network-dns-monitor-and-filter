@@ -325,6 +325,7 @@ public class NetworkMonitorApplication {
                 authService.createUser("admin", "admin123".toCharArray(), "ADMIN");
             }
             cliProcessor.setAuthService(authService);
+            monitoringService.runMonitoringCycle(primarySubnet);
             new InteractiveCliShell(cliProcessor).runLoop();
         }
     }

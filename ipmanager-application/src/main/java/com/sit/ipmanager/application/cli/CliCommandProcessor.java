@@ -32,7 +32,7 @@ import java.util.Objects;
  */
 public class CliCommandProcessor {
 
-    private final Subnet activeSubnet;
+    private Subnet activeSubnet;
     private final MonitoringService monitoringService;
     private final InventoryService inventoryService;
     private final RuleService ruleService;
@@ -93,6 +93,7 @@ public class CliCommandProcessor {
             case "help", "?" -> new CommandOutcome(helpText(), false);
             case "exit", "quit" -> new CommandOutcome("Shutting down Network & DNS Monitor...", true);
             case "interfaces" -> new CommandOutcome(listInterfaces(), false);
+            case "subnet" -> new CommandOutcome(switchSubnet(parts), false);
             case "scan" -> new CommandOutcome(runScan(), false);
             case "devices" -> new CommandOutcome(listDevices(), false);
             case "block" -> new CommandOutcome(addRule(parts, BlockMode.BLOCK), false);
@@ -116,6 +117,7 @@ public class CliCommandProcessor {
         return """
                 Available Commands:
                   interfaces             List active IPv4 network interfaces on this host
+                  subnet <cidr>          Switch active subnet (e.g. subnet 192.168.137.0/24)
                   scan                   Run a live subnet scan and evaluate anomaly detectors
                   devices                Show all tracked devices in the active subnet
                   block <domain>         Add a DNS BLOCK rule for <domain>
@@ -196,6 +198,18 @@ public class CliCommandProcessor {
                     info.macAddress().map(Object::toString).orElse("N/A")));
         }
         return sb.toString().stripTrailing();
+    }
+
+    private String switchSubnet(String[] parts) {
+        if (parts.length < 2 || parts[1].isBlank()) {
+            return "Active subnet: " + activeSubnet + "\nUsage: subnet <cidr> (e.g. subnet 192.168.137.0/24)";
+        }
+        try {
+            this.activeSubnet = new Subnet("Custom Subnet", parts[1].trim());
+            return "Switched active subnet to " + activeSubnet + ". Run 'scan' to discover hosts.";
+        } catch (RuntimeException ex) {
+            return "Invalid CIDR: " + ex.getMessage();
+        }
     }
 
     private String runScan() {
