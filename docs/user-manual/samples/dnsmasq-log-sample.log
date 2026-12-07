@@ -1,0 +1,2 @@
+Dec  1 09:15:00 dnsmasq[101]: query[A] wikipedia.org from 192.168.1.10
+Dec  1 09:16:12 dnsmasq[101]: query[A] youtube.com from 192.168.1.25

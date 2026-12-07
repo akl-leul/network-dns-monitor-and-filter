@@ -1,0 +1,5 @@
+ACCEPTABLE USE & MONITORING NOTICE
+
+This local network is monitored for IP address allocation integrity and DNS-level
+safety filtering. DNS domain queries and device MAC/IP bindings may be logged for
+administrative troubleshooting and policy enforcement.

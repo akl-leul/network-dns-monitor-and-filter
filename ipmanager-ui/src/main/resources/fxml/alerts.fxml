@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<VBox xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+      fx:controller="com.sit.ipmanager.ui.controller.AlertsController" spacing="12">
+    <padding><Insets top="24" right="24" bottom="24" left="24"/></padding>
+    <HBox alignment="CENTER_LEFT" spacing="12">
+        <Label text="Network Anomaly Alerts" styleClass="page-title"/>
+        <Region HBox.hgrow="ALWAYS"/>
+        <Button text="Acknowledge Selected" onAction="#acknowledgeSelected"/>
+        <Button text="Refresh" onAction="#refresh" styleClass="primary-button"/>
+    </HBox>
+    <TableView fx:id="alertsTable" VBox.vgrow="ALWAYS"/>
+</VBox>

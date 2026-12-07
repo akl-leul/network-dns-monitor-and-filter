@@ -1,0 +1,2 @@
+1733044500.000 45 192.168.1.10 TCP_MISS/200 1420 GET https://wikipedia.org/ - HIER_DIRECT/198.35.26.96 text/html
+1733044572.000 3 192.168.1.25 TCP_DENIED/403 390 GET https://youtube.com/ - HIER_NONE/- text/html

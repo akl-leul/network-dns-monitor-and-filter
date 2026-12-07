@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<VBox xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+      fx:controller="com.sit.ipmanager.ui.controller.SettingsController" spacing="12">
+    <padding><Insets top="24" right="24" bottom="24" left="24"/></padding>
+    <Label text="Settings" styleClass="page-title"/>
+    <GridPane hgap="12" vgap="10">
+        <Label text="DNS Listen Port:" GridPane.rowIndex="0" GridPane.columnIndex="0"/>
+        <TextField fx:id="dnsPortField" GridPane.rowIndex="0" GridPane.columnIndex="1"/>
+        <Label text="Upstream DNS Server:" GridPane.rowIndex="1" GridPane.columnIndex="0"/>
+        <TextField fx:id="upstreamDnsField" GridPane.rowIndex="1" GridPane.columnIndex="1"/>
+    </GridPane>
+    <Button text="Save Settings" onAction="#saveSettings" styleClass="primary-button"/>
+    <Label fx:id="statusLabel"/>
+</VBox>
