@@ -31,7 +31,16 @@ public class AppResolver {
         register(new AppCatalogEntry("stackoverflow.com", "Stack Overflow", UsageCategory.PRODUCTIVITY));
         register(new AppCatalogEntry("wikipedia.org", "Wikipedia", UsageCategory.EDUCATION));
         register(new AppCatalogEntry("facebook.com", "Facebook", UsageCategory.SOCIAL_MEDIA));
+        register(new AppCatalogEntry("fbcdn.net", "Facebook", UsageCategory.SOCIAL_MEDIA));
         register(new AppCatalogEntry("instagram.com", "Instagram", UsageCategory.SOCIAL_MEDIA));
+        register(new AppCatalogEntry("cdninstagram.com", "Instagram", UsageCategory.SOCIAL_MEDIA));
+        register(new AppCatalogEntry("whatsapp.net", "WhatsApp", UsageCategory.SOCIAL_MEDIA));
+        register(new AppCatalogEntry("whatsapp.com", "WhatsApp", UsageCategory.SOCIAL_MEDIA));
+        register(new AppCatalogEntry("dns.google", "Google DNS", UsageCategory.OTHER));
+        register(new AppCatalogEntry("googleapis.com", "Google", UsageCategory.PRODUCTIVITY));
+        register(new AppCatalogEntry("gstatic.com", "Google", UsageCategory.OTHER));
+        register(new AppCatalogEntry("in-addr.arpa", "System/PTR", UsageCategory.OTHER));
+        register(new AppCatalogEntry("mshome.net", "Local/mDNS", UsageCategory.OTHER));
         register(new AppCatalogEntry("steampowered.com", "Steam", UsageCategory.GAMING));
     }
 

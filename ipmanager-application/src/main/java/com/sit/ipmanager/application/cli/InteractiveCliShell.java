@@ -28,8 +28,8 @@ public class InteractiveCliShell {
     private static final String ORANGE = "\u001B[38;5;208m";
     private static final String DIM = "\u001B[90m";
     private static final String RESET = "\u001B[0m";
-    private static final int LEFT_WIDTH = 104;
-    private static final int RIGHT_WIDTH = 70;
+    private static final int LEFT_WIDTH = 108;
+    private static final int RIGHT_WIDTH = 66;
     private static final int RIGHT_COL_START = LEFT_WIDTH + 4; // after " | "
     private static final int BODY_START_ROW = 13;
     private static final int PANE_ROWS = 26;
@@ -141,6 +141,12 @@ public class InteractiveCliShell {
 
     private List<String> buildLeftColumn() {
         List<String> lines = new ArrayList<>();
+        String header = String.format("%-8s | %-15s | %-17s | %-34s | %-12s | %-7s",
+                "Time", "IP", "MAC", "Content", "App", "Status");
+        lines.add(ORANGE + padRight(header, LEFT_WIDTH) + RESET);
+        lines.add(DIM + padRight("-".repeat(8) + "-+-" + "-".repeat(15) + "-+-" + "-".repeat(17)
+                + "-+-" + "-".repeat(34) + "-+-" + "-".repeat(12) + "-+-" + "-".repeat(7), LEFT_WIDTH) + RESET);
+
         List<DnsQuery> queries = processor.getLiveQueries(PANE_ROWS);
         if (queries.isEmpty()) {
             lines.add(padRight("(no live DNS queries yet)", LEFT_WIDTH));
@@ -149,17 +155,28 @@ public class InteractiveCliShell {
             lines.add(DIM + padRight("or use 'log-add <ip> <domain>' to test live.", LEFT_WIDTH) + RESET);
         } else {
             for (DnsQuery q : queries) {
+                if (lines.size() >= PANE_ROWS) {
+                    break;
+                }
                 String time = TIME_FMT.format(q.getTimestamp());
+                String ip = q.getClientIp().toString();
+                String mac = processor.resolveMacForIp(q.getClientIp());
                 String app = processor.resolveAppName(q.getDomain());
-                String appTag = app.equalsIgnoreCase(q.getDomain()) ? "" : " [" + app + "]";
+                String appCol = app.equalsIgnoreCase(q.getDomain()) ? "-" : app;
                 String tag = q.isBlocked() ? "BLOCKED" : "ALLOWED";
-                String raw = time + " " + q.getClientIp() + " " + q.getDomain() + appTag + " " + tag;
                 String color = q.isBlocked() ? ORANGE : GREEN;
-                for (String wrapped : wrapText(raw, LEFT_WIDTH)) {
+
+                List<String> contentChunks = wrapText(q.getDomain(), 34);
+                for (int c = 0; c < contentChunks.size(); c++) {
                     if (lines.size() >= PANE_ROWS) {
                         break;
                     }
-                    lines.add(color + padRight(wrapped, LEFT_WIDTH) + RESET);
+                    String row = c == 0
+                            ? String.format("%-8s | %-15s | %-17s | %-34s | %-12s | %-7s",
+                                    time, ip, mac, contentChunks.get(c), padOrFit(appCol, 12), tag)
+                            : String.format("%-8s | %-15s | %-17s | %-34s | %-12s | %-7s",
+                                    "", "", "", contentChunks.get(c), "", "");
+                    lines.add(color + padRight(row, LEFT_WIDTH) + RESET);
                 }
             }
         }
@@ -167,6 +184,13 @@ public class InteractiveCliShell {
             lines.add(padRight("", LEFT_WIDTH));
         }
         return lines;
+    }
+
+    private static String padOrFit(String text, int max) {
+        if (text == null) {
+            return "";
+        }
+        return text.length() <= max ? text : text.substring(0, max);
     }
 
     private List<String> buildRightColumn() {

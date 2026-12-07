@@ -126,6 +126,17 @@ public class CliCommandProcessor {
                 .orElseGet(() -> siteNameResolver.resolveDisplayName(domain));
     }
 
+    public String resolveMacForIp(IPAddress ip) {
+        if (ip == null) {
+            return "-";
+        }
+        return inventoryService.getDevicesInSubnet(activeSubnet).stream()
+                .filter(d -> d.getIpAddress().equals(ip))
+                .map(d -> d.getMacAddress().toString())
+                .findFirst()
+                .orElse("-");
+    }
+
     public String getLiveFeedFilter() {
         return liveFeedFilter;
     }
