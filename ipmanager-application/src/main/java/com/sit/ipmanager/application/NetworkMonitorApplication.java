@@ -66,10 +66,13 @@ public class NetworkMonitorApplication {
 
     public static void main(String[] args) {
         AppConfig config = AppConfig.fromArgs(args);
+        boolean verbose = !config.interactiveCli();
 
-        System.out.println("==================================================================");
-        System.out.println("   NETWORK IP MONITOR & DNS FILTERING DAEMON - INITIALIZING      ");
-        System.out.println("==================================================================");
+        if (verbose) {
+            System.out.println("==================================================================");
+            System.out.println("   NETWORK IP MONITOR & DNS FILTERING DAEMON - INITIALIZING      ");
+            System.out.println("==================================================================");
+        }
 
         AuditService auditService = new AuditService();
         NetworkInterfaceInspector interfaceInspector = new NetworkInterfaceInspector();
@@ -84,9 +87,11 @@ public class NetworkMonitorApplication {
             poolService.reserve(IPAddress.parse("192.168.1.1"), "Default Gateway");
             auditService.record("system", "RESERVE_IP", "192.168.1.1", "Default Gateway");
         }
-        System.out.println("[BOOTSTRAP] Subnet configured: " + primarySubnet);
-        System.out.println("            Total usable capacity: " + primarySubnet.getTotalHosts()
-                + ", Available: " + poolService.getAvailableCount());
+        if (verbose) {
+            System.out.println("[BOOTSTRAP] Subnet configured: " + primarySubnet);
+            System.out.println("            Total usable capacity: " + primarySubnet.getTotalHosts()
+                    + ", Available: " + poolService.getAvailableCount());
+        }
 
         // 2. Initialize Repositories, Inventory, Device Groups, ARP Parser & Vendor Lookup
         DeviceRepository deviceRepo = new InMemoryDeviceRepository();
@@ -99,9 +104,11 @@ public class NetworkMonitorApplication {
         Device adminWorkstation = inventoryService.registerOrUpdate(
                 IPAddress.parse("192.168.1.10"), MacAddress.parse("00:1A:2B:3C:4D:5E"), "admin-pc");
         groupService.assignDevice(labGroup.getId(), adminWorkstation.getMacAddress());
-        System.out.println("[BOOTSTRAP] Known host registered: " + adminWorkstation.getHostname()
-                + " [" + adminWorkstation.getIpAddress() + " / " + adminWorkstation.getMacAddress()
-                + " | " + vendorLookup.resolveVendor(adminWorkstation.getMacAddress()) + "]");
+        if (verbose) {
+            System.out.println("[BOOTSTRAP] Known host registered: " + adminWorkstation.getHostname()
+                    + " [" + adminWorkstation.getIpAddress() + " / " + adminWorkstation.getMacAddress()
+                    + " | " + vendorLookup.resolveVendor(adminWorkstation.getMacAddress()) + "]");
+        }
 
         if (!config.interactiveCli()) {
             String sampleArpSnapshot = """
@@ -122,15 +129,17 @@ public class NetworkMonitorApplication {
         );
 
         MonitoringService monitoringService = new MonitoringService(scanService, inventoryService, detectors);
-        monitoringService.addListener(new MonitoringListener() {
-            @Override
-            public void onAlertsRaised(List<Alert> alerts) {
-                alerts.forEach(alert -> System.out.println("[ALERT] " + alert));
-            }
-        });
+        if (verbose) {
+            monitoringService.addListener(new MonitoringListener() {
+                @Override
+                public void onAlertsRaised(List<Alert> alerts) {
+                    alerts.forEach(alert -> System.out.println("[ALERT] " + alert));
+                }
+            });
+        }
 
         List<Alert> initialAlerts = monitoringService.evaluateDetectors(inventoryService.getDevicesInSubnet(primarySubnet));
-        if (!initialAlerts.isEmpty()) {
+        if (verbose && !initialAlerts.isEmpty()) {
             initialAlerts.forEach(alert -> System.out.println("[DETECTOR] " + alert));
         }
 
@@ -162,8 +171,10 @@ public class NetworkMonitorApplication {
         ruleService.addRule("docs.social-network.com", BlockMode.ALLOW, "Educational exception");
         dnsCache.put("wikipedia.org", List.of(IPAddress.parse("198.35.26.96")), Duration.ofMinutes(5));
         auditService.record("admin", "LOAD_DNS_RULES", "FilterEngine", "Loaded " + ruleService.getAllRules().size() + " rules");
-        System.out.println("[BOOTSTRAP] DNS Filter active (" + ruleService.getAllRules().size()
-                + " rules, schedule active=" + filterActiveNow + ").");
+        if (verbose) {
+            System.out.println("[BOOTSTRAP] DNS Filter active (" + ruleService.getAllRules().size()
+                    + " rules, schedule active=" + filterActiveNow + ").");
+        }
 
         CategoryClassifier classifier = new CategoryClassifier();
         UsageLogService usageLogService = new UsageLogService(queryLogService, classifier);
@@ -291,18 +302,12 @@ public class NetworkMonitorApplication {
 
             try {
                 dnsServer.start();
-                System.out.println("[DNS] Listening on UDP port " + dnsServer.getLocalPort()
-                        + " (upstream=" + config.upstreamHost() + ":" + config.upstreamPort()
-                        + ", sinkhole=" + config.sinkholeIp() + ")");
-            } catch (Exception e) {
-                System.out.println("[WARN] Could not bind DNS port " + config.dnsPort() + ": " + e.getMessage());
+            } catch (Exception ignored) {
             }
 
             try {
                 blockPageServer.start();
-                System.out.println("[HTTP] Block page server listening on port " + blockPageServer.getPort());
-            } catch (Exception e) {
-                System.out.println("[WARN] Could not bind HTTP port " + config.httpBlockPort() + ": " + e.getMessage());
+            } catch (Exception ignored) {
             }
 
             CliCommandProcessor cliProcessor = new CliCommandProcessor(
