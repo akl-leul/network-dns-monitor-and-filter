@@ -1,0 +1,13 @@
+domain_pattern,category
+wikipedia.org,EDUCATION
+edu,EDUCATION
+khanacademy.org,EDUCATION
+github.com,PRODUCTIVITY
+stackoverflow.com,PRODUCTIVITY
+youtube.com,STREAMING
+netflix.com,STREAMING
+facebook.com,SOCIAL_MEDIA
+instagram.com,SOCIAL_MEDIA
+tiktok.com,SOCIAL_MEDIA
+steampowered.com,GAMING
+malware-domain.com,MALWARE

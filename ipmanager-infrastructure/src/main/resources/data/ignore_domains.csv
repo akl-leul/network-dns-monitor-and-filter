@@ -1,0 +1,10 @@
+domain_pattern
+localhost
+local
+arpa
+in-addr.arpa
+ip6.arpa
+connectivitycheck.gstatic.com
+detectportal.firefox.com
+msftconnecttest.com
+ocsp.digicert.com

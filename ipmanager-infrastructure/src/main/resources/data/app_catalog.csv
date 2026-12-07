@@ -1,0 +1,13 @@
+domain_pattern,app_name,category
+youtube.com,YouTube,STREAMING
+googlevideo.com,YouTube,STREAMING
+netflix.com,Netflix,STREAMING
+github.com,GitHub,PRODUCTIVITY
+stackoverflow.com,Stack Overflow,PRODUCTIVITY
+docs.google.com,Google Docs,EDUCATION
+wikipedia.org,Wikipedia,EDUCATION
+facebook.com,Facebook,SOCIAL_MEDIA
+instagram.com,Instagram,SOCIAL_MEDIA
+tiktok.com,TikTok,SOCIAL_MEDIA
+steampowered.com,Steam,GAMING
+discord.com,Discord,SOCIAL_MEDIA
