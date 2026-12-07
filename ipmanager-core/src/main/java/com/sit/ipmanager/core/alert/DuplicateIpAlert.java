@@ -22,6 +22,14 @@ public class DuplicateIpAlert extends Alert {
         this.secondMac = secondMac;
     }
 
+    public DuplicateIpAlert(String id, IPAddress ipAddress, MacAddress firstMac, MacAddress secondMac,
+                            String message, Instant timestamp, boolean acknowledged) {
+        super(id, AlertType.DUPLICATE_IP, AlertSeverity.CRITICAL, message, timestamp, acknowledged);
+        this.ipAddress = ipAddress;
+        this.firstMac = firstMac;
+        this.secondMac = secondMac;
+    }
+
     public IPAddress getIpAddress() {
         return ipAddress;
     }

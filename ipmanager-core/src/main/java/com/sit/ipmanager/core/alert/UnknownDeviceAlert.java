@@ -20,6 +20,13 @@ public class UnknownDeviceAlert extends Alert {
         this.macAddress = macAddress;
     }
 
+    public UnknownDeviceAlert(String id, IPAddress ipAddress, MacAddress macAddress,
+                              String message, Instant timestamp, boolean acknowledged) {
+        super(id, AlertType.UNKNOWN_DEVICE, AlertSeverity.WARNING, message, timestamp, acknowledged);
+        this.ipAddress = ipAddress;
+        this.macAddress = macAddress;
+    }
+
     public IPAddress getIpAddress() {
         return ipAddress;
     }
