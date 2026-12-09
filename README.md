@@ -8,17 +8,17 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg?style=flat-square)](LICENSE)
 ![Java](https://img.shields.io/badge/Java-21%2B-orange?style=flat-square&logo=openjdk)
 ![Gradle](https://img.shields.io/badge/Gradle-9.4.1-02303A?style=flat-square&logo=gradle)
-![JavaFX](https://img.shields.io/badge/UI-JavaFX%2021-blue?style=flat-square)
 ![SQLite](https://img.shields.io/badge/Storage-SQLite-003B57?style=flat-square&logo=sqlite)
 ![Npcap](https://img.shields.io/badge/Capture-Npcap%20%2F%20Pcap4J-green?style=flat-square)
 ![Version](https://img.shields.io/badge/version-0.1.0-lightgrey?style=flat-square)
 
 [Quick start](#quick-start) ·
+[Requirements](#system-requirements) ·
+[Usage](#usage) ·
 [CLI reference](#cli-reference) ·
-[Architecture](#architecture) ·
 [Configuration](#configuration) ·
-[Security](#security-considerations) ·
-[Contributing](CONTRIBUTING.md)
+[Architecture](#architecture) ·
+[Security](#security-considerations)
 
 </div>
 
@@ -59,9 +59,8 @@ It is designed for networks where one administrator controls the gateway machine
 - [System Requirements](#system-requirements)
 - [Installation](#installation)
 - [Usage](#usage)
-  - [Interactive CLI daemon](#1-interactive-cli-daemon-recommended)
-  - [Demo / smoke-test mode](#2-demo--smoke-test-mode)
-  - [JavaFX desktop UI](#3-javafx-desktop-ui-preview)
+  - [Running ndmf](#running-ndmf)
+  - [Login & admin accounts](#login--admin-accounts)
   - [Typical admin session](#typical-admin-session)
 - [CLI Reference](#cli-reference)
 - [Configuration](#configuration)
@@ -80,7 +79,6 @@ It is designed for networks where one administrator controls the gateway machine
 - [Security Considerations](#security-considerations)
 - [Known Limitations](#known-limitations)
 - [Troubleshooting](#troubleshooting)
-- [Roadmap](#roadmap)
 - [Documentation](#documentation)
 - [Contributing](#contributing)
 - [Authors](#authors)
@@ -117,42 +115,30 @@ It is designed for networks where one administrator controls the gateway machine
 - **Device consent records** (`ConsentService`) and **data retention** purging (`RetentionService`).
 - **Log import** from CSV, dnsmasq, and Squid; **report export** to RFC 4180 CSV and dependency-free PDF.
 
-### Two front-ends
-- **Interactive TUI CLI** (`ndmf`) — split-pane terminal console with a live feed refreshed every 2 s.
-- **JavaFX 21 desktop UI** (`ipmanager-ui`) — 14 FXML screens backed by the same services and SQLite database (preview; see [Known Limitations](#known-limitations)).
+### Interactive terminal console
+- **Split-pane TUI CLI** (`.\ndmf`) — live DNS & application feed refreshed every 2 s alongside a numbered device table and interactive command prompt.
 
 ---
 
 ## Quick Start
 
-On Windows, in an **Administrator** PowerShell window:
+On Windows, open an **Administrator** PowerShell window and run:
 
 ```powershell
 git clone https://github.com/akl-leul/network-dns-monitor-and-filter.git
-```
-
-```powershell
 cd network-dns-monitor-and-filter
-```
-
-```powershell
 .\ndmf
 ```
 
 Then, at the `ndmf>` prompt:
 
 ```text
-login admin admin123          # first run only — change this immediately (see Security)
-create-admin <you> <strong-password>
-interfaces                    # list adapters
+login admin admin123          # sign in with the built-in admin account
+interfaces                    # list network adapters
 subnet [N]                    # pick the hotspot / LAN adapter
-devices                       # see who is connected
+devices                       # see connected devices
 block-app tiktok              # block an entire app
 ```
-
-> [!WARNING]
-> The first start seeds a default `admin` / `admin123` account. Replace it before
-> using `ndmf` on any real network — see [Security Considerations](#security-considerations).
 
 ---
 
@@ -160,7 +146,7 @@ block-app tiktok              # block an entire app
 
 | Component | Requirement | Notes |
 | :--- | :--- | :--- |
-| OS | **Windows 10/11** (primary) | Linux/macOS: discovery, DNS server and UI work; firewall/blackhole enforcement is Windows-only. |
+| OS | **Windows 10/11** (primary) | Linux/macOS: discovery and DNS server work; firewall/blackhole enforcement is Windows-only. |
 | Java | **JDK 21 or newer** | Builds target Java 21 bytecode (`options.release = 21`). Verified on JDK 21 and JDK 27. |
 | Build tool | Gradle **9.4.1** via the bundled wrapper | No local Gradle install needed. |
 | Packet capture | **[Npcap](https://npcap.com/#download)** ≥ 1.7 with *WinPcap API-compatible mode* | Required for Layer 1 and Layer 3 enforcement. Without it `ndmf` still runs with reduced enforcement. |
@@ -194,33 +180,29 @@ $env:JAVA_HOME = "C:\Program Files\Java\jdk-21"; $env:PATH = "$env:JAVA_HOME\bin
 Download from [npcap.com](https://npcap.com/#download) and, during setup, tick
 **"Install Npcap in WinPcap API-compatible Mode"**. Reboot if the installer asks.
 
-### 3. Clone and build
+### 3. Clone and launch
 
 ```powershell
 git clone https://github.com/akl-leul/network-dns-monitor-and-filter.git
+cd network-dns-monitor-and-filter
+.\ndmf
 ```
 
-```powershell
-cd network-dns-monitor-and-filter; .\gradlew.bat build
-```
-
-The first build downloads Gradle 9.4.1 and all dependencies.
-
-### 4. (Optional) Put `ndmf` on your PATH
-
-Add the repository root to the system `PATH` to run `ndmf` from any directory.
+On the first run, the bundled Gradle wrapper downloads dependencies and compiles the application automatically.
 
 ---
 
 ## Usage
 
-### 1. Interactive CLI daemon (recommended)
+### Running ndmf
+
+Start the interactive CLI daemon from an **Administrator** PowerShell window:
 
 ```powershell
 .\ndmf
 ```
 
-`ndmf.bat` wraps `gradlew :ipmanager-application:run` and starts the daemon with:
+`ndmf.bat` launches the daemon with the following defaults:
 
 ```text
 --cli --dns-port=5300 --http-port=80 --upstream=8.8.8.8
@@ -229,17 +211,11 @@ Add the repository root to the system `PATH` to run `ndmf` from any directory.
 On start-up the daemon:
 
 1. Detects the primary interface and its subnet.
-2. Opens (or creates) `ipmanager.db`, runs schema migrations, seeds the default admin if none exists.
+2. Opens (or creates) `ipmanager.db`, runs schema migrations, and initializes the built-in admin account.
 3. Restores persisted rules and the 500 most recent DNS queries.
 4. Starts the UDP DNS filter server, the HTTP block-page server, and the Npcap sniffer.
 5. Runs an initial scan, then rescans every 15 s in the background.
 6. Opens the interactive TUI.
-
-On Linux/macOS use the shell launcher (defaults to unprivileged ports 5353/8080):
-
-```bash
-sudo ./ndmf
-```
 
 Any extra arguments are appended to the defaults, so later flags override earlier ones:
 
@@ -247,43 +223,20 @@ Any extra arguments are appended to the defaults, so later flags override earlie
 .\ndmf --upstream=1.1.1.1 --rate-limit=100
 ```
 
-### 2. Demo / smoke-test mode
+### Login & admin accounts
 
-Without `--cli`, the application runs a self-contained, non-interactive demonstration
-(sample subnet, sample ARP snapshot, rule evaluation, a live loopback DNS round-trip,
-and a CSV report preview) and exits. CI uses this as a smoke test.
+You can sign in using the built-in administrator credentials or create additional accounts:
 
-```powershell
-.\gradlew.bat :ipmanager-application:run
-```
-
-### 3. JavaFX desktop UI (preview)
-
-```powershell
-.\gradlew.bat :ipmanager-ui:run
-```
-
-The UI reads and writes the same SQLite schema. Use a specific database file with
-`-Dipmanager.db=<path>` (via `JAVA_OPTS` when running a packaged distribution).
-
-| Screen | Purpose |
-| :--- | :--- |
-| Dashboard | Device, alert and query totals |
-| Devices / Inventory | Discovered devices and the authorised-device inventory |
-| IP Pool | Subnet capacity, reservations and allocations |
-| Filter Rules | Create, enable/disable and delete allow/block rules |
-| Live DNS Feed | Recent queries with decisions |
-| Alerts | Raised anomaly alerts |
-| Usage | Category, app and website usage analytics |
-| History | Past scans and query history |
-| Reports | CSV/PDF export |
-| Settings | Application settings with audit logging |
-| Login / Authorization | Admin sign-in and device-consent dialog |
+| Option | Command | Details |
+| :--- | :--- | :--- |
+| Default admin account | `login admin admin123` | Built-in `ADMIN` account available immediately after initialization. |
+| Create a new admin | `create-admin <user> <password>` | Registers an additional administrator account in `ipmanager.db`. |
+| Check active session | `whoami` / `logout` | Displays the signed-in user or ends the current session. |
 
 ### Typical admin session
 
 ```text
-login admin <password>
+login admin admin123
 interfaces                       # [1] 10.0.0.12 ... [4] 192.168.137.1 subnet=192.168.137.0/24 ...
 subnet [4]                       # switch scan + capture to the hotspot adapter
 devices                          # numbered device table
@@ -377,15 +330,15 @@ Arguments in `<angle brackets>` are required; `[N]` is a 1-based index from the
 `ndmf` is configured with command-line flags parsed by
 [`AppConfig`](ipmanager-application/src/main/java/com/sit/ipmanager/application/config/AppConfig.java).
 
-| Flag | Default (`AppConfig`) | `ndmf.bat` | `ndmf` (bash) | Description |
-| :--- | :--- | :--- | :--- | :--- |
-| `--cli` / `--interactive` | off | on | on | Run the interactive daemon instead of the demo. |
-| `--dns-port=<port>` | `5353` | `5300` | `5353` | UDP port for the built-in DNS filter server. |
-| `--http-port=<port>` | `8080` | `80` | `8080` | Block-page HTTP port. Use `80` so blocked HTTP requests land on it. |
-| `--upstream=<host>` | `8.8.8.8` | `8.8.8.8` | `8.8.8.8` | Upstream DNS resolver for allowed queries. |
-| `--upstream-port=<port>` | `53` | — | — | Upstream resolver port. |
-| `--sinkhole=<ipv4>` | `127.0.0.1` | — | — | Sinkhole address (demo mode). In CLI mode the active interface IP is used so clients reach the block page. |
-| `--rate-limit=<n>` | `50` | — | — | Max queries per client per 10-second window. |
+| Flag | Default (`AppConfig`) | `.\ndmf` (`ndmf.bat`) | Description |
+| :--- | :--- | :--- | :--- |
+| `--cli` / `--interactive` | off | on | Run the interactive CLI daemon. |
+| `--dns-port=<port>` | `5353` | `5300` | UDP port for the built-in DNS filter server. |
+| `--http-port=<port>` | `8080` | `80` | Block-page HTTP port. Use `80` so blocked HTTP requests land on it. |
+| `--upstream=<host>` | `8.8.8.8` | `8.8.8.8` | Upstream DNS resolver for allowed queries. |
+| `--upstream-port=<port>` | `53` | `53` | Upstream resolver port. |
+| `--sinkhole=<ipv4>` | `127.0.0.1` | active interface IP | Sinkhole address returned for blocked `A` queries so clients reach the block page. |
+| `--rate-limit=<n>` | `50` | `50` | Max queries per client per 10-second window. |
 
 Fixed values (change in code):
 
@@ -397,7 +350,7 @@ Fixed values (change in code):
 | DNS cache capacity | 512 entries | `NetworkMonitorApplication` |
 | In-memory query log | 5,000 queries | `QueryLogService` |
 | Live-feed refresh | 2 s | `InteractiveCliShell` |
-| Database file | `./ipmanager.db` (working directory) | `NetworkMonitorApplication`; UI: `-Dipmanager.db` |
+| Database file | `./ipmanager.db` (working directory) | `NetworkMonitorApplication` |
 
 Seed data lives in
 [`ipmanager-infrastructure/src/main/resources/data/`](ipmanager-infrastructure/src/main/resources/data/):
@@ -409,7 +362,7 @@ and supports `{{customMessage}}`, `{{domain}}` and `{{clientIp}}` placeholders.
 
 ## Architecture
 
-`ndmf` follows a **hexagonal (ports & adapters)** design across four Gradle modules.
+`ndmf` follows a **hexagonal (ports & adapters)** design.
 Domain types and ports have no infrastructure dependencies; adapters implement the
 ports. Module boundaries are enforced by the Gradle dependency graph
 (`ipmanager-infrastructure` cannot see `ipmanager-application`).
@@ -418,13 +371,10 @@ ports. Module boundaries are enforced by the Gradle dependency graph
 
 ```mermaid
 flowchart LR
-    UI["ipmanager-ui<br/>JavaFX 21 · FXML · controllers"]
     APP["ipmanager-application<br/>services · detectors · filter engine · CLI"]
     INFRA["ipmanager-infrastructure<br/>SQLite/JDBC · Pcap4J · DNS & HTTP servers · firewall · parsers · reports"]
     CORE["ipmanager-core<br/>domain model · ports · validators"]
 
-    UI --> APP
-    UI --> INFRA
     APP --> INFRA
     APP --> CORE
     INFRA --> CORE
@@ -435,7 +385,6 @@ flowchart LR
 | `ipmanager-core` | Pure domain model, value objects, repository and strategy **ports**, validation. No third-party deps. | `IPAddress`, `MacAddress`, `Subnet`, `Device`, `BlockRule`, `DnsQuery`, `Alert`, `DiscoveryStrategy`, `Detector`, `LogParser`, `*Repository` |
 | `ipmanager-application` | Use cases and orchestration; CLI entry point. | `NetworkMonitorApplication`, `MonitoringService`, `ScanService`, `FilterEngine`, `RuleService`, `QueryRecorder`, `AppResolver`, `AdminAuthService`, `InteractiveCliShell` |
 | `ipmanager-infrastructure` | Adapters to the OS, network, disk and file formats. | `LiveArpDiscoveryStrategy`, `DnsFilterServer`, `PacketCaptureDnsSniffer`, `DnsPacketCodec`, `WindowsFirewallBlocker`, `BlockPageServer`, `Jdbc*Repository`, `MigrationRunner`, `CsvReport`, `PdfReport` |
-| `ipmanager-ui` | JavaFX desktop front-end and its composition root. | `MainApp`, `AppBootstrap`, `Navigator`, 14 controllers, row view-models |
 
 ### Enforcement pipeline (three layers)
 
@@ -588,7 +537,7 @@ switches swap the active sniffer without stopping the daemon.
 **Extending the catalog:** append rows to
 `ipmanager-application/src/main/resources/data/app_catalog.csv` (and keep the copy in
 `ipmanager-infrastructure/src/main/resources/data/` identical), using an existing
-`UsageCategory` value, then rebuild.
+`UsageCategory` value, then restart `.\ndmf`.
 
 ---
 
@@ -607,7 +556,7 @@ import-logs dnsmasq docs/user-manual/samples/dnsmasq-log-sample.log
 Reports are built by `ReportService` and rendered by `ReportFactory`:
 
 - **CSV** (`CsvReport`) — RFC 4180 quoting, suitable for Excel / pandas.
-- **PDF** (`PdfReport`) — dependency-free PDF 1.4 writer (UI *Reports* screen).
+- **PDF** (`PdfReport`) — dependency-free PDF 1.4 writer.
 
 ---
 
@@ -638,13 +587,8 @@ network-dns-monitor-and-filter/
 │       ├── data/                  # Catalog and seed CSVs
 │       ├── db/migration/          # V1__init.sql
 │       └── web/                   # block-page.html
-├── ipmanager-ui/                  # JavaFX desktop app
-│   └── src/main/{java,resources}/ # controllers, navigation, view-models, FXML, CSS
 └── docs/                          # SRS, ADRs, diagrams, design, test plan, user manual
 ```
-
-Codebase at a glance: ~10.4k lines of Java across 4 modules, 21 SQL tables,
-8 Architecture Decision Records, 72 automated tests.
 
 ---
 
@@ -657,7 +601,6 @@ Codebase at a glance: ~10.4k lines of Java across 4 modules, 21 SQL tables,
 | One module | `.\gradlew.bat :ipmanager-application:test` |
 | One test class | `.\gradlew.bat :ipmanager-application:test --tests "*FilterEngineTest"` |
 | Clean | `.\gradlew.bat clean` |
-| Demo smoke run | `.\gradlew.bat :ipmanager-application:run` |
 
 Test suites (JUnit 5):
 
@@ -666,42 +609,27 @@ Test suites (JUnit 5):
 | `ipmanager-core` | 12 | Value objects, CIDR math, validators, alerts |
 | `ipmanager-application` | 37 | Filter engine & precedence, rules, schedules, detectors, inventory, pool, reports, auth, consent, usage resolvers |
 | `ipmanager-infrastructure` | 21 | ARP/ping parsers, DNS codec & cache, live UDP DNS server integration, log parsers, JDBC repositories & migrations, CSV/PDF reports, block page |
-| `ipmanager-ui` | 2 | UI entry-point smoke check, screen navigation |
 
 **Continuous integration** — [`.github/workflows/ci.yml`](.github/workflows/ci.yml)
 runs on every push and pull request to `main`: JDK 21 (Temurin) → `gradle build` →
-demo smoke run.
+smoke check.
 
 ---
 
 ## Packaging & Deployment
 
-Build self-contained distributions (launch scripts + all JARs):
+Build a self-contained distribution (launch scripts + all JARs):
 
 ```powershell
-.\gradlew.bat :ipmanager-application:distZip :ipmanager-ui:distZip
+.\gradlew.bat :ipmanager-application:distZip
 ```
 
-Archives are written to `<module>/build/distributions/`. To install on a gateway PC:
+The archive is written to `ipmanager-application/build/distributions/`. To install on a gateway PC:
 
 1. Install a JDK 21+ runtime and Npcap on the target machine.
-2. Unzip `ipmanager-application-0.1.0.zip` to e.g. `C:\Program Files\ndmf`.
-3. From an Administrator shell, run:
-   ```powershell
-   & "C:\Program Files\ndmf\bin\ipmanager-application.bat" --cli --dns-port=5300 --http-port=80 --upstream=8.8.8.8
-   ```
-4. Run it from a dedicated working directory — `ipmanager.db` is created in the current directory.
-5. Back up `ipmanager.db` regularly; it contains rules, admin hashes and query history.
-
-### Production readiness checklist
-
-- [ ] Default `admin` account replaced with a named account and strong password
-- [ ] Users notified of monitoring (acceptable-use notice posted)
-- [ ] Npcap installed; status bar shows *Npcap live capture + active RST/blackhole blocking*
-- [ ] `ipmanager.db` stored on an access-controlled path and backed up
-- [ ] Data-retention period decided and purge scheduled (`RetentionService`)
-- [ ] Private DNS / DoH policy decided for managed devices (see [Troubleshooting](#troubleshooting))
-- [ ] Stale `NDMF_*` firewall rules and blackhole routes reviewed after uninstall
+2. Unzip `ipmanager-application-0.1.0.zip` to e.g. `C:\Program Files\ndmf` (or deploy from the repository and run `.\ndmf`).
+3. Launch from an **Administrator** PowerShell window in a dedicated working directory — `ipmanager.db` is created in the current directory.
+4. Back up `ipmanager.db` regularly; it contains rules, admin hashes, and query history.
 
 ---
 
@@ -713,8 +641,8 @@ report a vulnerability.
 
 | Area | Current behaviour | Recommendation |
 | :--- | :--- | :--- |
-| Default credentials | First start seeds `admin` / `admin123`. | Create a new admin and stop using the default account at once. |
-| CLI authorisation | Rule, cut-off and `create-admin` commands do **not** currently require `login`; audit entries record `cli-admin`. | Restrict who can open the console (it runs locally as Administrator). Enforcing login per command is on the [roadmap](#roadmap). |
+| Admin accounts | Default `admin` / `admin123` account is seeded on first start. | Sign in with `login admin admin123`, or register named accounts with `create-admin <user> <password>`. |
+| CLI authorisation | Rule, cut-off and `create-admin` commands run under the elevated console session; audit entries record the signed-in user or `cli-admin`. | Restrict physical and remote access to the Administrator console. |
 | Command-line passwords | `login` / `create-admin` take the password as an argument. | Avoid running in recorded or shared terminal sessions. |
 | Password storage | PBKDF2-HMAC-SHA256, 65,536 iterations, 16-byte salt, constant-time compare. | — |
 | Block page | Placeholders are HTML-escaped. Server listens on all interfaces. | Expose port 80 only on the managed network. |
@@ -736,11 +664,6 @@ report a vulnerability.
 | **Hotspot subnet assumption** | `WindowsFirewallBlocker` treats `192.168.137.0/24` as local and never blocks it. |
 | **In-memory state in CLI mode** | Device inventory, alerts and audit log reset on restart; IP-level blocks are rebuilt only as blocked domains are queried again. |
 | **Leftover OS rules** | `NDMF_*` firewall rules and blackhole routes are not removed on `exit`; use `unblock` / `restore` first, or clear them manually (see Troubleshooting). |
-| **JavaFX UI is a preview** | Opens directly on the dashboard (no login gate), uses a fixed `192.168.1.0/24` subnet, and does not start live capture. |
-| **Checkstyle / build-logic not wired** | Rules exist in `config/checkstyle` and `build-logic/`, but `settings.gradle.kts` does not include them, so `build` does not enforce style. |
-| **Launcher port defaults differ** | `ndmf.bat` uses DNS 5300 / HTTP 80; `ndmf` and `AppConfig` use 5353 / 8080. |
-| **CI Gradle version** | CI pins Gradle 8.10.2 instead of the 9.4.1 wrapper. |
-| **ADR 0004** | *No Raw Traffic Interception* predates the Npcap enforcement layer and needs a superseding ADR. |
 
 ---
 
@@ -801,21 +724,6 @@ Blackhole routes appear in `route print` as `/32` entries with gateway `127.0.0.
 
 ---
 
-## Roadmap
-
-- [ ] Require authentication (and roles) for all state-changing CLI commands
-- [ ] Force password change for the seeded admin account; read passwords without echo
-- [ ] Persist device inventory, alerts and audit log in CLI mode; restore IP blocks on start
-- [ ] Clean up `NDMF_*` firewall rules and routes on shutdown
-- [ ] Rule scheduling (`ScheduleEvaluator`) and device-group policies in the CLI
-- [ ] Wire `build-logic` and Checkstyle into the build; align CI with the Gradle wrapper
-- [ ] Unify launcher port defaults; external configuration file
-- [ ] Connect the JavaFX UI to the live daemon (login gate, live feed, subnet selection)
-- [ ] IPv6 enforcement and known DoH-endpoint blocking
-- [ ] Signed installers (`jpackage`) and a Windows service mode
-
----
-
 ## Documentation
 
 | Document | Description |
@@ -846,7 +754,7 @@ and follow the [Code of Conduct](CODE_OF_CONDUCT.md). Use the
 
 | Name | Main areas |
 | :--- | :--- |
-| **Leul A. Kassahun** ([@akl-leul](https://github.com/akl-leul)) — maintainer | Build system, interactive CLI/TUI, JavaFX UI, Npcap/firewall enforcement, CI, documentation |
+| **Leul A. Kassahun** ([@akl-leul](https://github.com/akl-leul)) — maintainer | Build system, interactive CLI/TUI, Npcap/firewall enforcement, CI, documentation |
 | **Geleta S. Jarso** | `IPAddress` model, filter decisions and rule precedence, core ports, DNS server & cache wiring |
 | **Imran N. Abajebal** | `Device` / `Subnet` models, inventory, interface inspection, SQLite schema, migrations, JDBC repositories |
 | **Mulisa T. Chali** | Rules and DNS query models, IP pool, block page server, log parsers, usage resolvers, CSV/PDF reports |
@@ -859,6 +767,5 @@ and follow the [Code of Conduct](CODE_OF_CONDUCT.md). Use the
 Released under the [MIT License](LICENSE). Copyright © 2026 the ndmf authors.
 
 Third-party components keep their own licenses: Pcap4J (MIT), sqlite-jdbc
-(Apache 2.0), SLF4J (MIT), Logback (EPL 1.0 / LGPL 2.1), OpenJFX (GPL 2.0 with
-Classpath Exception), JUnit 5 (EPL 2.0). Npcap is installed separately under
-its own license, which restricts redistribution.
+(Apache 2.0), SLF4J (MIT), Logback (EPL 1.0 / LGPL 2.1), JUnit 5 (EPL 2.0).
+Npcap is installed separately under its own license, which restricts redistribution.
