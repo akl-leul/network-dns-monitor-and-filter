@@ -1,4 +1,3 @@
-
 package com.sit.ipmanager.core.model;
 
 import com.sit.ipmanager.core.exception.InvalidAddressException;
@@ -6,20 +5,21 @@ import java.util.Locale;
 import java.util.regex.Pattern;
 
 /**
- * Represents an immutable MAC (Media Access Control) address used to identify
- * a network device at the data link layer.
+ * Represents a MAC (Media Access Control) address that identifies a network
+ * device at the data link layer.
  *
- * <p>Each MAC address contains six hexadecimal octets (six groups of two
- * characters). This class stores addresses in a consistent uppercase,
- * colon-separated format, such as {@code AA:BB:CC:DD:EE:FF}.
+ * <p>Every MAC address is made up of six pairs of hexadecimal characters
+ * (octets). This class keeps every address in one consistent format: uppercase
+ * letters separated by colons, such as {@code AA:BB:CC:DD:EE:FF}.
  *
- * <p>MAC addresses can be created using the {@link #parse(String)} method,
- * which accepts either colon or dash separators and handles lowercase or
- * uppercase letters. The class also provides methods to retrieve the
- * Organizationally Unique Identifier (OUI) and check whether an address is
- * the broadcast address.
+ * <p>You can create a {@code MacAddress} using {@link #parse(String)}, which
+ * accepts either colons or dashes as separators and handles both lowercase and
+ * uppercase input. The class also includes helpers to pull out the
+ * Organizationally Unique Identifier (OUI) and check whether the address is the
+ * network broadcast address.
  *
- * <p>Once created, a {@code MacAddress} cannot be modified.
+ * <p>Objects of this class are immutable, so once created, a MAC address can
+ * never be changed.
  */
 public final class MacAddress {
 
@@ -32,21 +32,23 @@ public final class MacAddress {
     }
 
     /**
-     * Converts a MAC address string into a {@code MacAddress} object.
+     * Parses a MAC address string into a normalized {@code MacAddress} object.
      *
-     * <p>The method removes leading and trailing whitespace, converts letters
-     * to uppercase, and accepts either colons or dashes between the six
-     * hexadecimal octets. The returned address always uses uppercase letters
-     * and colons as separators.
+     * <p>Any extra spaces at the start or end are removed, letters are
+     * converted to uppercase, and either colons ({@code :}) or dashes
+     * ({@code -}) are accepted between the six octets. The stored result
+     * always uses uppercase letters and colons.
      *
-     * <p>For example, {@code aa-bb-cc-dd-ee-ff} is normalized to
+     * <p>For example, {@code aa-bb-cc-dd-ee-ff} is turned into
      * {@code AA:BB:CC:DD:EE:FF}.
      *
-     * @param text MAC address string to parse; surrounding whitespace is removed
-     * @return a {@code MacAddress} containing the normalized address
+     * @param text the MAC address text to parse; leading and trailing spaces
+     *             are trimmed automatically
+     * @return a {@code MacAddress} holding the cleaned-up, normalized address
      * @throws InvalidAddressException if {@code text} is {@code null} or does
-     *         not contain exactly six two-character hexadecimal octets separated
-     *         by colons or dashes
+     *                                 not contain exactly six two-character
+     *                                 hexadecimal octets separated by colons or
+     *                                 dashes
      */
     public static MacAddress parse(String text) {
         if (text == null) {
@@ -60,14 +62,13 @@ public final class MacAddress {
     }
 
     /**
-     * Returns the Organizationally Unique Identifier (OUI) of this MAC address.
+     * Gets the Organizationally Unique Identifier (OUI) portion of this MAC
+     * address.
      *
-     * <p>The OUI consists of the first three octets of the address. It is
-     * commonly used to identify the manufacturer or organization associated
-     * with a network device.
-     *
-     * <p>The returned value uses the same uppercase, colon-separated format,
-     * for example {@code AA:BB:CC}.
+     * <p>The OUI is the first three octets of the address and is commonly used
+     * to identify the manufacturer or organization that built the network
+     * hardware. It is returned in the same uppercase, colon-separated format,
+     * such as {@code AA:BB:CC}.
      *
      * @return the first three octets of this MAC address
      */
@@ -76,13 +77,13 @@ public final class MacAddress {
     }
 
     /**
-     * Checks whether this MAC address is the standard Ethernet broadcast address.
+     * Checks whether this MAC address is the standard Ethernet broadcast
+     * address ({@code FF:FF:FF:FF:FF:FF}).
      *
-     * <p>A broadcast address is represented by six octets containing only
-     * {@code FF}, as in {@code FF:FF:FF:FF:FF:FF}. It is used to send a frame
-     * to all devices on the local network segment.
+     * <p>Broadcast addresses are used to send a network frame to every device
+     * on the local network segment at once.
      *
-     * @return {@code true} if this address is {@code FF:FF:FF:FF:FF:FF};
+     * @return {@code true} if this address is {@code FF:FF:FF:FF:FF:FF}, or
      *         {@code false} otherwise
      */
     public boolean isBroadcast() {
@@ -90,12 +91,11 @@ public final class MacAddress {
     }
 
     /**
-     * Returns the MAC address in its normalized string format.
+     * Returns this MAC address in its normalized text format, using uppercase
+     * hexadecimal characters separated by colons.
      *
-     * <p>The returned string always contains uppercase hexadecimal characters
-     * separated by colons.
-     *
-     * @return the normalized MAC address, such as {@code AA:BB:CC:DD:EE:FF}
+     * @return the normalized MAC address string, such as
+     *         {@code AA:BB:CC:DD:EE:FF}
      */
     @Override
     public String toString() {
@@ -103,15 +103,15 @@ public final class MacAddress {
     }
 
     /**
-     * Checks whether this MAC address is equal to another object.
+     * Checks whether another object represents the exact same MAC address as
+     * this one.
      *
-     * <p>Two {@code MacAddress} objects are equal when their normalized
-     * address strings contain the same value. Objects of other types are
-     * considered unequal.
+     * <p>Two {@code MacAddress} objects are equal when their normalized address
+     * strings match. Objects of any other type are never equal.
      *
-     * @param o the object to compare with this MAC address
+     * @param o the object to compare against this MAC address
      * @return {@code true} if {@code o} is a {@code MacAddress} with the same
-     *         normalized value; {@code false} otherwise
+     *         normalized value, or {@code false} otherwise
      */
     @Override
     public boolean equals(Object o) {
@@ -119,12 +119,12 @@ public final class MacAddress {
     }
 
     /**
-     * Calculates a hash code using the normalized MAC address string.
+     * Generates a hash code from the normalized MAC address string.
      *
-     * <p>MAC addresses that are equal according to {@link #equals(Object)}
-     * produce the same hash code.
+     * <p>Equal {@code MacAddress} objects produce the same hash code, matching
+     * {@link #equals(Object)}.
      *
-     * @return the hash code derived from the MAC address value
+     * @return the hash code calculated from the normalized MAC address value
      */
     @Override
     public int hashCode() {
