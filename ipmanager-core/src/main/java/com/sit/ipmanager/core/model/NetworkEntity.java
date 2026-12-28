@@ -1,26 +1,26 @@
-
 package com.sit.ipmanager.core.model;
 
 /**
- * Defines a common interface for network-related objects that have a unique
- * string identifier.
+ * Provides a shared contract for network-related objects that each have a
+ * unique string ID.
  *
- * <p>Classes that implement this interface must provide a method to return
- * their ID. This allows different types of network objects, such as accounts,
- * policies, IP pools, and consent records, to be identified and handled
- * consistently by repositories and services.
+ * <p>Any class that implements this interface must supply a method returning
+ * its ID. That lets repositories and services treat different kinds of network
+ * objects—such as accounts, policies, IP pools, and consent records—in a
+ * consistent way when looking them up, storing them, or managing them.
  *
- * <p>Each implementing class is responsible for providing a non-null ID.
+ * <p>Each implementing class is responsible for making sure the ID it returns
+ * is never {@code null}.
  */
 public interface NetworkEntity {
 
     /**
-     * Returns the unique identifier of this network entity.
+     * Gets the unique string identifier belonging to this network entity.
      *
-     * <p>The ID is used to distinguish this entity from other entities and
-     * can be used by repositories or services when searching for or managing it.
+     * <p>Repositories and services rely on this ID to tell one entity apart
+     * from another when searching, tracking, or updating records.
      *
-     * @return the unique string identifier of this entity
+     * @return the unique, non-null string identifier for this entity
      */
     String getId();
 }
