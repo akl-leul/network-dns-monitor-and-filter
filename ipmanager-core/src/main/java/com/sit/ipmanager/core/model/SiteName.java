@@ -1,43 +1,45 @@
-
 package com.sit.ipmanager.core.model;
 
 import com.sit.ipmanager.core.util.Validators;
 import java.util.Objects;
 
 /**
- * Stores a normalized domain pattern together with a human-readable name
- * used to identify the website.
+ * Pairs a normalized domain pattern with a friendly, human-readable name for a
+ * website.
  *
- * <p>This record allows the application to display friendly website names
- * instead of showing only raw domain names or patterns. It can be used in
- * DNS monitoring logs, reports, and user interface views.
+ * <p>This record lets the application show clear website names in DNS
+ * monitoring logs, reports, and user interface views instead of displaying only
+ * raw domain names or patterns.
  *
- * <p>The domain pattern is normalized using
- * {@link Validators#normalizeDomain(String)}. The display name is trimmed
- * to remove leading and trailing whitespace and must not be empty.
+ * <p>When a {@code SiteName} is created, the domain pattern is cleaned up using
+ * {@link Validators#normalizeDomain(String)}, and any extra spaces at the start
+ * or end of the display name are trimmed off. The display name cannot be empty
+ * or blank.
  *
- * @param domainPattern domain suffix or pattern used to identify the website; normalized during construction
- * @param displayName readable name used to represent the website; must not be {@code null} or blank after trimming
+ * @param domainPattern the domain suffix or pattern that identifies the
+ *                      website; normalized automatically when created
+ * @param displayName   the friendly name shown for the website; cannot be
+ *                      {@code null} or blank after trimming
  */
 public record SiteName(
         String domainPattern,
         String displayName
 ) {
     /**
-     * Validates and prepares the domain pattern and display name when a
-     * {@code SiteName} record is created.
+     * Checks and cleans up both the domain pattern and the display name when a
+     * new {@code SiteName} record is created.
      *
-     * <p>The domain pattern is passed to
-     * {@link Validators#normalizeDomain(String)} to validate and normalize
-     * it. The display name must not be {@code null}; leading and trailing
-     * whitespace is removed before checking that the name is not blank.
+     * <p>The domain pattern is validated and normalized via
+     * {@link Validators#normalizeDomain(String)}. The display name must not be
+     * {@code null}; leading and trailing spaces are trimmed off before checking
+     * that something remains.
      *
-     * @throws NullPointerException if {@code displayName} is {@code null},
-     *                              or if domain normalization rejects
-     *                              {@code domainPattern} with a null-related error
+     * @throws NullPointerException     if {@code displayName} is {@code null},
+     *                                  or if domain normalization rejects a
+     *                                  {@code null} {@code domainPattern}
      * @throws IllegalArgumentException if {@code displayName} is blank after
-     *                                  trimming or if {@code domainPattern}
-     *                                  is invalid
+     *                                  trimming, or if {@code domainPattern} is
+     *                                  not a valid domain pattern
      */
     public SiteName {
         domainPattern = Validators.normalizeDomain(domainPattern);
