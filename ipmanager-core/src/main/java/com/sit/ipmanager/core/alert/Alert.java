@@ -1,4 +1,3 @@
-```java
 package com.sit.ipmanager.core.alert;
 
 import com.sit.ipmanager.core.model.AlertSeverity;
@@ -92,4 +91,90 @@ public abstract class Alert {
      * <p>The ID can be used to identify a particular alert when storing,
      * retrieving, displaying, or managing alerts in the application.
      *
+     * @return the alert's ID as text
+     */
+    public String getId() {
+        return id;
+    }
+
+    /**
+     * Returns the type of this alert.
      *
+     * <p>The type tells you what kind of network event caused the alert.
+     *
+     * @return the alert type
+     */
+    public AlertType getType() {
+        return type;
+    }
+
+    /**
+     * Returns the severity of this alert.
+     *
+     * <p>The severity tells you how serious or important the event is, which
+     * can help decide what to deal with first.
+     *
+     * @return the severity level
+     */
+    public AlertSeverity getSeverity() {
+        return severity;
+    }
+
+    /**
+     * Returns the message that describes this alert.
+     *
+     * <p>This is the readable explanation of what happened.
+     *
+     * @return the alert message
+     */
+    public String getMessage() {
+        return message;
+    }
+
+    /**
+     * Returns the date and time of this alert.
+     *
+     * <p>If no time was supplied when the alert was created, this is the time
+     * at which the alert object was created.
+     *
+     * @return the timestamp
+     */
+    public Instant getTimestamp() {
+        return timestamp;
+    }
+
+    /**
+     * Checks whether this alert has been acknowledged.
+     *
+     * <p>An acknowledged alert is one that has been marked as reviewed.
+     *
+     * @return true if the alert has been acknowledged, or false otherwise
+     */
+    public boolean isAcknowledged() {
+        return acknowledged;
+    }
+
+    /**
+     * Marks this alert as acknowledged.
+     *
+     * <p>Use this once someone has reviewed the alert. Calling it again has no
+     * further effect, and this class has no method to reverse it.
+     */
+    public void acknowledge() {
+        this.acknowledged = true;
+    }
+
+    /**
+     * Returns a short, readable summary of this alert.
+     *
+     * <p>The summary is laid out as {@code [severity] type (timestamp): message}.
+     * It is useful for logs and debugging. The ID and acknowledgment status
+     * are not included.
+     *
+     * @return the alert summary as text
+     */
+    @Override
+    public String toString() {
+        return "[" + severity + "] " + type + " (" + timestamp + "): " + message;
+    }
+}
