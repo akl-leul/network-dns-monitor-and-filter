@@ -1,30 +1,27 @@
-
 package com.sit.ipmanager.core.model;
 
 /**
- * Specifies how a network discovery or subnet scan was started.
+ * Defines how a network discovery or subnet scan was started.
  *
- * <p>This enum is used by {@link Scan} and related scheduling components to
- * identify whether a scan was requested manually or started automatically
- * by the application.
+ * <p>{@link Scan} records and related scheduling components use this enum to
+ * indicate whether a scan was started manually by a person or triggered
+ * automatically by the application.
  */
 public enum ScanTrigger {
 
     /**
-     * Indicates that the scan was started manually through an administrator
-     * or user action.
+     * Started manually through a user or administrator action.
      */
     MANUAL,
 
     /**
-     * Indicates that the scan was started automatically by a recurring
-     * schedule or timer.
+     * Started automatically by a recurring schedule or timer.
      */
     SCHEDULED,
 
     /**
-     * Indicates that the scan was started automatically when the monitoring
-     * service or application was launched.
+     * Started automatically when the monitoring service or application
+     * launched.
      */
     STARTUP
 }
