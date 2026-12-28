@@ -1,35 +1,32 @@
-```java
 package com.sit.ipmanager.core.model;
 
 /**
- * Defines how the application should handle DNS queries that match a
- * particular DNS filtering rule.
+ * Defines how the application responds when a DNS query matches a configured
+ * DNS filtering rule.
  *
- * <p>When the DNS filtering system checks a domain name, the block mode
- * determines whether the matching request should be allowed to continue
- * or prevented from resolving normally.
+ * <p>Whenever the DNS filtering system inspects a domain name and finds a
+ * matching rule, this mode determines whether the request should be allowed to
+ * resolve normally or stopped from resolving.
  *
- * <p>This enum is used by policy evaluation and DNS filtering components
- * to decide what action should be taken when monitored DNS traffic matches
- * a configured rule.
+ * <p>Policy evaluation and DNS filtering components use this enum to make a
+ * consistent decision about how to handle monitored DNS traffic.
  */
 public enum BlockMode {
 
     /**
-     * Allows matching DNS queries to continue and resolve normally.
+     * Permits matching DNS queries to proceed and resolve as normal.
      *
-     * <p>When this mode is used, the DNS filtering system does not block
-     * the matching domain request.
+     * <p>When a rule uses this mode, the DNS filtering system lets the domain
+     * request through without blocking or redirecting it.
      */
     ALLOW,
 
     /**
-     * Prevents matching DNS queries from resolving normally.
+     * Stops matching DNS queries from resolving normally.
      *
-     * <p>When this mode is used, the DNS filtering system rejects the
-     * matching request or redirects it to a sinkhole instead of allowing
-     * the requested domain to resolve normally.
+     * <p>When a rule uses this mode, the DNS filtering system either rejects
+     * the request or redirects it to a sinkhole so the domain cannot be
+     * resolved as usual.
      */
     BLOCK
 }
-```
