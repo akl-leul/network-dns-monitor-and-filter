@@ -1,25 +1,27 @@
-
 package com.sit.ipmanager.core.model;
 
 import java.time.Instant;
 import java.util.Objects;
 
 /**
- * Represents an IP address allocation managed by the network's address pool.
+ * Keeps track of an IPv4 address allocation inside the network's managed
+ * address pool.
  *
- * <p>An allocation connects an IPv4 address to a device's MAC address and
- * optional hostname. It also records the allocation's current state and the
- * time the allocation was created.
+ * <p>Each allocation links an IPv4 address to a device's MAC address and an
+ * optional hostname, while also tracking what state the allocation is in and
+ * when it was recorded.
  *
- * <p>The MAC address can be {@code null} when the IP address has not been
- * assigned to a specific device. A missing hostname is stored as an empty
- * string. If no state or timestamp is provided, the allocation defaults to
- * {@link AllocationState#ALLOCATED} and the current time.
+ * <p>If no device is tied to the address yet, the MAC address can be left as
+ * {@code null}. A missing hostname is saved as an empty string rather than
+ * {@code null}. When no state or timestamp is provided, the allocation
+ * automatically starts in {@link AllocationState#ALLOCATED} using the current
+ * date and time.
  *
- * <p>Two allocation objects are considered equal when they contain the same
- * IP address. Their MAC addresses, hostnames, states, and timestamps do not
- * affect equality or hash codes. This allows an address pool to identify an
- * allocation by its IP address even when its other details change.
+ * <p>Two {@code IpAllocation} objects are treated as equal whenever they share
+ * the same IP address. Other details—such as the MAC address, hostname,
+ * state, and timestamp—are ignored for equality and hash codes so the address
+ * pool can always look up an allocation by its IP address even after its other
+ * fields change.
  */
 public class IpAllocation {
 
@@ -30,23 +32,30 @@ public class IpAllocation {
     private final Instant allocatedAt;
 
     /**
-     * Creates an IP allocation using the supplied address, device information,
-     * allocation state, and timestamp.
+     * Creates a new IP address allocation with the given address, device
+     * details, state, and timestamp.
      *
      * <p>The IP address is required and cannot be {@code null}. The MAC address
-     * may be {@code null} if no device is currently associated with the
-     * allocation. The hostname is trimmed before it is stored, and a
-     * {@code null} hostname is replaced with an empty string.
+     * is optional and may be {@code null} when the address is not currently
+     * assigned to a device. Any extra spaces at the start or end of the
+     * hostname are trimmed off, and passing {@code null} stores an empty string
+     * instead.
      *
-     * <p>If the state is {@code null}, it defaults to
-     * {@link AllocationState#ALLOCATED}. If the timestamp is {@code null},
-     * the current time is used.
+     * <p>If no state is given ({@code null}), it defaults to
+     * {@link AllocationState#ALLOCATED}. If no timestamp is given
+     * ({@code null}), the current date and time are recorded automatically.
      *
-     * @param ipAddress IPv4 address assigned to this allocation; must not be {@code null}
-     * @param macAddress MAC address of the associated device, or {@code null} if no device is assigned
-     * @param hostname optional hostname for the device; leading and trailing whitespace is removed, and {@code null} becomes an empty string
-     * @param state current allocation state; defaults to {@link AllocationState#ALLOCATED} if {@code null}
-     * @param allocatedAt time when the allocation was recorded; defaults to the current time if {@code null}
+     * @param ipAddress   the IPv4 address assigned to this allocation; cannot
+     *                    be {@code null}
+     * @param macAddress  the hardware MAC address of the device using this
+     *                    address, or {@code null} if unassigned
+     * @param hostname    an optional readable name for the device; trimmed
+     *                    before saving, and {@code null} becomes an empty
+     *                    string
+     * @param state       the starting state of this allocation; defaults to
+     *                    {@link AllocationState#ALLOCATED} if {@code null}
+     * @param allocatedAt the date and time when this allocation was recorded;
+     *                    defaults to the current time if {@code null}
      * @throws NullPointerException if {@code ipAddress} is {@code null}
      */
     public IpAllocation(IPAddress ipAddress, MacAddress macAddress, String hostname, AllocationState state, Instant allocatedAt) {
@@ -58,16 +67,20 @@ public class IpAllocation {
     }
 
     /**
-     * Creates an allocation in the {@link AllocationState#ALLOCATED} state
-     * and records the current time as its allocation timestamp.
+     * Creates a new IP address allocation that starts in the
+     * {@link AllocationState#ALLOCATED} state using the current date and time.
      *
-     * <p>The supplied IP address is required. The MAC address may be
-     * {@code null}, and the hostname is trimmed before being stored. If the
-     * hostname is {@code null}, an empty string is stored instead.
+     * <p>The IP address is required and cannot be {@code null}. The MAC address
+     * may be {@code null} if no device is assigned yet. Extra spaces at the
+     * beginning or end of the hostname are trimmed off, and passing
+     * {@code null} stores an empty string instead.
      *
-     * @param ipAddress IPv4 address assigned to this allocation; must not be {@code null}
-     * @param macAddress MAC address of the associated device, or {@code null} if no device is assigned
-     * @param hostname optional hostname for the device; leading and trailing whitespace is removed, and {@code null} becomes an empty string
+     * @param ipAddress  the IPv4 address assigned to this allocation; cannot be
+     *                   {@code null}
+     * @param macAddress the hardware MAC address of the device using this
+     *                   address, or {@code null} if unassigned
+     * @param hostname   an optional readable name for the device; trimmed
+     *                   before saving, and {@code null} becomes an empty string
      * @throws NullPointerException if {@code ipAddress} is {@code null}
      */
     public IpAllocation(IPAddress ipAddress, MacAddress macAddress, String hostname) {
@@ -75,7 +88,7 @@ public class IpAllocation {
     }
 
     /**
-     * Returns the IP address assigned to this allocation.
+     * Gets the IPv4 address belonging to this allocation.
      *
      * @return the allocated {@link IPAddress}
      */
@@ -84,34 +97,36 @@ public class IpAllocation {
     }
 
     /**
-     * Returns the MAC address of the device associated with this allocation.
+     * Gets the hardware MAC address of the device currently tied to this
+     * allocation.
      *
-     * <p>This value is {@code null} when no MAC address has been assigned.
+     * <p>Returns {@code null} if no device is assigned to this IP address yet.
      *
-     * @return the associated {@link MacAddress}, or {@code null} if unassigned
+     * @return the device's {@link MacAddress}, or {@code null} if unassigned
      */
     public MacAddress getMacAddress() {
         return macAddress;
     }
 
     /**
-     * Returns the hostname stored for this allocation.
+     * Gets the hostname saved for this allocation, with any leading or trailing
+     * spaces already removed.
      *
-     * <p>The hostname is trimmed when the object is created. If no hostname
-     * was provided, this method returns an empty string rather than
-     * {@code null}.
+     * <p>If no hostname was provided when the allocation was created, this
+     * returns an empty string instead of {@code null}.
      *
-     * @return the trimmed hostname, or an empty string if none was provided
+     * @return the trimmed hostname, or an empty string if none was given
      */
     public String getHostname() {
         return hostname;
     }
 
     /**
-     * Returns the current state of this allocation.
+     * Gets the current state of this allocation within the address pool's
+     * lifecycle.
      *
-     * <p>The state describes the allocation's current position in the
-     * address pool's lifecycle. It can be changed using {@link #setState(AllocationState)}.
+     * <p>You can update this state later using
+     * {@link #setState(AllocationState)}.
      *
      * @return the current {@link AllocationState}
      */
@@ -120,12 +135,12 @@ public class IpAllocation {
     }
 
     /**
-     * Changes the current state of this allocation.
+     * Updates the current state of this allocation.
      *
-     * <p>The new state must not be {@code null}. The updated state is returned
-     * by subsequent calls to {@link #getState()}.
+     * <p>The new state cannot be {@code null}. Future calls to
+     * {@link #getState()} will return the value set here.
      *
-     * @param state the new allocation state; must not be {@code null}
+     * @param state the new allocation state; cannot be {@code null}
      * @throws NullPointerException if {@code state} is {@code null}
      */
     public void setState(AllocationState state) {
@@ -133,27 +148,28 @@ public class IpAllocation {
     }
 
     /**
-     * Returns the time when this allocation was recorded.
+     * Gets the date and time when this allocation was originally recorded.
      *
-     * <p>This timestamp is set when the allocation is created and cannot be
-     * changed through this class.
+     * <p>This value is fixed when the object is created and cannot be modified
+     * later.
      *
-     * @return the allocation creation timestamp
+     * @return the timestamp when the allocation was created
      */
     public Instant getAllocatedAt() {
         return allocatedAt;
     }
 
     /**
-     * Checks whether this allocation is equal to another object.
+     * Checks whether another object represents the same IP allocation as this
+     * one.
      *
-     * <p>Two allocations are considered equal if they have the same IP
-     * address. Their MAC addresses, hostnames, states, and allocation
-     * timestamps are not considered during the comparison.
+     * <p>Equality is based strictly on the IP address. Two allocations with the
+     * same IP address are considered equal even if their MAC addresses,
+     * hostnames, states, or timestamps are different.
      *
-     * @param o the object to compare with this allocation
-     * @return {@code true} if the other object is an {@code IpAllocation}
-     *         with the same IP address; {@code false} otherwise
+     * @param o the object to compare against this allocation
+     * @return {@code true} if {@code o} is an {@code IpAllocation} with the
+     *         same IP address, or {@code false} otherwise
      */
     @Override
     public boolean equals(Object o) {
@@ -163,29 +179,6 @@ public class IpAllocation {
     }
 
     /**
-     * Calculates a hash code using this allocation's IP address.
+     * Generates a hash code based only on this allocation's IP address.
      *
-     * <p>Allocations with the same IP address produce the same hash code,
-     * matching the equality behavior defined in {@link #equals(Object)}.
-     *
-     * @return the hash code derived from the IP address
-     */
-    @Override
-    public int hashCode() {
-        return ipAddress.hashCode();
-    }
-
-    /**
-     * Returns a short text description of this allocation.
-     *
-     * <p>The description contains the IP address, the associated MAC address
-     * (or {@code unassigned} when no MAC address is available), and the
-     * current allocation state.
-     *
-     * @return a formatted string showing the IP address, MAC address, and state
-     */
-    @Override
-    public String toString() {
-        return ipAddress + " -> " + (macAddress != null ? macAddress : "unassigned") + " [" + state + "]";
-    }
-}
+     * <p
