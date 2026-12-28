@@ -1,47 +1,63 @@
+```java
 package com.sit.ipmanager.core.exception;
 
 /**
- * The error the application throws when something goes wrong with the database.
+ * Represents an error that occurs when the application cannot complete
+ * an operation involving the database.
  *
- * <p>For example, it can be used when data cannot be saved, read, updated or
- * deleted. Using one exception type for these problems means the rest of the
- * application can recognize a storage failure without needing to know the
- * details of the database behind it.
+ * <p>This exception can be used when the application fails to save,
+ * retrieve, update, or delete data. It provides a common way to report
+ * database-related problems without requiring other parts of the
+ * application to know which database system is being used or how
+ * it works internally.
  *
- * <p>This is an unchecked exception, because it extends
- * {@link RuntimeException}. Java does not force you to catch it or to add it
- * to a method's {@code throws} clause. If nothing catches it, it travels up
- * through the calling methods and can end the thread it is running on. Catch
- * it wherever you can sensibly recover, log the problem or tell the user.
+ * <p>This class extends {@link RuntimeException}, which makes it an
+ * unchecked exception. This means Java does not require methods to
+ * declare it using a {@code throws} clause or force the application
+ * to handle it with a try-catch block.
+ *
+ * <p>If the exception is not caught, it moves up through the calling
+ * methods until it is handled or causes the current thread to stop.
+ * It should be handled wherever the application can take an appropriate
+ * action, such as recording the error, recovering from the problem,
+ * or informing the user that the database operation failed.
  */
 public class DatabaseException extends RuntimeException {
 
     /**
-     * Creates a database exception with a description of what went wrong.
+     * Creates a database exception with a message explaining the problem.
      *
-     * <p>Use this when there is no other exception behind the failure.
+     * <p>This constructor is useful when the application needs to report
+     * a database error but does not have another exception to provide
+     * as the original cause.
      *
-     * @param message a plain explanation of what failed; you can read it back
-     *                later with {@link #getMessage()}
+     * <p>The supplied message is stored by the parent
+     * {@link RuntimeException} class and can later be accessed using
+     * {@link #getMessage()}.
+     *
+     * @param message a readable description explaining what went wrong
+     *                during the database operation
      */
     public DatabaseException(String message) {
         super(message);
     }
 
     /**
-     * Creates a database exception that also remembers the original error.
+     * Creates a database exception with a message and the original
+     * exception that caused the problem.
      *
-     * <p>Use this when you have caught a lower-level exception, such as a
-     * {@code SQLException}, and want to throw this one in its place. Passing
-     * the original along keeps its details in the stack trace, which makes
-     * the real source of the problem much easier to find.
+     * <p>This constructor is useful when another exception occurs during
+     * a database operation and needs to be reported as a DatabaseException.
+     * For example, a lower-level database error such as
+     * {@code SQLException} can be wrapped inside this exception.
      *
-     * @param message a plain explanation of what failed
-     * @param cause   the original error that led to this one; you can read it
-     *                back with {@link #getCause()}. It may be {@code null} if
-     *                the cause is not known
-     */
-    public DatabaseException(String message, Throwable cause) {
-        super(message, cause);
-    }
-}
+     * <p>Keeping the original cause makes debugging easier because its
+     * details and stack trace are preserved. This helps developers
+     * understand where the problem originally happened instead of
+     * seeing only the general database error.
+     *
+     * <p>The original cause can later be accessed using
+     * {@link #getCause()}. It is also possible to pass null when
+     * the original cause is not available or is unknown.
+     *
+     * @param message
