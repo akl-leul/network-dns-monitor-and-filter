@@ -1,27 +1,43 @@
+
 package com.sit.ipmanager.core.model;
 
 import com.sit.ipmanager.core.util.Validators;
 import java.util.Objects;
 
 /**
- * Immutable record that maps a normalized domain suffix to a human-friendly
- * website display name.
+ * Stores a normalized domain pattern together with a human-readable name
+ * used to identify the website.
  *
- * <p>Used by DNS monitoring logs, reports, and UI views to present readable
- * site labels alongside raw domain patterns.
+ * <p>This record allows the application to display friendly website names
+ * instead of showing only raw domain names or patterns. It can be used in
+ * DNS monitoring logs, reports, and user interface views.
  *
- * @param domainPattern domain suffix or pattern; normalized via {@link Validators#normalizeDomain(String)}
- * @param displayName friendly label for the site; trimmed and must not be {@code null} or blank
+ * <p>The domain pattern is normalized using
+ * {@link Validators#normalizeDomain(String)}. The display name is trimmed
+ * to remove leading and trailing whitespace and must not be empty.
+ *
+ * @param domainPattern domain suffix or pattern used to identify the website; normalized during construction
+ * @param displayName readable name used to represent the website; must not be {@code null} or blank after trimming
  */
 public record SiteName(
         String domainPattern,
         String displayName
 ) {
     /**
-     * Validates and normalizes the record components upon construction.
+     * Validates and prepares the domain pattern and display name when a
+     * {@code SiteName} record is created.
      *
-     * @throws NullPointerException if {@code displayName} is {@code null} or domain normalization rejects {@code domainPattern}
-     * @throws IllegalArgumentException if {@code displayName} is blank after trimming or {@code domainPattern} is invalid
+     * <p>The domain pattern is passed to
+     * {@link Validators#normalizeDomain(String)} to validate and normalize
+     * it. The display name must not be {@code null}; leading and trailing
+     * whitespace is removed before checking that the name is not blank.
+     *
+     * @throws NullPointerException if {@code displayName} is {@code null},
+     *                              or if domain normalization rejects
+     *                              {@code domainPattern} with a null-related error
+     * @throws IllegalArgumentException if {@code displayName} is blank after
+     *                                  trimming or if {@code domainPattern}
+     *                                  is invalid
      */
     public SiteName {
         domainPattern = Validators.normalizeDomain(domainPattern);
