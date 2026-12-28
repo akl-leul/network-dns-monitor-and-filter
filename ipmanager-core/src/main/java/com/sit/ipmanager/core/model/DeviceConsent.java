@@ -4,11 +4,15 @@ import java.time.Instant;
 import java.util.Objects;
 
 /**
- * Records explicit network monitoring and DNS filtering consent for a device.
+ * Keeps a clear record of whether a user or administrator has explicitly given
+ * permission for the application to monitor a specific device and filter its
+ * DNS traffic.
  *
- * <p>Implements {@link NetworkEntity} so consent records can be identified by a
- * unique ID while tracking the target {@link MacAddress}, current consent state,
- * recording timestamp, actor, and explanatory notes.
+ * <p>Because this class implements {@link NetworkEntity}, every consent entry
+ * can be uniquely identified by its ID. It also tracks which device the choice
+ * applies to using its {@link MacAddress}, whether consent is currently granted
+ * or revoked, when the record was first created, who recorded or last updated
+ * the decision, and any helpful notes explaining the context.
  */
 public class DeviceConsent implements NetworkEntity {
 
@@ -20,16 +24,34 @@ public class DeviceConsent implements NetworkEntity {
     private String notes;
 
     /**
-     * Creates a consent record for a device after validating required identifiers
-     * and normalizing optional metadata.
+     * Creates a new consent record for a device, making sure the required
+     * identifiers are present and cleaning up any optional details before
+     * saving them.
      *
-     * @param id unique identifier for this consent record; must not be {@code null}
-     * @param macAddress hardware MAC address of the device; must not be {@code null}
-     * @param consented {@code true} if monitoring and filtering are permitted, {@code false} otherwise
-     * @param recordedAt timestamp when consent was recorded; defaults to {@link Instant#now()} if {@code null}
-     * @param recordedBy user or system that recorded the decision; trimmed and defaults to {@code "system"} if {@code null}
-     * @param notes optional context or audit notes; trimmed and defaults to an empty string if {@code null}
-     * @throws NullPointerException if {@code id} or {@code macAddress} is {@code null}
+     * <p>The consent record ID and the device's MAC address cannot be
+     * {@code null}. If no timestamp is provided, the current date and time are
+     * recorded automatically. Extra spaces at the start or end of the actor
+     * name and notes are trimmed off, with missing actor names defaulting to
+     * {@code "system"} and missing notes stored as an empty string.
+     *
+     * @param id         the unique identifier for this consent record; cannot
+     *                   be {@code null}
+     * @param macAddress the hardware MAC address of the device this consent
+     *                   applies to; cannot be {@code null}
+     * @param consented  {@code true} if monitoring and DNS filtering are
+     *                   allowed for this device, or {@code false} if they are
+     *                   not
+     * @param recordedAt the date and time when this consent decision was
+     *                   recorded; defaults to {@link Instant#now()} if
+     *                   {@code null}
+     * @param recordedBy the name of the user or system that recorded this
+     *                   decision; trimmed before saving and defaults to
+     *                   {@code "system"} if {@code null}
+     * @param notes      optional extra details or audit notes about the
+     *                   decision; trimmed before saving and defaults to an
+     *                   empty string if {@code null}
+     * @throws NullPointerException if either {@code id} or {@code macAddress}
+     *                              is {@code null}
      */
     public DeviceConsent(
             String id,
@@ -43,88 +65,7 @@ public class DeviceConsent implements NetworkEntity {
         this.consented = consented;
         this.recordedAt = recordedAt != null ? recordedAt : Instant.now();
         this.recordedBy = recordedBy != null ? recordedBy.trim() : "system";
-        this.notes = notes != null ? notes.trim() : "";
-    }
+        this.notes = notes != null ?
 
-    /**
-     * Returns the unique identifier for this consent record.
-     *
-     * @return the entity ID
-     */
-    @Override
-    public String getId() {
-        return id;
-    }
 
-    /**
-     * Returns the MAC address of the device covered by this consent record.
-     *
-     * @return the device's {@link MacAddress}
-     */
-    public MacAddress getMacAddress() {
-        return macAddress;
-    }
-
-    /**
-     * Indicates whether monitoring and DNS filtering are currently consented for this device.
-     *
-     * @return {@code true} if consented, {@code false} otherwise
-     */
-    public boolean isConsented() {
-        return consented;
-    }
-
-    /**
-     * Updates whether consent is granted for this device.
-     *
-     * @param consented {@code true} to grant consent, {@code false} to revoke it
-     */
-    public void setConsented(boolean consented) {
-        this.consented = consented;
-    }
-
-    /**
-     * Returns the timestamp when this consent record was created.
-     *
-     * @return the recording time
-     */
-    public Instant getRecordedAt() {
-        return recordedAt;
-    }
-
-    /**
-     * Returns the identifier of who last recorded or updated this consent entry.
-     *
-     * @return the actor name or {@code "system"}
-     */
-    public String getRecordedBy() {
-        return recordedBy;
-    }
-
-    /**
-     * Updates the actor recorded for this consent entry.
-     *
-     * @param recordedBy new actor name; trimmed and defaults to {@code "system"} if {@code null}
-     */
-    public void setRecordedBy(String recordedBy) {
-        this.recordedBy = recordedBy != null ? recordedBy.trim() : "system";
-    }
-
-    /**
-     * Returns the trimmed notes attached to this consent record.
-     *
-     * @return notes text, or an empty string if none were provided
-     */
-    public String getNotes() {
-        return notes;
-    }
-
-    /**
-     * Updates the notes attached to this consent record.
-     *
-     * @param notes new notes text; trimmed and defaults to an empty string if {@code null}
-     */
-    public void setNotes(String notes) {
-        this.notes = notes != null ? notes.trim() : "";
-    }
-}
+            
