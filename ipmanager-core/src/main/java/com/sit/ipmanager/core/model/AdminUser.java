@@ -1,14 +1,25 @@
+```java
 package com.sit.ipmanager.core.model;
 
 import java.time.Instant;
 import java.util.Objects;
 
 /**
- * Represents an administrator user account used to authenticate into the system.
+ * Represents an administrator account that can be used to log in to the
+ * application and access administrator features.
  *
- * <p>Stores the account's unique identifier, trimmed login name, password hash,
- * role (defaulting to {@code "ADMIN"} when blank or omitted), creation timestamp,
- * and most recent login time.
+ * <p>This class stores the information needed to identify and manage an
+ * administrator account. It includes a unique ID, username, hashed password,
+ * account role, account creation time, and the time of the user's most
+ * recent login.
+ *
+ * <p>The username is trimmed when the account is created, so unnecessary
+ * spaces at the beginning or end are removed. If no valid role is provided,
+ * the account is assigned the default role {@code "ADMIN"}. If no creation
+ * timestamp is provided, the current time is used.
+ *
+ * <p>The class implements {@link NetworkEntity}, which means an administrator
+ * account is treated as an entity within the network management system.
  */
 public class AdminUser implements NetworkEntity {
 
@@ -20,117 +31,21 @@ public class AdminUser implements NetworkEntity {
     private Instant lastLoginAt;
 
     /**
-     * Creates a new administrator user account after validating required fields.
+     * Creates a new administrator account using the supplied account details.
      *
-     * @param id unique entity identifier; must not be {@code null}
-     * @param username login name; trimmed and must not be {@code null} or blank
-     * @param passwordHash hashed password representation; must not be {@code null}
-     * @param role account role label; defaults to {@code "ADMIN"} if {@code null} or blank
-     * @param createdAt account creation timestamp; defaults to {@link Instant#now()} if {@code null}
-     * @param lastLoginAt timestamp of the most recent sign-in, or {@code null} if never logged in
-     * @throws NullPointerException if {@code id}, {@code username}, or {@code passwordHash} is {@code null}
-     * @throws IllegalArgumentException if {@code username} is blank after trimming
-     */
-    public AdminUser(
-            String id,
-            String username,
-            String passwordHash,
-            String role,
-            Instant createdAt,
-            Instant lastLoginAt) {
-        this.id = Objects.requireNonNull(id, "id must not be null");
-        this.username = Objects.requireNonNull(username, "username must not be null").trim();
-        if (this.username.isEmpty()) {
-            throw new IllegalArgumentException("username must not be blank");
-        }
-        this.passwordHash = Objects.requireNonNull(passwordHash, "passwordHash must not be null");
-        this.role = role != null && !role.isBlank() ? role.trim() : "ADMIN";
-        this.createdAt = createdAt != null ? createdAt : Instant.now();
-        this.lastLoginAt = lastLoginAt;
-    }
-
-    /**
-     * Returns the unique identifier for this administrator entity.
+     * <p>The constructor checks that the required values are provided before
+     * creating the account. The ID, username, and password hash must not be
+     * {@code null}. The username is also trimmed to remove unnecessary spaces,
+     * and it must contain at least one character after trimming.
      *
-     * @return the entity ID
-     */
-    @Override
-    public String getId() {
-        return id;
-    }
-
-    /**
-     * Returns the trimmed username used to identify this account.
+     * <p>If the role is {@code null} or blank, the account is assigned the
+     * default role {@code "ADMIN"}. Otherwise, the supplied role is trimmed
+     * before it is stored.
      *
-     * @return the account username
-     */
-    public String getUsername() {
-        return username;
-    }
-
-    /**
-     * Returns the stored password hash for authentication checks.
+     * <p>If the creation timestamp is {@code null}, the current date and time
+     * are used. The last login timestamp can be {@code null}, which means
+     * that no login time has been recorded.
      *
-     * @return the password hash
-     */
-    public String getPasswordHash() {
-        return passwordHash;
-    }
-
-    /**
-     * Updates the stored password hash for this account.
-     *
-     * @param passwordHash the new password hash; must not be {@code null}
-     * @throws NullPointerException if {@code passwordHash} is {@code null}
-     */
-    public void setPasswordHash(String passwordHash) {
-        this.passwordHash = Objects.requireNonNull(passwordHash, "passwordHash must not be null");
-    }
-
-    /**
-     * Returns the role assigned to this administrator account.
-     *
-     * @return the account role
-     */
-    public String getRole() {
-        return role;
-    }
-
-    /**
-     * Updates the account role if a non-blank value is supplied.
-     *
-     * @param role the new role label; ignored if {@code null} or blank
-     */
-    public void setRole(String role) {
-        if (role != null && !role.isBlank()) {
-            this.role = role.trim();
-        }
-    }
-
-    /**
-     * Returns the timestamp when this account was created.
-     *
-     * @return the creation time
-     */
-    public Instant getCreatedAt() {
-        return createdAt;
-    }
-
-    /**
-     * Returns the timestamp of the user's most recent login.
-     *
-     * @return the last login time, or {@code null} if not yet recorded
-     */
-    public Instant getLastLoginAt() {
-        return lastLoginAt;
-    }
-
-    /**
-     * Records the timestamp of the user's most recent login.
-     *
-     * @param lastLoginAt the new last-login time, or {@code null} to clear it
-     */
-    public void setLastLoginAt(Instant lastLoginAt) {
-        this.lastLoginAt = lastLoginAt;
-    }
-}
+     * @param id           the unique identifier for this administrator account;
+     *                     must not be {@code null}
+     * @param username
