@@ -1,18 +1,20 @@
+
 package com.sit.ipmanager.core.model;
 
 import java.time.Instant;
 import java.util.Objects;
 
 /**
- * Keeps a clear record of whether a user or administrator has explicitly given
- * permission for the application to monitor a specific device and filter its
- * DNS traffic.
+ * Stores the consent decision for monitoring a particular device and filtering
+ * its DNS traffic.
  *
- * <p>Because this class implements {@link NetworkEntity}, every consent entry
- * can be uniquely identified by its ID. It also tracks which device the choice
- * applies to using its {@link MacAddress}, whether consent is currently granted
- * or revoked, when the record was first created, who recorded or last updated
- * the decision, and any helpful notes explaining the context.
+ * <p>Each consent record has a unique ID and is linked to a device through its
+ * MAC address. It also stores whether consent has been granted, when the
+ * decision was recorded, who recorded it, and any additional notes.
+ *
+ * <p>This class implements {@link NetworkEntity}, which allows each consent
+ * record to be identified using its unique ID. The consent information can be
+ * used to determine whether the application is allowed to monitor a device.
  */
 public class DeviceConsent implements NetworkEntity {
 
@@ -24,34 +26,34 @@ public class DeviceConsent implements NetworkEntity {
     private String notes;
 
     /**
-     * Creates a new consent record for a device, making sure the required
-     * identifiers are present and cleaning up any optional details before
-     * saving them.
+     * Creates a consent record for a device.
      *
-     * <p>The consent record ID and the device's MAC address cannot be
-     * {@code null}. If no timestamp is provided, the current date and time are
-     * recorded automatically. Extra spaces at the start or end of the actor
-     * name and notes are trimmed off, with missing actor names defaulting to
-     * {@code "system"} and missing notes stored as an empty string.
+     * <p>The constructor checks that the record ID and device MAC address are
+     * not {@code null}, since both are required to identify the consent record
+     * and the device it belongs to.
      *
-     * @param id         the unique identifier for this consent record; cannot
-     *                   be {@code null}
-     * @param macAddress the hardware MAC address of the device this consent
-     *                   applies to; cannot be {@code null}
-     * @param consented  {@code true} if monitoring and DNS filtering are
-     *                   allowed for this device, or {@code false} if they are
-     *                   not
-     * @param recordedAt the date and time when this consent decision was
-     *                   recorded; defaults to {@link Instant#now()} if
+     * <p>If no recording timestamp is provided, the current date and time are
+     * used. The actor name and notes are also cleaned up by removing
+     * unnecessary spaces at the beginning and end. If the actor name is
+     * {@code null}, it is set to {@code "system"}. If the notes are
+     * {@code null}, they are stored as an empty string.
+     *
+     * @param id         the unique ID used to identify this consent record;
+     *                   must not be {@code null}
+     * @param macAddress the MAC address of the device this consent record
+     *                   belongs to; must not be {@code null}
+     * @param consented  {@code true} if device monitoring and DNS filtering
+     *                   are allowed, or {@code false} if permission has not
+     *                   been granted or has been revoked
+     * @param recordedAt the date and time when the consent decision was
+     *                   recorded; the current time is used if {@code null}
+     * @param recordedBy the name of the user or system that recorded the
+     *                   decision; defaults to {@code "system"} if
      *                   {@code null}
-     * @param recordedBy the name of the user or system that recorded this
-     *                   decision; trimmed before saving and defaults to
-     *                   {@code "system"} if {@code null}
-     * @param notes      optional extra details or audit notes about the
-     *                   decision; trimmed before saving and defaults to an
-     *                   empty string if {@code null}
-     * @throws NullPointerException if either {@code id} or {@code macAddress}
-     *                              is {@code null}
+     * @param notes      additional information about the consent decision;
+     *                   defaults to an empty string if {@code null}
+     * @throws NullPointerException if {@code id} or {@code macAddress}
+     *                               is {@code null}
      */
     public DeviceConsent(
             String id,
@@ -66,6 +68,3 @@ public class DeviceConsent implements NetworkEntity {
         this.recordedAt = recordedAt != null ? recordedAt : Instant.now();
         this.recordedBy = recordedBy != null ? recordedBy.trim() : "system";
         this.notes = notes != null ?
-
-
-            
