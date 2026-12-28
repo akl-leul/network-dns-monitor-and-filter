@@ -5,12 +5,13 @@ import java.time.Instant;
 import java.util.Objects;
 
 /**
- * Represents a DNS query event that has been intercepted or evaluated by the
- * filtering engine.
+ * Holds details about a single DNS query that the filtering engine has
+ * intercepted or checked.
  *
- * <p>Records the normalized target domain, client IP address, evaluation
- * timestamp, whether the query was blocked, and the identifier or name of the
- * rule that matched (when applicable).
+ * <p>This class keeps track of the cleaned-up domain name that was requested,
+ * the IP address of the device that sent the query, when the query was seen,
+ * whether it was allowed or blocked, and the name or ID of the filtering rule
+ * that matched it (if any).
  */
 public class DnsQuery {
 
@@ -21,16 +22,29 @@ public class DnsQuery {
     private final String matchedRule;
 
     /**
-     * Creates a DNS query record after normalizing the domain and validating the
-     * client IP address.
+     * Creates a new DNS query record, cleaning up the domain name and checking
+     * that the client IP address is provided.
      *
-     * @param domain queried domain name; normalized via {@link Validators#normalizeDomain(String)}
-     * @param clientIp IP address of the host that sent the query; must not be {@code null}
-     * @param timestamp time the query was observed; defaults to {@link Instant#now()} if {@code null}
-     * @param blocked {@code true} if the query was blocked, {@code false} if allowed
-     * @param matchedRule rule name or ID that triggered the decision, or {@code null} if none matched
-     * @throws NullPointerException if {@code clientIp} is {@code null} or domain normalization rejects {@code domain}
-     * @throws IllegalArgumentException if {@code domain} is invalid
+     * <p>The domain name is passed through
+     * {@link Validators#normalizeDomain(String)} so it is stored in a standard
+     * format. If no timestamp is given ({@code null}), the current date and
+     * time are recorded automatically.
+     *
+     * @param domain      the domain name that was requested; automatically
+     *                    normalized via {@link Validators#normalizeDomain(String)}
+     * @param clientIp    the IP address of the device that made the query;
+     *                    cannot be {@code null}
+     * @param timestamp   the date and time when the query was seen; defaults to
+     *                    {@link Instant#now()} if {@code null}
+     * @param blocked     {@code true} if the query was blocked by the filter,
+     *                    or {@code false} if it was allowed through
+     * @param matchedRule the name or ID of the rule that caused this decision,
+     *                    or {@code null} if no rule matched
+     * @throws NullPointerException     if {@code clientIp} is {@code null}, or
+     *                                  if domain normalization rejects a
+     *                                  {@code null} {@code domain}
+     * @throws IllegalArgumentException if {@code domain} is not a valid domain
+     *                                  name
      */
     public DnsQuery(String domain, IPAddress clientIp, Instant timestamp, boolean blocked, String matchedRule) {
         this.domain = Validators.normalizeDomain(domain);
@@ -41,16 +55,16 @@ public class DnsQuery {
     }
 
     /**
-     * Returns the normalized domain name requested by the query.
+     * Gets the cleaned-up, normalized domain name that this query asked for.
      *
-     * @return the queried domain
+     * @return the queried domain name
      */
     public String getDomain() {
         return domain;
     }
 
     /**
-     * Returns the IP address of the client that issued the query.
+     * Gets the IP address of the device that sent this DNS query.
      *
      * @return the client's {@link IPAddress}
      */
@@ -59,40 +73,15 @@ public class DnsQuery {
     }
 
     /**
-     * Returns the timestamp when this query was recorded.
+     * Gets the date and time when this DNS query was recorded.
      *
-     * @return the query timestamp
+     * @return the query's timestamp
      */
     public Instant getTimestamp() {
         return timestamp;
     }
 
     /**
-     * Indicates whether this query was blocked by a filtering rule.
+     * Checks whether a filtering rule blocked this DNS query.
      *
-     * @return {@code true} if blocked, {@code false} if allowed
-     */
-    public boolean isBlocked() {
-        return blocked;
-    }
-
-    /**
-     * Returns the rule that matched this query, if any.
      *
-     * @return the matched rule identifier, or {@code null} if none was recorded
-     */
-    public String getMatchedRule() {
-        return matchedRule;
-    }
-
-    /**
-     * Formats the query as a single-line log summary showing timestamp, client,
-     * domain, and allow/block outcome.
-     *
-     * @return formatted query string
-     */
-    @Override
-    public String toString() {
-        return "[" + timestamp + "] " + clientIp + " -> " + domain + " (" + (blocked ? "BLOCKED by " + matchedRule : "ALLOWED") + ")";
-    }
-}
