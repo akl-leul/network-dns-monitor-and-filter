@@ -1,48 +1,47 @@
-
 package com.sit.ipmanager.core.model;
 
 /**
- * Represents the final outcome of a DNS query after it has been evaluated
- * by the application's DNS handling and filtering components.
+ * Represents the final decision for a DNS query after the application's DNS
+ * handling and filtering components finish checking it.
  *
- * <p>This value is used when recording DNS activity and generating reports.
- * It helps distinguish between queries that were allowed, blocked, answered
- * from a cache, or limited because too many requests were made.
+ * <p>This enum is used when logging DNS activity and building reports so
+ * administrators can easily tell whether a query was allowed through, blocked,
+ * served from a cache, or stopped because too many requests arrived too
+ * quickly.
  */
 public enum QueryDecision {
 
     /**
-     * Indicates that the DNS query passed the applicable policy checks
-     * and was allowed to proceed with resolution.
+     * The DNS query passed all applicable policy checks and was allowed to
+     * resolve normally.
      *
-     * <p>No blocking rule prevented the query from being processed.
+     * <p>No blocking rule stopped this query from being processed.
      */
     ALLOWED,
 
     /**
-     * Indicates that the DNS query matched a blocking rule or policy
-     * and was not allowed to proceed normally.
+     * The DNS query matched a blocking rule or policy and was stopped from
+     * resolving normally.
      *
-     * <p>The query may be rejected or redirected to a sinkhole, depending
-     * on the DNS filtering implementation.
+     * <p>Depending on how DNS filtering is set up, the query may be rejected
+     * outright or redirected to a sinkhole.
      */
     BLOCKED,
 
     /**
-     * Indicates that the DNS query received an answer from a cache rather
-     * than requiring a new external DNS lookup.
+     * The DNS query was answered directly from a cache instead of sending a new
+     * lookup to an external DNS server.
      *
-     * <p>The cached response may come from a local cache or an upstream
-     * DNS cache.
+     * <p>That cached answer may have come from a local cache or an upstream DNS
+     * cache.
      */
     CACHED,
 
     /**
-     * Indicates that the DNS query was limited or rejected because the
-     * number of requests exceeded an allowed rate.
+     * The DNS query was throttled or rejected because the client sent more
+     * requests than the allowed rate limit permits.
      *
-     * <p>This decision helps prevent excessive requests from overwhelming
-     * the DNS service.
+     * <p>This helps keep a flood of requests from overloading the DNS service.
      */
     RATE_LIMITED
 }
