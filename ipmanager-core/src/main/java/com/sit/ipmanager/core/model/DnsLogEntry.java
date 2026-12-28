@@ -6,26 +6,26 @@ import java.time.Instant;
 import java.util.Objects;
 
 /**
- * Represents a single DNS or web-proxy log entry collected from an external
+ * Represents a single DNS or web-proxy log entry read from an external
  * log file.
  *
- * <p>Each entry stores information about a DNS or web request, including
- * when it happened, the IP address of the device that made the request,
- * the domain that was requested, and the decision made by the filtering
- * system.
+ * <p>Each entry stores details about a request made by a network device,
+ * including the time of the request, the device's IP address, the domain
+ * it tried to access, and the decision made by the filtering system.
  *
- * <p>This record is immutable, which means its values cannot be changed
- * after it has been created. The domain name is also normalized into a
- * standard format to keep the stored data consistent.
+ * <p>This record is immutable, meaning that its values cannot be changed
+ * after it has been created. The domain name is normalized to keep it in
+ * a consistent format, and missing optional values are replaced with
+ * suitable defaults.
  *
- * <p>Optional fields are given default values when they are missing.
- * The original log line is kept so administrators can check the original
- * information later when investigating problems or reviewing log entries.
+ * <p>The original log line is also stored without modification. This
+ * allows administrators to review the original entry when investigating
+ * problems or checking how a filtering decision was made.
  *
- * @param id           the unique identifier used to distinguish this log entry
- *                     from other entries; cannot be {@code null}
- * @param timestamp    the date and time when the DNS or web request occurred;
- *                     defaults to {@link Instant#now()} if {@code null}
+ * @param id           the unique identifier used to distinguish this log
+ *                     entry from other entries; cannot be {@code null}
+ * @param timestamp    the date and time when the request occurred; defaults
+ *                     to {@link Instant#now()} if {@code null}
  * @param clientIp     the IP address of the device that made the request;
  *                     cannot be {@code null}
  * @param domain       the domain name requested by the device; normalized
@@ -33,13 +33,13 @@ import java.util.Objects;
  * @param decision     the result of the filtering process, such as allowing
  *                     or blocking the request; defaults to
  *                     {@link QueryDecision#ALLOWED} if {@code null}
- * @param sourceFormat the format of the log file from which this entry was
- *                     collected, such as {@code "BIND"} or {@code "SQUID"};
- *                     trimmed before saving and defaults to
- *                     {@code "UNKNOWN"} if {@code null}
- * @param rawLine      the original log line exactly as it appeared in the
- *                     source file; defaults to an empty string if
+ * @param sourceFormat the format of the original log file, such as
+ *                     {@code "BIND"} or {@code "SQUID"}; trimmed before
+ *                     saving and defaults to {@code "UNKNOWN"} if
  *                     {@code null}
+ * @param rawLine      the original line from the log file, kept exactly as
+ *                     it appeared in the file; defaults to an empty string
+ *                     if {@code null}
  */
 public record DnsLogEntry(
         String id,
@@ -51,24 +51,28 @@ public record DnsLogEntry(
         String rawLine
 ) {
     /**
-     * Validates the required information and prepares the values before
-     * creating a new DNS log entry.
+     * Checks the required values and prepares the information before
+     * creating a new log entry.
      *
-     * <p>The ID and client IP address are required and cannot be
-     * {@code null}. The domain name is passed through the normalization
-     * method to make sure it follows a standard format.
+     * <p>The ID and client IP address must be provided and cannot be
+     * {@code null}. The domain name is also normalized to make sure it
+     * follows the expected format.
      *
-     * <p>If optional values are missing, the constructor supplies default
-     * values. These include the current date and time, an allowed filtering
-     * decision, {@code "UNKNOWN"} as the source format, and an empty string
-     * for the original log line. Any extra spaces around the source format
-     * are also removed.
+     * <p>When optional values are missing, the constructor supplies
+     * default values. The current date and time are used when no timestamp
+     * is provided. A missing filtering decision defaults to
+     * {@link QueryDecision#ALLOWED}, while a missing source format becomes
+     * {@code "UNKNOWN"}. If the original log line is not provided, an
+     * empty string is stored instead.
+     *
+     * <p>Any leading or trailing spaces in the source format are removed
+     * before it is stored.
      *
      * @throws NullPointerException if {@code id} or {@code clientIp} is
-     *                              {@code null}, or if {@code domain} is
-     *                              {@code null} and the normalization method
-     *                              rejects it
-     * @throws IllegalArgumentException if {@code domain} is not a valid
+     *                              {@code null}, or if the domain
+     *                              normalization method rejects a
+     *                              {@code null} domain
+     * @throws IllegalArgumentException if the domain is not a valid
      *                                   domain name
      */
     public DnsLogEntry {
