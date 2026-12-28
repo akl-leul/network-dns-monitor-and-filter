@@ -1,19 +1,30 @@
-package com.sit.ipmanager.core.model;
+\package com.sit.ipmanager.core.model;
 
 /**
- * Current reachability status of a network device tracked by the monitor.
+ * Shows whether a network device being tracked by the monitor can currently be
+ * reached.
  *
- * <p>Used by device models, discovery scans, and alerting rules to indicate
- * whether a host is active, unreachable, or has not yet been classified.
+ * <p>Device models, discovery scans, and alerting rules use these values to
+ * tell at a glance whether a host is active on the network, unreachable, or not
+ * yet checked.
  */
 public enum DeviceStatus {
 
-    /** Responded to recent monitoring checks and is considered active. */
+    /**
+     * Means the device responded to recent monitoring checks and is currently
+     * active on the network.
+     */
     ONLINE,
 
-    /** Failed to respond within the expected window or is known to be unreachable. */
+    /**
+     * Means the device did not respond within the expected check-in time or is
+     * already known to be unreachable.
+     */
     OFFLINE,
 
-    /** Status has not been determined yet or no recent probe data is available. */
+    /**
+     * Means the device's status has not been determined yet, or there is no
+     * recent check data available to tell whether it is reachable.
+     */
     UNKNOWN
 }
