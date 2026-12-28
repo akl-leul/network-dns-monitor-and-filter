@@ -1,14 +1,28 @@
+```java
 package com.sit.ipmanager.core.model;
 
 import java.time.Instant;
 import java.util.Objects;
 
 /**
- * Represents a network host tracked by the monitor.
+ * Represents a network device that is discovered and monitored by the
+ * application.
  *
- * <p>Stores the device's IP and MAC addresses, an optional trimmed hostname,
- * its current reachability status, and the timestamp of its most recent sighting.
- * Equality and hashing are based on the {@code (ipAddress, macAddress)} pair.
+ * <p>Each device record stores the device's IP address, MAC address,
+ * hostname, current monitoring status, and the date and time when the
+ * device was last detected on the network.
+ *
+ * <p>The IP address identifies the device's network address, while the
+ * MAC address identifies its network hardware. The hostname provides
+ * a readable name for the device when one is available.
+ *
+ * <p>The monitoring status indicates whether the device is online,
+ * offline, or in an unknown state. The last-seen timestamp helps the
+ * application determine when the device was most recently observed.
+ *
+ * <p>Two {@code Device} objects are considered equal when both their
+ * IP addresses and MAC addresses match. Other information, such as the
+ * hostname, status, and last-seen time, is not used when comparing devices.
  */
 public class Device {
 
@@ -19,14 +33,32 @@ public class Device {
     private Instant lastSeen;
 
     /**
-     * Creates a device record with explicit status and last-seen metadata.
+     * Creates a new device record using the supplied network information
+     * and monitoring details.
      *
-     * @param ipAddress IP address assigned to the device; must not be {@code null}
-     * @param macAddress hardware MAC address of the device; must not be {@code null}
-     * @param hostname optional host label; trimmed and defaults to an empty string if {@code null}
-     * @param status initial reachability status; defaults to {@link DeviceStatus#UNKNOWN} if {@code null}
-     * @param lastSeen timestamp of the last observed activity; defaults to {@link Instant#now()} if {@code null}
-     * @throws NullPointerException if {@code ipAddress} or {@code macAddress} is {@code null}
+     * <p>The IP address and MAC address are required and must not be
+     * {@code null}. The hostname is optional. If it is provided, unnecessary
+     * spaces at the beginning and end are removed. If it is {@code null},
+     * an empty string is stored instead.
+     *
+     * <p>If no monitoring status is provided, the device is assigned
+     * {@link DeviceStatus#UNKNOWN}. If no last-seen timestamp is provided,
+     * the current date and time are used.
+     *
+     * @param ipAddress  the IP address assigned to the device; must not be
+     *                   {@code null}
+     * @param macAddress the MAC address of the device's network hardware;
+     *                   must not be {@code null}
+     * @param hostname   an optional name used to identify the device;
+     *                   trimmed before storage, or replaced with an empty
+     *                   string if {@code null}
+     * @param status     the initial monitoring status of the device;
+     *                   defaults to {@link DeviceStatus#UNKNOWN} if
+     *                   {@code null}
+     * @param lastSeen   the date and time when the device was last detected;
+     *                   defaults to {@link Instant#now()} if {@code null}
+     * @throws NullPointerException if {@code ipAddress} or
+     *                               {@code macAddress} is {@code null}
      */
     public Device(IPAddress ipAddress, MacAddress macAddress, String hostname, DeviceStatus status, Instant lastSeen) {
         this.ipAddress = Objects.requireNonNull(ipAddress, "ipAddress must not be null");
@@ -37,115 +69,5 @@ public class Device {
     }
 
     /**
-     * Creates an online device record with the current timestamp.
-     *
-     * @param ipAddress IP address assigned to the device; must not be {@code null}
-     * @param macAddress hardware MAC address of the device; must not be {@code null}
-     * @param hostname optional host label; trimmed and defaults to an empty string if {@code null}
-     */
-    public Device(IPAddress ipAddress, MacAddress macAddress, String hostname) {
-        this(ipAddress, macAddress, hostname, DeviceStatus.ONLINE, Instant.now());
-    }
-
-    /**
-     * Returns the IP address associated with this device.
-     *
-     * @return the device's {@link IPAddress}
-     */
-    public IPAddress getIpAddress() {
-        return ipAddress;
-    }
-
-    /**
-     * Returns the MAC address associated with this device.
-     *
-     * @return the device's {@link MacAddress}
-     */
-    public MacAddress getMacAddress() {
-        return macAddress;
-    }
-
-    /**
-     * Returns the trimmed hostname for this device.
-     *
-     * @return the hostname, or an empty string if none was provided
-     */
-    public String getHostname() {
-        return hostname;
-    }
-
-    /**
-     * Returns the device's current monitoring status.
-     *
-     * @return the current {@link DeviceStatus}
-     */
-    public DeviceStatus getStatus() {
-        return status;
-    }
-
-    /**
-     * Updates the device's monitoring status.
-     *
-     * @param status new status value; defaults to {@link DeviceStatus#UNKNOWN} if {@code null}
-     */
-    public void setStatus(DeviceStatus status) {
-        this.status = status != null ? status : DeviceStatus.UNKNOWN;
-    }
-
-    /**
-     * Returns the timestamp when this device was last observed.
-     *
-     * @return the last-seen timestamp
-     */
-    public Instant getLastSeen() {
-        return lastSeen;
-    }
-
-    /**
-     * Updates the timestamp when this device was last observed.
-     *
-     * @param lastSeen new timestamp; defaults to {@link Instant#now()} if {@code null}
-     */
-    public void setLastSeen(Instant lastSeen) {
-        this.lastSeen = lastSeen != null ? lastSeen : Instant.now();
-    }
-
-    /**
-     * Compares this device to another object using both IP and MAC addresses.
-     *
-     * @param o the object to compare against
-     * @return {@code true} if {@code o} is a {@code Device} with matching IP and MAC addresses
-     */
-    @Override
-    public boolean equals(Object o) {
-        if (this == o) return true;
-        if (!(o instanceof Device device)) return false;
-        return ipAddress.equals(device.ipAddress) && macAddress.equals(device.macAddress);
-    }
-
-    /**
-     * Returns a hash code computed from the device's IP and MAC addresses.
-     *
-     * @return the hash code
-     */
-    @Override
-    public int hashCode() {
-        return Objects.hash(ipAddress, macAddress);
-    }
-
-    /**
-     * Returns a debug-friendly string representation containing all device fields.
-     *
-     * @return formatted device details
-     */
-    @Override
-    public String toString() {
-        return "Device{" +
-                "ipAddress=" + ipAddress +
-                ", macAddress=" + macAddress +
-                ", hostname='" + hostname + '\'' +
-                ", status=" + status +
-                ", lastSeen=" + lastSeen +
-                '}';
-    }
-}
+     * Creates a new device record with an initial online status and the
+     * current
