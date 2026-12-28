@@ -1,56 +1,51 @@
-```java
 package com.sit.ipmanager.core.model;
 
 /**
- * Defines the different states that an IP address can have inside a
- * managed IP address pool.
+ * Lists the possible states of an IP address within a managed IP address pool.
  *
- * <p>The IP manager uses these states to keep track of how each address
- * is being used and whether it can be assigned to a device. An address
- * may be available for assignment, already assigned to a device, reserved
- * for a particular purpose, or configured as a permanent static address.
+ * <p>The IP manager relies on these states to track how every address is being
+ * used and whether it is safe to hand out to a device. An address can be free
+ * for assignment, currently assigned to a device, set aside for a specific
+ * future use, or permanently configured as a static address.
  *
- * <p>These states help the application manage IP addresses correctly and
- * prevent addresses that are already assigned or reserved from being
- * given to another device unintentionally.
+ * <p>Tracking these states helps keep IP assignments accurate and stops the
+ * system from accidentally assigning an address that is already in use or
+ * reserved for something else.
  */
 public enum AllocationState {
 
     /**
-     * Indicates that the IP address is not currently assigned to any device
-     * and is available for dynamic allocation.
+     * Marks an IP address as free and not currently assigned to any device.
      *
-     * <p>The IP manager can select this address when a device needs an IP
-     * address from the managed pool.
+     * <p>The IP manager can pick this address whenever a device requests a new
+     * address through dynamic allocation from the pool.
      */
     AVAILABLE,
 
     /**
-     * Indicates that the IP address has already been assigned to a device
-     * or client and is currently in use.
+     * Marks an IP address as currently assigned to a device or client and in
+     * active use.
      *
-     * <p>The address should not be assigned to another device while the
-     * existing allocation is active.
+     * <p>While this state is active, the address must not be given to any
+     * other device to avoid conflicts.
      */
     ALLOCATED,
 
     /**
-     * Indicates that the IP address has been set aside for a particular
-     * device or future assignment but is not currently assigned for active use.
+     * Marks an IP address as set aside for a specific device or planned future
+     * assignment, even though it is not actively in use yet.
      *
-     * <p>Keeping an address reserved prevents the normal dynamic allocation
-     * process from assigning it to another device before its intended use.
+     * <p>Keeping the address reserved prevents normal dynamic allocation from
+     * handing it out to another device before it is needed.
      */
     RESERVED,
 
     /**
-     * Indicates that the IP address has been manually configured on a
-     * device and is intended to remain assigned to that device.
+     * Marks an IP address as manually configured on a device and meant to stay
+     * tied to that device long-term.
      *
-     * <p>Unlike dynamically allocated addresses, a static address is not
-     * managed through the normal process of assigning and renewing dynamic
-     * leases.
+     * <p>Unlike dynamically assigned addresses, static addresses are not
+     * handed out or renewed through the normal lease process.
      */
     STATIC
 }
-```
