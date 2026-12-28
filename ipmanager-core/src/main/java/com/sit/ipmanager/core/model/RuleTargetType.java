@@ -1,39 +1,40 @@
-
 package com.sit.ipmanager.core.model;
 
 /**
- * Defines the type of target that a filtering rule or {@link DomainPolicy}
- * checks when deciding whether network traffic or a DNS query matches a rule.
+ * Defines what kind of target a filtering rule or {@link DomainPolicy} checks
+ * when deciding whether a DNS query or network traffic matches the rule.
  *
- * <p>A rule can target a specific domain, a broader traffic category, or
- * a named application. This allows the filtering system to apply policies
- * at different levels depending on the type of information being evaluated.
+ * <p>Depending on the value chosen, a rule can match an exact domain name or
+ * pattern, a broader traffic category, or a specific application. This lets
+ * the filtering system apply rules at the level of detail that fits each
+ * policy best.
  */
 public enum RuleTargetType {
 
     /**
-     * Matches traffic or DNS queries based on a domain name or domain pattern.
+     * Matches DNS queries or network traffic against a domain name or domain
+     * pattern.
      *
-     * <p>A rule can target a specific domain, its subdomains, or a domain
-     * suffix, depending on the matching logic used by the filtering system.
+     * <p>Depending on how the filtering system performs matching, this can
+     * cover a single domain, its subdomains, or a shared domain suffix.
      */
     DOMAIN,
 
     /**
-     * Matches traffic based on its assigned usage category.
+     * Matches traffic based on the usage category assigned to it.
      *
-     * <p>Categories represent broader types of network activity, such as
-     * social media, video streaming, or advertisements. This allows a rule
-     * to target a group of related services instead of one specific domain.
+     * <p>Categories group related kinds of network activity—such as social
+     * media, video streaming, or advertisements—so one rule can cover many
+     * related services at once instead of listing individual domains.
      */
     CATEGORY,
 
     /**
-     * Matches traffic based on the name of an application.
+     * Matches traffic based on the name of a recognized application.
      *
-     * <p>Application names are identified using mappings provided by
-     * {@link AppCatalogEntry}. This allows filtering rules to target
-     * recognized applications rather than individual domain names.
+     * <p>Application names are linked to domains using mappings from
+     * {@link AppCatalogEntry}, allowing rules to target whole applications
+     * rather than individual domain names.
      */
     APP
 }
