@@ -1,3 +1,4 @@
+```java
 package com.sit.ipmanager.core.alert;
 
 import com.sit.ipmanager.core.model.AlertSeverity;
@@ -6,33 +7,44 @@ import com.sit.ipmanager.core.model.IPAddress;
 import java.time.Instant;
 
 /**
- * An alert that says a monitored device has stopped responding on the network.
+ * Represents an alert that is created when a monitored network device
+ * stops responding or becomes unreachable.
  *
- * <p>This is a specific kind of {@link Alert}. It gets the ID, message,
- * timestamp and acknowledgment features from that class, and adds one more
- * piece of information: the IP address of the device that went offline.
+ * <p>This class extends {@link Alert}, so it inherits common alert
+ * information such as the unique ID, message, timestamp, severity,
+ * and acknowledgment status. It also adds the IP address of the
+ * device that is no longer responding, allowing users to identify
+ * exactly which device caused the alert.
  *
- * <p>Two things are always the same for this kind of alert, so you never have
- * to supply them: its type is {@link AlertType#DEVICE_OFFLINE} and its severity
- * is {@link AlertSeverity#WARNING}.
+ * <p>Every alert created by this class automatically uses
+ * {@link AlertType#DEVICE_OFFLINE} as its type and
+ * {@link AlertSeverity#WARNING} as its severity. These values are
+ * fixed and do not need to be provided when creating the alert.
  */
 public class DeviceOfflineAlert extends Alert {
 
     private final IPAddress ipAddress;
 
     /**
-     * Creates a new alert for a device that has just been found to be offline.
+     * Creates a new alert when a device is detected as offline.
      *
-     * <p>A random ID and a default message containing the IP address are
-     * generated for you, and the alert starts out as not acknowledged.
+     * <p>A unique ID is generated automatically, and a default message
+     * is created using the IP address of the affected device. The alert
+     * starts with an unacknowledged status, meaning it has not yet been
+     * marked as reviewed.
      *
-     * <p>This constructor does not check the IP address. If you pass
-     * {@code null}, the alert is still created, and its message will say that
-     * the device with IP "null" is offline.
+     * <p>This constructor does not check whether the IP address is null.
+     * If null is provided, the alert will still be created, and the
+     * default message will contain the word "null" instead of an IP address.
      *
-     * @param ipAddress the IP address of the device that stopped responding
-     * @param timestamp when the device was found to be offline; if you pass
-     *                  {@code null}, the current time is used
+     * <p>If no timestamp is provided, the current date and time are used
+     * automatically.
+     *
+     * @param ipAddress the IP address of the device that stopped responding;
+     *                  this value can be null
+     * @param timestamp the date and time when the device was detected
+     *                  as offline; if null, the current date and time
+     *                  will be used
      */
     public DeviceOfflineAlert(IPAddress ipAddress, Instant timestamp) {
         super(AlertType.DEVICE_OFFLINE, AlertSeverity.WARNING,
@@ -42,39 +54,20 @@ public class DeviceOfflineAlert extends Alert {
     }
 
     /**
-     * Creates an offline alert where you supply the details yourself.
+     * Creates an offline alert using information provided by the caller.
      *
-     * <p>This is useful for rebuilding an alert that already exists, for
-     * example one loaded from storage, so that it keeps its original ID,
-     * message and acknowledgment status.
+     * <p>This constructor is useful when restoring an alert that was
+     * previously saved in the application. It allows the original ID,
+     * IP address, message, timestamp, and acknowledgment status to be
+     * provided so that the alert can be recreated with its previous details.
      *
-     * @param id           the identifier for this alert; must not be {@code null}
-     * @param ipAddress    the IP address of the device that stopped responding;
-     *                     this constructor does not check it for {@code null}
-     * @param message      your own description of what happened; must not be
-     *                     {@code null}
-     * @param timestamp    when the device was found to be offline; if you pass
-     *                     {@code null}, the current time is used
-     * @param acknowledged {@code true} if the alert has already been
-     *                     acknowledged, {@code false} if it has not
-     * @throws NullPointerException if {@code id} or {@code message} is
-     *                              {@code null}
-     */
-    public DeviceOfflineAlert(String id, IPAddress ipAddress, String message, Instant timestamp, boolean acknowledged) {
-        super(id, AlertType.DEVICE_OFFLINE, AlertSeverity.WARNING, message, timestamp, acknowledged);
-        this.ipAddress = ipAddress;
-    }
-
-    /**
-     * Gets the IP address of the device that went offline.
+     * <p>The alert type is automatically set to DEVICE_OFFLINE, and its
+     * severity is automatically set to WARNING.
      *
-     * <p>Use this to find out which device the alert is about, without having
-     * to read it out of the message text.
+     * <p>The ID and message must not be null because the parent
+     * {@link Alert} class checks these values during construction.
+     * However, the IP address is not checked and can be null.
      *
-     * @return the IP address given when the alert was created, which is
-     *         {@code null} if {@code null} was given
-     */
-    public IPAddress getIpAddress() {
-        return ipAddress;
-    }
-}
+     * @param id the unique identifier of the alert; must not be null
+     * @param ipAddress the IP address of the device that stopped responding;
+     *
