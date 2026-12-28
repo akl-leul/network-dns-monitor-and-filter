@@ -1,58 +1,53 @@
-```java
 package com.sit.ipmanager.core.model;
 
 /**
- * Defines the different types of network events that can cause the
- * application to generate monitoring alerts.
+ * Lists the types of network events that can trigger a monitoring alert in the
+ * application.
  *
- * <p>Each alert type represents a particular network condition or problem,
- * such as duplicate IP addresses, devices going offline, unknown devices
- * joining the network, or violations of security policies.
+ * <p>Each value stands for a specific problem or condition worth flagging, such
+ * as two devices sharing the same IP address, a device going offline, an
+ * unrecognized device joining the network, or activity that breaks a security
+ * rule.
  *
- * <p>These types help the application organize alerts into meaningful
- * categories. They can be used by alert classes, filtering rules, and
- * reporting features to identify, group, and manage related network events
- * consistently.
+ * <p>Using these categories makes it easier for alert classes, filtering rules,
+ * and reports to recognize, group, and handle related network issues in a
+ * consistent way.
  */
 public enum AlertType {
 
     /**
-     * Represents a situation where two or more devices appear to use the
-     * same IP address at the same time.
+     * Triggered when two or more devices appear to be using the same IP address
+     * at the same time.
      *
-     * <p>This can cause communication problems because the network may not
-     * be able to identify the correct device associated with that address.
+     * <p>IP conflicts can disrupt communication because network traffic may not
+     * reach the intended device reliably.
      */
     DUPLICATE_IP,
 
     /**
-     * Represents a situation where a device being monitored stops
-     * responding within the expected monitoring period.
+     * Triggered when a monitored device fails to respond within the expected
+     * check-in window.
      *
-     * <p>This may indicate that the device has been disconnected, turned off,
-     * lost its network connection, or become unavailable for another reason.
+     * <p>This usually means the device was powered off, unplugged, lost its
+     * network connection, or became unreachable for some other reason.
      */
     DEVICE_OFFLINE,
 
     /**
-     * Represents a situation where a device with an unknown or unregistered
-     * MAC address or IP address is detected on the network.
+     * Triggered when a device with an unrecognized or unregistered MAC address
+     * or IP address appears on the network.
      *
-     * <p>This alert helps administrators identify devices that are not
-     * recognized by the application's existing device records and determine
-     * whether they should be allowed on the network.
+     * <p>This helps administrators spot devices that are not in the system's
+     * records and decide whether they should be authorized or investigated.
      */
     UNKNOWN_DEVICE,
 
     /**
-     * Represents a situation where network traffic or device behavior
-     * violates a security rule or access policy configured in the
-     * application.
+     * Triggered when network traffic or device behavior breaks a security rule
+     * or access policy configured in the application.
      *
-     * <p>This alert helps administrators identify activities that do not
-     * follow the network's security requirements and investigate whether
-     * further action is needed.
+     * <p>This flags activity that does not follow the network's security
+     * requirements so administrators can review it and take action if needed.
      */
     POLICY_VIOLATION
 }
-```
