@@ -1,3 +1,4 @@
+
 package com.sit.ipmanager.core.model;
 
 import com.sit.ipmanager.core.util.CidrUtils;
@@ -5,12 +6,16 @@ import com.sit.ipmanager.core.util.Validators;
 import java.util.Objects;
 
 /**
- * Represents a managed IPv4 subnet defined by a CIDR block (such as
- * {@code 192.168.10.0/24}).
+ * Represents an IPv4 subnet managed by the application and defined using
+ * CIDR notation, such as {@code 192.168.10.0/24}.
  *
- * <p>Validates and derives the network address, broadcast address, and usable
- * host count at construction time using {@link CidrUtils}. Equality and hashing
- * are based on the CIDR string so subnets can be deduplicated by range.
+ * <p>When a subnet is created, its name and CIDR notation are validated.
+ * The application also calculates and stores the network address, broadcast
+ * address, and number of usable host addresses using {@link CidrUtils}.
+ *
+ * <p>Two subnet objects are considered equal when they have the same CIDR
+ * string, regardless of their names. This allows subnets with the same
+ * CIDR value to be treated as duplicates.
  */
 public class Subnet {
 
@@ -21,11 +26,14 @@ public class Subnet {
     private final long totalHosts;
 
     /**
-     * Creates a subnet after validating its name and CIDR notation and computing
-     * its addressing bounds.
+     * Creates a subnet using the supplied name and CIDR block.
      *
-     * @param name human-readable label for the subnet; must be non-blank
-     * @param cidr CIDR block notation describing the IPv4 range; must not be {@code null}
+     * <p>The name is validated to ensure it is not blank. The CIDR value
+     * must not be {@code null} and is used to calculate the subnet's
+     * network address, broadcast address, and usable host count.
+     *
+     * @param name human-readable name used to identify the subnet; must not be blank
+     * @param cidr CIDR notation defining the IPv4 subnet range; must not be {@code null}
      * @throws NullPointerException if {@code cidr} is {@code null}
      * @throws IllegalArgumentException if {@code name} is blank or {@code cidr} is invalid
      */
@@ -38,7 +46,7 @@ public class Subnet {
     }
 
     /**
-     * Returns the validated name of this subnet.
+     * Returns the validated name assigned to this subnet.
      *
      * @return the subnet name
      */
@@ -47,7 +55,7 @@ public class Subnet {
     }
 
     /**
-     * Returns the CIDR block string defining this subnet.
+     * Returns the CIDR notation used to define this subnet's address range.
      *
      * @return the CIDR string
      */
@@ -56,7 +64,8 @@ public class Subnet {
     }
 
     /**
-     * Returns the network (base) IPv4 address for this subnet.
+     * Returns the network address, which identifies the beginning of this
+     * subnet's IPv4 address range.
      *
      * @return the network {@link IPAddress}
      */
@@ -65,7 +74,7 @@ public class Subnet {
     }
 
     /**
-     * Returns the broadcast IPv4 address for this subnet.
+     * Returns the broadcast address associated with this subnet.
      *
      * @return the broadcast {@link IPAddress}
      */
@@ -74,29 +83,36 @@ public class Subnet {
     }
 
     /**
-     * Returns the number of usable host addresses in this subnet.
+     * Returns the number of usable host addresses available in this subnet,
+     * as calculated from its CIDR block.
      *
-     * @return usable host count
+     * @return the number of usable host addresses
      */
     public long getTotalHosts() {
         return totalHosts;
     }
 
     /**
-     * Checks whether the given IPv4 address falls inside this subnet's CIDR block.
+     * Checks whether the given IP address belongs to this subnet's CIDR range.
      *
-     * @param ip address to check
-     * @return {@code true} if {@code ip} belongs to this subnet, {@code false} otherwise
+     * @param ip IP address to check
+     * @return {@code true} if {@code ip} belongs to this subnet, or
+     *         {@code false} otherwise
      */
     public boolean contains(IPAddress ip) {
         return CidrUtils.contains(cidr, ip);
     }
 
     /**
-     * Compares this subnet to another object by its CIDR string.
+     * Checks whether this subnet is equal to another object.
      *
-     * @param o the object to compare against
-     * @return {@code true} if {@code o} is a {@code Subnet} with the same CIDR
+     * <p>Two subnet objects are considered equal when both have the same
+     * CIDR string. Their names and other calculated values are not used
+     * in the comparison.
+     *
+     * @param o object to compare with this subnet
+     * @return {@code true} if {@code o} is a {@code Subnet} with the same CIDR,
+     *         or {@code false} otherwise
      */
     @Override
     public boolean equals(Object o) {
@@ -106,9 +122,12 @@ public class Subnet {
     }
 
     /**
-     * Returns a hash code derived from this subnet's CIDR string.
+     * Generates a hash code using this subnet's CIDR string.
      *
-     * @return the hash code
+     * <p>Subnets with the same CIDR value produce the same hash code,
+     * consistent with the {@link #equals(Object)} method.
+     *
+     * @return hash code calculated from the CIDR string
      */
     @Override
     public int hashCode() {
@@ -116,9 +135,9 @@ public class Subnet {
     }
 
     /**
-     * Returns a concise label combining the subnet name and CIDR block.
+     * Returns a readable string containing the subnet's name and CIDR block.
      *
-     * @return formatted subnet string
+     * @return subnet name followed by its CIDR string in parentheses
      */
     @Override
     public String toString() {
