@@ -1,36 +1,32 @@
-```java
 package com.sit.ipmanager.core.model;
 
 import com.sit.ipmanager.core.util.Validators;
 import java.util.Objects;
 
 /**
- * Stores information about an application associated with a particular
- * domain pattern and traffic category.
+ * Holds details linking a domain pattern to the name of an application and its
+ * traffic category.
  *
- * <p>This record is used by the application catalog to connect domain names
- * with recognizable application names. For example, a domain suffix can be
- * associated with the name of a service so that the application can identify
- * which service generated network traffic.
+ * <p>The application catalog uses these entries to match raw domain names to
+ * friendly, recognizable service names. For instance, a domain suffix can be
+ * mapped to a service name so the system can clearly show which application is
+ * responsible for a piece of network traffic.
  *
- * <p>DNS monitoring and traffic filtering features can use these entries
- * to recognize domains and organize network activity into different
- * application or usage categories.
+ * <p>Features like DNS monitoring and traffic filtering rely on this record to
+ * identify domains and group network activity into meaningful usage categories.
  *
- * <p>This is an immutable record, meaning its component values cannot be
- * changed after the record has been created. The domain pattern is
- * normalized before it is stored, the application name is trimmed, and
- * a default category is assigned when no category is provided.
+ * <p>Because this is a record, its values cannot be changed once created.
+ * During creation, the domain pattern is normalized into a standard format,
+ * extra spaces are trimmed from the application name, and a default category is
+ * used if none is provided.
  *
- * @param domainPattern the domain suffix or pattern used to recognize
- *                      related domains; it is normalized using
+ * @param domainPattern the domain suffix or pattern used to match related
+ *                      domains; automatically normalized via
  *                      {@link Validators#normalizeDomain(String)}
- * @param appName       the readable name of the application associated
- *                      with the domain; must not be {@code null} or blank
- *                      after trimming
- * @param category      the usage category assigned to the application;
- *                      defaults to {@link UsageCategory#OTHER} if
- *                      {@code null}
+ * @param appName       the user-friendly name of the application tied to this
+ *                      domain; cannot be {@code null} or blank after trimming
+ * @param category      the usage category for this application; defaults to
+ *                      {@link UsageCategory#OTHER} if {@code null} is passed
  */
 public record AppCatalogEntry(
         String domainPattern,
@@ -38,11 +34,10 @@ public record AppCatalogEntry(
         UsageCategory category
 ) {
     /**
-     * Validates and prepares the values supplied when creating a new
-     * application catalog entry.
+     * Checks and cleans up the values provided when creating a new application
+     * catalog entry.
      *
-     * <p>The domain pattern is normalized using
-     * {@link Validators#normalizeDomain(String)} before it is stored.
-     * This helps keep domain patterns in a consistent format.
+     * <p>The domain pattern is passed through
+     * {@link Validators#normalizeDomain(String)} before being saved so that all
+     * domain patterns follow a consistent format.
      *
-     * <
