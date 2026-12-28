@@ -1,22 +1,48 @@
+
 package com.sit.ipmanager.core.model;
 
 /**
- * Outcome recorded for an evaluated DNS query.
+ * Represents the final outcome of a DNS query after it has been evaluated
+ * by the application's DNS handling and filtering components.
  *
- * <p>Used by DNS logging, reporting, and filtering components to distinguish
- * normal resolutions from blocked, cached, or throttled requests.
+ * <p>This value is used when recording DNS activity and generating reports.
+ * It helps distinguish between queries that were allowed, blocked, answered
+ * from a cache, or limited because too many requests were made.
  */
 public enum QueryDecision {
 
-    /** Query passed policy checks and was permitted to resolve. */
+    /**
+     * Indicates that the DNS query passed the applicable policy checks
+     * and was allowed to proceed with resolution.
+     *
+     * <p>No blocking rule prevented the query from being processed.
+     */
     ALLOWED,
 
-    /** Query matched a block rule or policy and was rejected or sinkholed. */
+    /**
+     * Indicates that the DNS query matched a blocking rule or policy
+     * and was not allowed to proceed normally.
+     *
+     * <p>The query may be rejected or redirected to a sinkhole, depending
+     * on the DNS filtering implementation.
+     */
     BLOCKED,
 
-    /** Query was answered from a local or upstream cache without external lookup. */
+    /**
+     * Indicates that the DNS query received an answer from a cache rather
+     * than requiring a new external DNS lookup.
+     *
+     * <p>The cached response may come from a local cache or an upstream
+     * DNS cache.
+     */
     CACHED,
 
-    /** Query was throttled or rejected due to exceeding a request-rate limit. */
+    /**
+     * Indicates that the DNS query was limited or rejected because the
+     * number of requests exceeded an allowed rate.
+     *
+     * <p>This decision helps prevent excessive requests from overwhelming
+     * the DNS service.
+     */
     RATE_LIMITED
 }
