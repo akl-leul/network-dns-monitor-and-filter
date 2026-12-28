@@ -1,4 +1,3 @@
-```java
 package com.sit.ipmanager.core.alert;
 
 import com.sit.ipmanager.core.model.AlertSeverity;
@@ -44,6 +43,9 @@ public class UnknownDeviceAlert extends Alert {
      * <p>The alert starts with an unacknowledged status. If no timestamp
      * is provided, the current date and time are used automatically.
      *
+     * <p>The addresses are not checked, so a {@code null} value appears as
+     * "null" in the message.
+     *
      * @param ipAddress the IP address assigned to or observed from
      *                  the unknown device
      * @param macAddress the hardware address that identifies the
@@ -85,6 +87,8 @@ public class UnknownDeviceAlert extends Alert {
      *                  will be used
      * @param acknowledged true if the alert has already been reviewed
      *                     and acknowledged, or false otherwise
+     * @throws NullPointerException if {@code id} or {@code message} is
+     *                              {@code null}
      */
     public UnknownDeviceAlert(String id, IPAddress ipAddress, MacAddress macAddress,
                               String message, Instant timestamp, boolean acknowledged) {
@@ -118,4 +122,3 @@ public class UnknownDeviceAlert extends Alert {
         return macAddress;
     }
 }
-```
