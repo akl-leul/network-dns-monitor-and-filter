@@ -1,18 +1,36 @@
+```java
 package com.sit.ipmanager.core.model;
 
 import com.sit.ipmanager.core.util.Validators;
 import java.util.Objects;
 
 /**
- * Immutable record that maps a normalized domain suffix to a named application
- * and usage category.
+ * Stores information about an application associated with a particular
+ * domain pattern and traffic category.
  *
- * <p>Used by DNS monitoring and filtering rules to identify which service or
- * traffic bucket a domain belongs to.
+ * <p>This record is used by the application catalog to connect domain names
+ * with recognizable application names. For example, a domain suffix can be
+ * associated with the name of a service so that the application can identify
+ * which service generated network traffic.
  *
- * @param domainPattern domain suffix or pattern; normalized via {@link Validators#normalizeDomain(String)}
- * @param appName human-readable application name; trimmed and must not be {@code null} or blank
- * @param category traffic classification; defaults to {@link UsageCategory#OTHER} if {@code null}
+ * <p>DNS monitoring and traffic filtering features can use these entries
+ * to recognize domains and organize network activity into different
+ * application or usage categories.
+ *
+ * <p>This is an immutable record, meaning its component values cannot be
+ * changed after the record has been created. The domain pattern is
+ * normalized before it is stored, the application name is trimmed, and
+ * a default category is assigned when no category is provided.
+ *
+ * @param domainPattern the domain suffix or pattern used to recognize
+ *                      related domains; it is normalized using
+ *                      {@link Validators#normalizeDomain(String)}
+ * @param appName       the readable name of the application associated
+ *                      with the domain; must not be {@code null} or blank
+ *                      after trimming
+ * @param category      the usage category assigned to the application;
+ *                      defaults to {@link UsageCategory#OTHER} if
+ *                      {@code null}
  */
 public record AppCatalogEntry(
         String domainPattern,
@@ -20,17 +38,11 @@ public record AppCatalogEntry(
         UsageCategory category
 ) {
     /**
-     * Validates and normalizes record components upon construction.
+     * Validates and prepares the values supplied when creating a new
+     * application catalog entry.
      *
-     * @throws NullPointerException if {@code appName} is {@code null} or normalization rejects {@code domainPattern}
-     * @throws IllegalArgumentException if {@code appName} is blank after trimming or {@code domainPattern} is invalid
-     */
-    public AppCatalogEntry {
-        domainPattern = Validators.normalizeDomain(domainPattern);
-        appName = Objects.requireNonNull(appName, "appName must not be null").trim();
-        if (appName.isEmpty()) {
-            throw new IllegalArgumentException("appName must not be blank");
-        }
-        category = category != null ? category : UsageCategory.OTHER;
-    }
-}
+     * <p>The domain pattern is normalized using
+     * {@link Validators#normalizeDomain(String)} before it is stored.
+     * This helps keep domain patterns in a consistent format.
+     *
+     * <
