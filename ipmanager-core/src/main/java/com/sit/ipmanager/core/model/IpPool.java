@@ -1,21 +1,22 @@
-
 package com.sit.ipmanager.core.model;
 
 import java.util.Objects;
 
 /**
- * Represents a managed pool of IPv4 addresses within a specific {@link Subnet}.
+ * Represents a managed group (pool) of IPv4 addresses inside a specific
+ * {@link Subnet}.
  *
- * <p>The pool defines a continuous address range, starting at {@code rangeStart}
- * and ending at {@code rangeEnd}. Both boundary addresses are included in the
- * pool.
+ * <p>The pool covers a continuous block of addresses starting at
+ * {@code rangeStart} and ending at {@code rangeEnd}. Both the starting and
+ * ending addresses are included as part of the pool.
  *
- * <p>When a pool is created, its address range is validated to make sure the
- * starting address does not come after the ending address and that both
- * boundary addresses belong to the specified subnet.
+ * <p>When a pool is created, the constructor checks that the starting address
+ * does not come after the ending address and that both addresses fit inside
+ * the parent subnet.
  *
- * <p>This class implements {@link NetworkEntity}, allowing the pool to be
- * identified by its unique ID.
+ * <p>Because this class implements {@link NetworkEntity}, each pool has a
+ * unique ID so the system can track and identify it like any other network
+ * entity.
  */
 public class IpPool implements NetworkEntity {
 
@@ -27,26 +28,38 @@ public class IpPool implements NetworkEntity {
     private final String description;
 
     /**
-     * Creates a new IP address pool with the specified identity, name, subnet,
+     * Creates a new IP address pool with the given ID, name, parent subnet,
      * address range, and description.
      *
-     * <p>The ID, name, subnet, and both range boundaries are required and
-     * cannot be {@code null}. The name and description are trimmed before
-     * being stored. If the description is {@code null}, an empty string is
-     * stored instead.
+     * <p>The ID, name, subnet, starting address, and ending address are all
+     * required and cannot be {@code null}. Extra spaces at the start or end of
+     * the name and description are removed before saving. If no description is
+     * given ({@code null}), an empty string is stored instead.
      *
-     * <p>The constructor checks that the starting address is not greater than
-     * the ending address. It also verifies that both boundary addresses are
-     * inside the parent subnet. If either check fails, the pool is not created.
+     * <p>Before finishing, this constructor makes sure the starting address is
+     * less than or equal to the ending address and that both addresses belong
+     * to the given subnet. If either rule is broken, an exception is thrown and
+     * the pool is not created.
      *
-     * @param id unique identifier used to identify this pool; must not be {@code null}
-     * @param name human-readable name of the pool; must not be {@code null}, and leading and trailing whitespace is removed
-     * @param subnet subnet that contains the pool's address range; must not be {@code null}
-     * @param rangeStart first IPv4 address in the pool's inclusive range; must not be {@code null}
-     * @param rangeEnd last IPv4 address in the pool's inclusive range; must not be {@code null}
-     * @param description optional explanation of the pool; leading and trailing whitespace is removed, and {@code null} becomes an empty string
-     * @throws NullPointerException if {@code id}, {@code name}, {@code subnet}, {@code rangeStart}, or {@code rangeEnd} is {@code null}
-     * @throws IllegalArgumentException if {@code rangeStart} is greater than {@code rangeEnd}, or if either boundary address is outside the subnet
+     * @param id          the unique identifier for this pool; cannot be
+     *                    {@code null}
+     * @param name        a readable name for this pool; trimmed before saving
+     *                    and cannot be {@code null}
+     * @param subnet      the parent subnet that holds this pool's address
+     *                    range; cannot be {@code null}
+     * @param rangeStart  the first IPv4 address in the pool (included); cannot
+     *                    be {@code null}
+     * @param rangeEnd    the last IPv4 address in the pool (included); cannot
+     *                    be {@code null}
+     * @param description an optional note describing what this pool is for;
+     *                    trimmed before saving and defaults to an empty string
+     *                    if {@code null}
+     * @throws NullPointerException     if {@code id}, {@code name},
+     *                                  {@code subnet}, {@code rangeStart}, or
+     *                                  {@code rangeEnd} is {@code null}
+     * @throws IllegalArgumentException if {@code rangeStart} comes after
+     *                                  {@code rangeEnd}, or if either address
+     *                                  falls outside the given subnet
      */
     public IpPool(
             String id,
@@ -70,12 +83,10 @@ public class IpPool implements NetworkEntity {
     }
 
     /**
-     * Returns the unique identifier assigned to this IP pool.
+     * Gets the unique identifier assigned to this IP pool so it can be told
+     * apart from other network entities.
      *
-     * <p>This ID can be used to distinguish the pool from other network
-     * entities.
-     *
-     * @return the unique entity ID
+     * @return the pool's unique entity ID
      */
     @Override
     public String getId() {
@@ -83,10 +94,8 @@ public class IpPool implements NetworkEntity {
     }
 
     /**
-     * Returns the name of this pool.
-     *
-     * <p>The name is trimmed when the pool is created, so it does not contain
-     * leading or trailing whitespace.
+     * Gets the readable name of this pool, with any leading or trailing spaces
+     * already removed.
      *
      * @return the trimmed pool name
      */
@@ -95,7 +104,7 @@ public class IpPool implements NetworkEntity {
     }
 
     /**
-     * Returns the subnet that contains this pool's address range.
+     * Gets the parent subnet that contains this pool's address range.
      *
      * @return the parent {@link Subnet}
      */
@@ -104,7 +113,7 @@ public class IpPool implements NetworkEntity {
     }
 
     /**
-     * Returns the first IPv4 address included in this pool.
+     * Gets the first IPv4 address included in this pool's range.
      *
      * @return the inclusive starting {@link IPAddress}
      */
@@ -113,7 +122,7 @@ public class IpPool implements NetworkEntity {
     }
 
     /**
-     * Returns the last IPv4 address included in this pool.
+     * Gets the last IPv4 address included in this pool's range.
      *
      * @return the inclusive ending {@link IPAddress}
      */
@@ -122,27 +131,29 @@ public class IpPool implements NetworkEntity {
     }
 
     /**
-     * Returns the description provided when this pool was created.
+     * Gets the description saved for this pool, with any leading or trailing
+     * spaces already removed.
      *
-     * <p>The description is trimmed before storage. If no description was
-     * provided, this method returns an empty string.
+     * <p>If no description was given when the pool was created, this returns an
+     * empty string rather than {@code null}.
      *
-     * @return the trimmed pool description, or an empty string if none was provided
+     * @return the trimmed description, or an empty string if none was provided
      */
     public String getDescription() {
         return description;
     }
 
     /**
-     * Checks whether an IPv4 address belongs to this pool.
+     * Checks whether the given IPv4 address falls inside this pool's range.
      *
-     * <p>The check includes both boundary addresses. An address equal to
-     * {@code rangeStart} or {@code rangeEnd} is considered part of the pool.
-     * A {@code null} address is not considered valid and returns {@code false}.
+     * <p>Both boundary addresses count as part of the pool, so an address equal
+     * to {@code rangeStart} or {@code rangeEnd} returns {@code true}. Passing
+     * {@code null} is safe and returns {@code false}.
      *
      * @param ip the IPv4 address to check; may be {@code null}
      * @return {@code true} if {@code ip} is not {@code null} and falls between
-     *         {@code rangeStart} and {@code rangeEnd}, inclusive; {@code false} otherwise
+     *         {@code rangeStart} and {@code rangeEnd} (inclusive), or
+     *         {@code false} otherwise
      */
     public boolean contains(IPAddress ip) {
         if (ip == null) {
