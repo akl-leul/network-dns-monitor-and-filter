@@ -1,4 +1,3 @@
-```java
 package com.sit.ipmanager.core.alert;
 
 import com.sit.ipmanager.core.model.AlertSeverity;
@@ -8,23 +7,16 @@ import com.sit.ipmanager.core.model.MacAddress;
 import java.time.Instant;
 
 /**
- * Represents an alert that is created when two or more network devices
- * are detected using the same IP address at the same time.
+ * An alert that says two network devices are using the same IP address.
  *
- * <p>Normally, every device on a network should have a unique IP address
- * so that data can be sent to the correct destination. When multiple
- * devices use the same IP address, a duplicate IP conflict occurs.
- * This can lead to communication problems because the network may
- * have difficulty identifying the correct device.
+ * <p>Every device on a network should have its own IP address so that data
+ * reaches the right place. When two devices share one, they can have
+ * trouble communicating.
  *
- * <p>This class extends {@link Alert} and stores the IP address involved
- * in the conflict, together with the MAC addresses of the two devices
- * that are using that address.
- *
- * <p>Every alert created by this class automatically has the type
- * {@link AlertType#DUPLICATE_IP} and the severity level
- * {@link AlertSeverity#CRITICAL}, indicating that the problem is serious
- * and needs attention.
+ * <p>This is a specific kind of {@link Alert}. It also stores the shared IP
+ * address and the MAC addresses of the two devices. Its type is always
+ * {@link AlertType#DUPLICATE_IP} and its severity is always
+ * {@link AlertSeverity#CRITICAL}.
  */
 public class DuplicateIpAlert extends Alert {
 
@@ -33,29 +25,21 @@ public class DuplicateIpAlert extends Alert {
     private final MacAddress secondMac;
 
     /**
-     * Creates a new alert when two network devices are detected using
-     * the same IP address.
+     * Creates a new alert for an IP address conflict that was just detected.
      *
-     * <p>The alert automatically receives the DUPLICATE_IP type and
-     * CRITICAL severity level. It also creates a default message that
-     * includes the conflicting IP address and both MAC addresses.
-     * This helps users quickly understand which devices are involved
-     * in the conflict.
+     * <p>A random ID and a default message naming the IP address and both MAC
+     * addresses are generated for you. The alert starts out as not
+     * acknowledged. The IP and MAC addresses are not checked, so a
+     * {@code null} value appears as "null" in the message.
      *
-     * <p>The alert starts as unacknowledged. If no timestamp is provided,
-     * the current date and time are used automatically.
-     *
-     * @param ipAddress the IP address that is being used by multiple devices
-     * @param firstMac the MAC address of the first device detected using
-     *                 the conflicting IP address
-     * @param secondMac the MAC address of the second device detected using
-     *                  the same IP address
-     * @param timestamp the date and time when the conflict was detected;
-     *                  if null, the current date and time will be used
+     * @param ipAddress the IP address that both devices are using
+     * @param firstMac  the MAC address of the first device
+     * @param secondMac the MAC address of the second device
+     * @param timestamp when the conflict was detected; if you pass
+     *                  {@code null}, the current time is used
      */
     public DuplicateIpAlert(IPAddress ipAddress, MacAddress firstMac, MacAddress secondMac, Instant timestamp) {
         super(AlertType.DUPLICATE_IP, AlertSeverity.CRITICAL,
                 "Duplicate IP detected for " + ipAddress + " between MAC " + firstMac + " and " + secondMac,
                 timestamp);
         this.ipAddress = ipAddress;
-        this.firstMac =
