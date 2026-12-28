@@ -1,66 +1,64 @@
-
 package com.sit.ipmanager.core.model;
 
 /**
- * Defines the main categories used to classify domains and organize network
- * traffic information.
+ * Lists the main categories used to group domains and organize network traffic
+ * information.
  *
- * <p>These categories help the application group visited websites and
- * services for usage reports, domain catalog organization, and filtering
- * policy rules. They cover common activities such as education, communication,
- * cloud services, and entertainment, as well as security-related categories
- * such as {@link #MALWARE}.
+ * <p>These categories help the application label visited websites and services
+ * for usage reports, domain catalog organization, and filtering policy rules.
+ * They cover everyday activities like education, communication, cloud services,
+ * and entertainment, as well as security concerns such as {@link #MALWARE}.
  *
- * <p>{@link #OTHER} is available for domains that do not fit into a specific
- * category or have not yet been assigned a more suitable classification.
+ * <p>Use {@link #OTHER} for domains that do not fit any specific category yet
+ * or have not been classified.
  */
 public enum UsageCategory {
 
     /**
-     * Websites and services related to artificial intelligence, including
-     * AI assistants, platforms, and machine learning model APIs.
+     * Websites and services built around artificial intelligence, such as AI
+     * assistants, platforms, and machine learning model APIs.
      */
     AI,
 
     /**
-     * Educational websites and services, including academic resources,
-     * online courses, reference materials, and learning platforms.
+     * Educational websites and services, including academic resources, online
+     * courses, reference materials, and learning platforms.
      */
     EDUCATION,
 
     /**
-     * Tools used to organize work and improve productivity, such as office
-     * applications, note-taking tools, calendars, and collaboration platforms.
+     * Tools that help organize work and get things done, such as office apps,
+     * note-taking tools, calendars, and team collaboration platforms.
      */
     PRODUCTIVITY,
 
     /**
-     * Services used in software development, including source code hosting,
+     * Services used for software development, including source code hosting,
      * package registries, technical documentation, APIs, and build tools.
      */
     DEVELOPER,
 
     /**
      * Cloud computing services, including hosting platforms, object storage,
-     * serverless services, and infrastructure provided over the internet.
+     * serverless services, and internet-based infrastructure.
      */
     CLOUD,
 
     /**
-     * Services used for communication, including messaging applications,
-     * email, voice calls, video calls, and online chat platforms.
+     * Communication services, including messaging apps, email, voice calls,
+     * video calls, and online chat platforms.
      */
     COMMUNICATION,
 
     /**
-     * Social networking websites and community platforms where users share
-     * content, interact with others, and follow updates or discussions.
+     * Social networking sites and community platforms where people share
+     * content, interact, and follow updates or discussions.
      */
     SOCIAL_MEDIA,
 
     /**
-     * Services that provide video, music, audio, and live-broadcast content
-     * over the internet.
+     * Services that stream video, music, audio, or live broadcasts over the
+     * internet.
      */
     STREAMING,
 
@@ -71,33 +69,32 @@ public enum UsageCategory {
     GAMING,
 
     /**
-     * Websites that provide news, journalism, publications, and information
-     * about current events.
+     * Websites that publish news, journalism, articles, and updates on current
+     * events.
      */
     NEWS,
 
     /**
-     * Websites used for online shopping, including retail stores,
-     * e-commerce platforms, and online marketplaces.
+     * Online shopping websites, including retail stores, e-commerce platforms,
+     * and digital marketplaces.
      */
     SHOPPING,
 
     /**
-     * Financial services and platforms, including banking, online payments,
-     * investment brokers, and other financial activities.
+     * Financial services and platforms, including online banking, payments,
+     * investment brokers, and other money-related tools.
      */
     FINANCE,
 
     /**
-     * Services related to travel and transportation, including airlines,
-     * public transit, accommodation, maps, and trip-booking platforms.
+     * Travel and transportation services, including airlines, public transit,
+     * accommodations, maps, and trip-booking platforms.
      */
     TRAVEL,
 
     /**
-     * Websites and services related to healthcare and personal well-being,
-     * including medical information, telehealth, wellness resources,
-     * and online pharmacy services.
+     * Healthcare and personal wellness websites and services, including medical
+     * information, telehealth, wellness resources, and online pharmacies.
      */
     HEALTH,
 
@@ -108,21 +105,20 @@ public enum UsageCategory {
     SECURITY,
 
     /**
-     * General network and system services, including software updates,
-     * time synchronization, telemetry support, and other network utilities.
+     * General network and system utilities, including software updates, time
+     * synchronization, telemetry support, and related network tools.
      */
     UTILITIES,
 
     /**
-     * Domains identified as malicious or associated with harmful online
-     * activity, such as malware distribution, phishing, command-and-control
-     * communication, or exploit-related activity.
+     * Domains flagged as malicious or linked to harmful activity, such as
+     * malware distribution, phishing, command-and-control servers, or exploits.
      */
     MALWARE,
 
     /**
-     * A general category for domains that do not match any of the defined
-     * categories or have not yet been assigned a more specific category.
+     * Catch-all category for domains that do not match any defined category or
+     * have not yet been assigned a more specific one.
      */
     OTHER
 }
