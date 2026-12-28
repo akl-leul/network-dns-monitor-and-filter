@@ -1,25 +1,23 @@
-```java
 package com.sit.ipmanager.core.model;
 
 import java.time.Instant;
 import java.util.Objects;
 
 /**
- * Represents an administrator account that can be used to log in to the
- * application and access administrator features.
+ * Represents an administrator account used to log in to the application and
+ * manage administrative features.
  *
- * <p>This class stores the information needed to identify and manage an
- * administrator account. It includes a unique ID, username, hashed password,
- * account role, account creation time, and the time of the user's most
- * recent login.
+ * <p>Each administrator account keeps track of its unique ID, username,
+ * securely hashed password, assigned role, when the account was created, and
+ * the date and time of the most recent login.
  *
- * <p>The username is trimmed when the account is created, so unnecessary
- * spaces at the beginning or end are removed. If no valid role is provided,
- * the account is assigned the default role {@code "ADMIN"}. If no creation
- * timestamp is provided, the current time is used.
+ * <p>When a new account is created, any extra spaces at the start or end of the
+ * username are removed automatically. If no role is given (or if it is left
+ * blank), the account defaults to the {@code "ADMIN"} role. If no creation time
+ * is supplied, the system records the current date and time instead.
  *
- * <p>The class implements {@link NetworkEntity}, which means an administrator
- * account is treated as an entity within the network management system.
+ * <p>Because this class implements {@link NetworkEntity}, administrator accounts
+ * can be handled as standard entities across the network management system.
  */
 public class AdminUser implements NetworkEntity {
 
@@ -31,21 +29,22 @@ public class AdminUser implements NetworkEntity {
     private Instant lastLoginAt;
 
     /**
-     * Creates a new administrator account using the supplied account details.
+     * Creates a new administrator account with the details provided.
      *
-     * <p>The constructor checks that the required values are provided before
-     * creating the account. The ID, username, and password hash must not be
-     * {@code null}. The username is also trimmed to remove unnecessary spaces,
-     * and it must contain at least one character after trimming.
+     * <p>Before building the account, this constructor makes sure the essential
+     * information is present: the ID, username, and password hash cannot be
+     * {@code null}. Leading and trailing spaces are stripped from the username,
+     * and it must still have at least one character left after trimming.
      *
-     * <p>If the role is {@code null} or blank, the account is assigned the
-     * default role {@code "ADMIN"}. Otherwise, the supplied role is trimmed
-     * before it is stored.
+     * <p>If the role is {@code null} or contains only whitespace, it is set to
+     * {@code "ADMIN"} by default; otherwise, any leading or trailing spaces are
+     * removed before saving it.
      *
-     * <p>If the creation timestamp is {@code null}, the current date and time
-     * are used. The last login timestamp can be {@code null}, which means
-     * that no login time has been recorded.
+     * <p>If no creation timestamp is provided ({@code null}), the current date
+     * and time are used automatically. The last login timestamp may be
+     * {@code null} to indicate that this administrator has not logged in yet.
      *
      * @param id           the unique identifier for this administrator account;
-     *                     must not be {@code null}
-     * @param username
+     *                     cannot be {@code null}
+     * @param username     the login name for this account; cannot be
+     *                     {@code null} or blank after removing extra spaces
