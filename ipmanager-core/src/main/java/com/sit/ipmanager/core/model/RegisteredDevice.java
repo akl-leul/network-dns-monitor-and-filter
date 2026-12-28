@@ -1,28 +1,26 @@
-
 package com.sit.ipmanager.core.model;
 
 import java.time.Instant;
 import java.util.Objects;
 
 /**
- * Represents a network device that has been officially registered and
- * authorized in the network inventory.
+ * Represents a network device that has been officially registered and approved
+ * in the network inventory.
  *
- * <p>Each registered device has a unique ID and a required hardware
- * {@link MacAddress}. It can also have an assigned {@link IPAddress},
- * hostname, owner, department, and additional notes.
+ * <p>Every registered device has a unique ID and a required hardware
+ * {@link MacAddress}. It can also store an assigned {@link IPAddress}, a
+ * hostname, an owner, a department, and extra notes.
  *
- * <p>The hostname, owner, department, and notes are optional text fields.
- * Leading and trailing whitespace is removed from these values, and
- * {@code null} values are stored as empty strings.
+ * <p>The hostname, owner, department, and notes are optional text fields. Any
+ * extra spaces at the start or end are removed before saving, and {@code null}
+ * values are turned into empty strings instead.
  *
- * <p>The class allows device information such as its assigned IP address,
- * hostname, ownership, department, and notes to be updated after registration.
- * However, its unique ID, MAC address, and registration timestamp cannot be
- * changed through this class.
+ * <p>You can update a device's assigned IP address, hostname, owner,
+ * department, and notes after it has been registered. However, its unique ID,
+ * MAC address, and registration timestamp stay fixed once created.
  *
- * <p>Implements {@link NetworkEntity} so the device can be identified by
- * its unique ID.
+ * <p>Because this class implements {@link NetworkEntity}, each registered
+ * device can be tracked and looked up consistently using its unique ID.
  */
 public class RegisteredDevice implements NetworkEntity {
 
@@ -36,29 +34,42 @@ public class RegisteredDevice implements NetworkEntity {
     private final Instant registeredAt;
 
     /**
-     * Creates a new registered device with the supplied identification,
-     * network information, ownership details, and registration timestamp.
+     * Creates a new registered device record with the given ID, network
+     * details, ownership information, and registration timestamp.
      *
-     * <p>The ID and MAC address are required and cannot be {@code null}.
-     * The assigned IP address is optional and may be {@code null} if the
-     * device does not currently have an assigned IP address.
+     * <p>The ID and MAC address are required and cannot be {@code null}. The
+     * assigned IP address is optional and may be {@code null} if the device
+     * does not have an IP address assigned yet.
      *
-     * <p>The hostname, owner, department, and notes are trimmed before
-     * storage. If any of these values is {@code null}, an empty string is
-     * stored instead.
+     * <p>Extra spaces at the start or end of the hostname, owner, department,
+     * and notes are trimmed off before saving. If any of those four values is
+     * {@code null}, an empty string is stored instead.
      *
-     * <p>If no registration timestamp is provided, the current time is
-     * used automatically.
+     * <p>If no registration timestamp is provided ({@code null}), the current
+     * date and time are recorded automatically.
      *
-     * @param id unique identifier for this registered device record; must not be {@code null}
-     * @param macAddress hardware MAC address used to identify the device; must not be {@code null}
-     * @param assignedIp IP address currently assigned to the device, or {@code null} if unassigned
-     * @param hostname optional hostname of the device; leading and trailing whitespace is removed, and {@code null} becomes an empty string
-     * @param owner person or team responsible for the device; leading and trailing whitespace is removed, and {@code null} becomes an empty string
-     * @param department department or organizational unit associated with the device; leading and trailing whitespace is removed, and {@code null} becomes an empty string
-     * @param notes additional information about the device; leading and trailing whitespace is removed, and {@code null} becomes an empty string
-     * @param registeredAt date and time when the device was registered; defaults to {@link Instant#now()} if {@code null}
-     * @throws NullPointerException if {@code id} or {@code macAddress} is {@code null}
+     * @param id           the unique identifier for this registered device;
+     *                     cannot be {@code null}
+     * @param macAddress   the hardware MAC address that identifies this device;
+     *                     cannot be {@code null}
+     * @param assignedIp   the IP address currently assigned to the device, or
+     *                     {@code null} if none is assigned
+     * @param hostname     an optional readable name for the device; trimmed
+     *                     before saving, and {@code null} becomes an empty
+     *                     string
+     * @param owner        the person or team responsible for this device;
+     *                     trimmed before saving, and {@code null} becomes an
+     *                     empty string
+     * @param department   the department or group that uses this device;
+     *                     trimmed before saving, and {@code null} becomes an
+     *                     empty string
+     * @param notes        optional extra details about the device; trimmed
+     *                     before saving, and {@code null} becomes an empty
+     *                     string
+     * @param registeredAt the date and time when this device was registered;
+     *                     defaults to {@link Instant#now()} if {@code null}
+     * @throws NullPointerException if either {@code id} or {@code macAddress}
+     *                              is {@code null}
      */
     public RegisteredDevice(
             String id,
@@ -80,12 +91,12 @@ public class RegisteredDevice implements NetworkEntity {
     }
 
     /**
-     * Returns the unique ID assigned to this registered device.
+     * Gets the unique ID assigned to this registered device.
      *
-     * <p>This ID is used to identify the device record in the network
-     * inventory and through the {@link NetworkEntity} interface.
+     * <p>The network inventory and {@link NetworkEntity} interface use this ID
+     * to tell one device record apart from another.
      *
-     * @return the unique entity ID
+     * @return the device's unique entity ID
      */
     @Override
     public String getId() {
@@ -93,10 +104,10 @@ public class RegisteredDevice implements NetworkEntity {
     }
 
     /**
-     * Returns the hardware MAC address associated with this device.
+     * Gets the hardware MAC address of this device.
      *
-     * <p>The MAC address is required when the device record is created
-     * and cannot be changed through this class.
+     * <p>This value is required when creating the record and cannot be changed
+     * later.
      *
      * @return the device's {@link MacAddress}
      */
@@ -105,10 +116,7 @@ public class RegisteredDevice implements NetworkEntity {
     }
 
     /**
-     * Returns the IP address currently assigned to this device.
-     *
-     * <p>The returned value may be {@code null} if no IP address has been
-     * assigned to the device.
+     * Gets the IP address currently assigned to this device, if it has one.
      *
      * @return the assigned {@link IPAddress}, or {@code null} if unassigned
      */
@@ -117,121 +125,130 @@ public class RegisteredDevice implements NetworkEntity {
     }
 
     /**
-     * Changes the IP address assigned to this device.
+     * Updates the IP address assigned to this device.
      *
-     * <p>This method also allows the current IP assignment to be cleared
-     * by passing {@code null}.
+     * <p>Pass {@code null} to clear the current IP address assignment.
      *
-     * @param assignedIp new IP address to assign, or {@code null} to remove the current assignment
+     * @param assignedIp the new IP address to assign, or {@code null} to
+     *                   remove the existing assignment
      */
     public void setAssignedIp(IPAddress assignedIp) {
         this.assignedIp = assignedIp;
     }
 
     /**
-     * Returns the hostname recorded for this device.
+     * Gets the hostname saved for this device, with any leading or trailing
+     * spaces already removed.
      *
-     * <p>The hostname is trimmed when it is stored. If no hostname was
-     * provided, this method returns an empty string.
+     * <p>If no hostname was provided, this returns an empty string instead of
+     * {@code null}.
      *
-     * @return the trimmed hostname, or an empty string if none was provided
+     * @return the trimmed hostname, or an empty string if none was given
      */
     public String getHostname() {
         return hostname;
     }
 
     /**
-     * Updates the hostname recorded for this device.
+     * Updates the hostname saved for this device.
      *
-     * <p>Leading and trailing whitespace is removed from the supplied value.
-     * If {@code null} is provided, the hostname is set to an empty string.
+     * <p>Extra spaces at the start or end are trimmed off before saving. If
+     * {@code null} is passed, an empty string is stored instead.
      *
-     * @param hostname new hostname for the device; trimmed before storage, with {@code null} converted to an empty string
+     * @param hostname the new hostname; trimmed before saving, with
+     *                 {@code null} converted to an empty string
      */
     public void setHostname(String hostname) {
         this.hostname = hostname != null ? hostname.trim() : "";
     }
 
     /**
-     * Returns the name of the person or team responsible for this device.
+     * Gets the name of the person or team responsible for this device, with any
+     * leading or trailing spaces already removed.
      *
-     * <p>The owner value is trimmed when stored. If no owner was provided,
-     * this method returns an empty string.
+     * <p>If no owner was provided, this returns an empty string instead of
+     * {@code null}.
      *
-     * @return the trimmed owner name or team label, or an empty string if none was provided
+     * @return the trimmed owner name or team label, or an empty string if none
+     *         was given
      */
     public String getOwner() {
         return owner;
     }
 
     /**
-     * Updates the person or team recorded as responsible for this device.
+     * Updates who is recorded as responsible for this device.
      *
-     * <p>Leading and trailing whitespace is removed from the supplied value.
-     * If {@code null} is provided, the owner field is set to an empty string.
+     * <p>Extra spaces at the start or end are trimmed off before saving. If
+     * {@code null} is passed, an empty string is stored instead.
      *
-     * @param owner new owner name or team label; trimmed before storage, with {@code null} converted to an empty string
+     * @param owner the new owner name or team label; trimmed before saving,
+     *              with {@code null} converted to an empty string
      */
     public void setOwner(String owner) {
         this.owner = owner != null ? owner.trim() : "";
     }
 
     /**
-     * Returns the department or organizational unit associated with this device.
+     * Gets the department or team associated with this device, with any leading
+     * or trailing spaces already removed.
      *
-     * <p>If no department was provided, this method returns an empty string.
+     * <p>If no department was provided, this returns an empty string instead of
+     * {@code null}.
      *
-     * @return the trimmed department name, or an empty string if none was provided
+     * @return the trimmed department name, or an empty string if none was given
      */
     public String getDepartment() {
         return department;
     }
 
     /**
-     * Changes the department associated with this device.
+     * Updates the department associated with this device.
      *
-     * <p>Leading and trailing whitespace is removed from the new department
-     * name. If {@code null} is provided, the department field is set to an
-     * empty string.
+     * <p>Extra spaces at the start or end are trimmed off before saving. If
+     * {@code null} is passed, an empty string is stored instead.
      *
-     * @param department new department name; trimmed before storage, with {@code null} converted to an empty string
+     * @param department the new department name; trimmed before saving, with
+     *                   {@code null} converted to an empty string
      */
     public void setDepartment(String department) {
         this.department = department != null ? department.trim() : "";
     }
 
     /**
-     * Returns the additional notes recorded for this device.
+     * Gets any extra inventory notes attached to this device, with any leading
+     * or trailing spaces already removed.
      *
-     * <p>These notes can contain useful inventory information about the
-     * device. If no notes were provided, this method returns an empty string.
+     * <p>If no notes were provided, this returns an empty string instead of
+     * {@code null}.
      *
-     * @return the trimmed notes, or an empty string if none were provided
+     * @return the trimmed notes text, or an empty string if none was given
      */
     public String getNotes() {
         return notes;
     }
 
     /**
-     * Updates the additional notes stored for this device.
+     * Updates the extra inventory notes attached to this device.
      *
-     * <p>Leading and trailing whitespace is removed from the supplied text.
-     * If {@code null} is provided, the notes field is set to an empty string.
+     * <p>Extra spaces at the start or end are trimmed off before saving. If
+     * {@code null} is passed, an empty string is stored instead.
      *
-     * @param notes new notes describing the device; trimmed before storage, with {@code null} converted to an empty string
+     * @param notes the new notes text; trimmed before saving, with {@code null}
+     *              converted to an empty string
      */
     public void setNotes(String notes) {
         this.notes = notes != null ? notes.trim() : "";
     }
 
     /**
-     * Returns the date and time when this device was registered in the
+     * Gets the date and time when this device was originally registered in the
      * network inventory.
      *
-     * <p>This timestamp is assigned during construction and cannot be
-     * changed through this class.
+     * <p>This value is set when the record is created and cannot be changed
+     * later.
      *
-     * @return the device registration timestamp
+     * @return the registration timestamp
      */
     public Instant getRegisteredAt() {
         return registeredAt;
