@@ -1,24 +1,22 @@
-
 package com.sit.ipmanager.core.model;
 
 import java.time.Instant;
 import java.util.Objects;
 
 /**
- * Represents a record of a subnet discovery scan performed by the network
- * monitoring system.
+ * Keeps a record of a subnet discovery scan run by the network monitoring
+ * system.
  *
- * <p>Each scan record stores information about the subnet that was scanned,
- * how the scan was started, when it began, and when it finished. It also
- * keeps track of the number of hosts discovered and whether the scan
- * completed successfully.
+ * <p>Each scan record tracks which subnet was scanned, how the scan was
+ * started, when it began, and when it finished. It also records how many hosts
+ * were found and whether the scan succeeded.
  *
- * <p>A scan may still be running if its completion timestamp is {@code null}.
- * When the scan finishes, its result information can be updated using
+ * <p>If the completion timestamp is still {@code null}, the scan has not
+ * finished yet. Once it wraps up, you can save the final results by calling
  * {@link #markCompleted(Instant, int, boolean)}.
  *
- * <p>Implements {@link NetworkEntity} so each scan can be identified by
- * its unique ID.
+ * <p>Because this class implements {@link NetworkEntity}, every scan record can
+ * be uniquely identified by its ID.
  */
 public class Scan implements NetworkEntity {
 
@@ -31,26 +29,34 @@ public class Scan implements NetworkEntity {
     private boolean succeeded;
 
     /**
-     * Creates a new scan record with the supplied subnet, trigger information,
-     * timestamps, and initial scan results.
+     * Creates a new scan record using the given subnet, trigger, timestamps,
+     * and starting results.
      *
      * <p>The scan ID and subnet CIDR are required and cannot be {@code null}.
-     * If no trigger is provided, the scan is considered to have been started
-     * manually using {@link ScanTrigger#MANUAL}. If the start timestamp is
-     * {@code null}, the current time is used.
+     * If no trigger is given ({@code null}), it defaults to
+     * {@link ScanTrigger#MANUAL}. If no start timestamp is given ({@code null}),
+     * the current date and time are recorded automatically.
      *
-     * <p>The completion timestamp may be {@code null} when the scan has not
-     * finished yet. The discovered host count and success status are stored
-     * exactly as provided.
+     * <p>The completion timestamp can be left {@code null} when the scan is
+     * still in progress. The host count and success flag are saved exactly as
+     * passed in.
      *
-     * @param id unique identifier for this scan record; must not be {@code null}
-     * @param subnetCidr CIDR notation of the subnet being scanned, such as {@code "192.168.1.0/24"}; must not be {@code null}
-     * @param trigger indicates how the scan was started; defaults to {@link ScanTrigger#MANUAL} if {@code null}
-     * @param startedAt date and time when the scan started; defaults to the current time if {@code null}
-     * @param completedAt date and time when the scan finished, or {@code null} if it has not finished
-     * @param hostsFound number of hosts discovered during the scan
-     * @param succeeded indicates whether the scan completed successfully
-     * @throws NullPointerException if {@code id} or {@code subnetCidr} is {@code null}
+     * @param id          the unique identifier for this scan record; cannot be
+     *                    {@code null}
+     * @param subnetCidr  the CIDR notation of the subnet being scanned (for
+     *                    example, {@code "192.168.1.0/24"}); cannot be
+     *                    {@code null}
+     * @param trigger     what started this scan; defaults to
+     *                    {@link ScanTrigger#MANUAL} if {@code null}
+     * @param startedAt   the date and time when the scan began; defaults to the
+     *                    current time if {@code null}
+     * @param completedAt the date and time when the scan finished, or
+     *                    {@code null} if it is still running
+     * @param hostsFound  the number of hosts discovered during the scan
+     * @param succeeded   {@code true} if the scan finished successfully, or
+     *                    {@code false} if it did not
+     * @throws NullPointerException if either {@code id} or {@code subnetCidr}
+     *                              is {@code null}
      */
     public Scan(
             String id,
@@ -70,12 +76,10 @@ public class Scan implements NetworkEntity {
     }
 
     /**
-     * Returns the unique identifier assigned to this scan record.
+     * Gets the unique identifier assigned to this scan record so it can be told
+     * apart from other scans stored by the application.
      *
-     * <p>This ID can be used to distinguish this scan from other scan records
-     * stored by the application.
-     *
-     * @return the unique entity ID
+     * @return the scan's unique entity ID
      */
     @Override
     public String getId() {
@@ -83,10 +87,8 @@ public class Scan implements NetworkEntity {
     }
 
     /**
-     * Returns the CIDR notation of the subnet targeted by this scan.
-     *
-     * <p>The value identifies the network address range that the discovery
-     * operation was intended to examine.
+     * Gets the CIDR notation of the subnet that this scan targeted, identifying
+     * the IP address range that was checked.
      *
      * @return the CIDR string of the scanned subnet
      */
@@ -95,51 +97,50 @@ public class Scan implements NetworkEntity {
     }
 
     /**
-     * Returns the method or source that initiated this scan.
+     * Gets the trigger that kicked off this scan (such as a manual run or
+     * another supported trigger).
      *
-     * <p>This value indicates whether the scan was started manually or
-     * through another supported trigger.
-     *
-     * @return the {@link ScanTrigger} that initiated the scan
+     * @return the {@link ScanTrigger} that started the scan
      */
     public ScanTrigger getTrigger() {
         return trigger;
     }
 
     /**
-     * Returns the date and time when this scan started.
+     * Gets the date and time when this scan began.
      *
-     * <p>This timestamp is assigned when the scan record is created and
-     * cannot be changed through this class.
+     * <p>This value is set when the record is created and cannot be changed
+     * later.
      *
-     * @return the scan start timestamp
+     * @return the scan's start timestamp
      */
     public Instant getStartedAt() {
         return startedAt;
     }
 
     /**
-     * Returns the date and time when this scan finished.
+     * Gets the date and time when this scan finished, or {@code null} if it
+     * has not been marked complete yet.
      *
-     * <p>The value is {@code null} if the scan has not yet been marked
-     * as completed.
-     *
-     * @return the completion timestamp, or {@code null} if the scan is still running
+     * @return the completion timestamp, or {@code null} if the scan is still
+     *         running
      */
     public Instant getCompletedAt() {
         return completedAt;
     }
 
     /**
-     * Marks this scan as completed and updates its final result information.
+     * Marks this scan as finished and saves its final outcome.
      *
-     * <p>This method records the completion timestamp, the number of hosts
-     * discovered, and whether the scan succeeded. If the supplied completion
-     * timestamp is {@code null}, the current time is recorded instead.
+     * <p>This updates the completion timestamp, how many hosts were discovered,
+     * and whether the scan succeeded. If {@code completedAt} is {@code null},
+     * the current date and time are used automatically.
      *
-     * @param completedAt date and time when the scan finished; defaults to the current time if {@code null}
-     * @param hostsFound total number of hosts discovered during the scan
-     * @param succeeded {@code true} if the scan completed successfully, or {@code false} if it failed
+     * @param completedAt the date and time when the scan finished; defaults to
+     *                    the current time if {@code null}
+     * @param hostsFound  the total number of hosts found during the scan
+     * @param succeeded   {@code true} if the scan completed successfully, or
+     *                    {@code false} if it failed
      */
     public void markCompleted(Instant completedAt, int hostsFound, boolean succeeded) {
         this.completedAt = completedAt != null ? completedAt : Instant.now();
@@ -148,10 +149,8 @@ public class Scan implements NetworkEntity {
     }
 
     /**
-     * Returns the total number of hosts discovered during this scan.
-     *
-     * <p>The value represents the host count currently stored in this
-     * scan record.
+     * Gets the total number of hosts currently recorded as found during this
+     * scan.
      *
      * @return the number of discovered hosts
      */
@@ -160,12 +159,9 @@ public class Scan implements NetworkEntity {
     }
 
     /**
-     * Checks whether this scan is recorded as successfully completed.
+     * Checks whether this scan is marked as having completed successfully.
      *
-     * <p>A value of {@code true} means the scan is marked as successful.
-     * A value of {@code false} means it is not recorded as successful.
-     *
-     * @return {@code true} if the scan succeeded; {@code false} otherwise
+     * @return {@code true} if the scan succeeded, or {@code false} otherwise
      */
     public boolean isSucceeded() {
         return succeeded;
