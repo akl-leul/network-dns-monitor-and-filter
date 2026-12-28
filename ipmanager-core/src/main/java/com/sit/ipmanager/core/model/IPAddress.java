@@ -1,25 +1,25 @@
-
 package com.sit.ipmanager.core.model;
 
 import com.sit.ipmanager.core.exception.InvalidAddressException;
 
 /**
- * Represents an IPv4 address as an unsigned 32-bit number stored inside
- * a {@code long}.
+ * Represents an IPv4 address stored internally as an unsigned 32-bit number
+ * inside a {@code long}.
  *
- * <p>This class provides methods for converting IPv4 addresses between
- * their normal dotted-decimal format and numeric values. It also allows
- * addresses to be compared, checked against private IP ranges, and moved
- * to the next address in numeric order.
+ * <p>This class lets you convert IPv4 addresses back and forth between their
+ * familiar dotted-decimal text form (like {@code "192.168.1.10"}) and their
+ * underlying numeric value. It also includes helpers to compare addresses,
+ * check whether an address falls inside a private network range, and step to
+ * the very next address in numeric order.
  *
- * <p>The class is immutable, meaning that an address cannot be changed
- * after it has been created. It also rejects IPv4 addresses that contain
- * unnecessary leading zeros in their octets. This helps keep address
- * formatting consistent and avoids confusion when reading or comparing
- * addresses.
+ * <p>Objects of this class are immutable, so once an IP address is created, its
+ * value can never change. During parsing, unnecessary leading zeros in any
+ * octet are rejected so that addresses always stay in a clean, consistent
+ * format without ambiguity.
  *
- * <p>By implementing {@link Comparable}, IPv4 addresses can also be sorted
- * according to their actual numeric values rather than as ordinary text.
+ * <p>Because this class implements {@link Comparable}, lists and collections of
+ * {@code IPAddress} objects are sorted by their real numeric network order
+ * rather than alphabetically as plain text.
  */
 public final class IPAddress implements Comparable<IPAddress> {
 
@@ -32,24 +32,26 @@ public final class IPAddress implements Comparable<IPAddress> {
     }
 
     /**
-     * Converts a dotted-decimal IPv4 address string into an {@code IPAddress}
-     * object.
+     * Parses a dotted-decimal IPv4 address string and returns the matching
+     * {@code IPAddress} object.
      *
-     * <p>The method expects the address to contain exactly four numeric
-     * octets separated by dots, such as {@code "192.168.1.10"}.
-     * Each octet must contain a value between 0 and 255. Spaces before
-     * or after the complete address are removed before parsing.
+     * <p>The input must contain exactly four numbers (octets) separated by
+     * dots, such as {@code "192.168.1.10"}, with each number between 0 and 255.
+     * Any extra spaces at the very beginning or end of the string are trimmed
+     * off before parsing.
      *
-     * <p>Addresses with missing octets, extra parts, non-numeric characters,
-     * or unnecessary leading zeros in multi-digit octets are rejected.
+     * <p>Strings with missing or extra parts, letters or symbols, or
+     * unnecessary leading zeros in multi-digit octets (like {@code "01"}) are
+     * rejected.
      *
-     * @param text the IPv4 address string to convert; surrounding whitespace
-     *             is removed before parsing
-     * @return an {@code IPAddress} object representing the parsed address
-     * @throws InvalidAddressException if {@code text} is {@code null}, does
-     *         not contain exactly four octets, contains non-digit characters,
-     *         has leading zeros in multi-digit octets, or contains an octet
-     *         outside the range {@code 0..255}
+     * @param text the dotted-decimal IPv4 address text to parse; leading and
+     *             trailing spaces are ignored
+     * @return an {@code IPAddress} representing the parsed address
+     * @throws InvalidAddressException if {@code text} is {@code null}, does not
+     *                                 have exactly four dot-separated parts,
+     *                                 contains non-digit characters, includes
+     *                                 leading zeros in a multi-digit octet, or
+     *                                 has an octet outside {@code 0..255}
      */
     public static IPAddress parse(String text) {
         if (text == null) {
@@ -75,17 +77,18 @@ public final class IPAddress implements Comparable<IPAddress> {
     }
 
     /**
-     * Creates an {@code IPAddress} object from its numeric IPv4 value.
+     * Builds an {@code IPAddress} object from an unsigned 32-bit numeric value.
      *
-     * <p>An IPv4 address consists of 32 bits, so its unsigned numeric
-     * value must be between 0 and {@code 0xFFFF_FFFFL}. Values outside
-     * this range cannot represent a valid IPv4 address and are rejected.
+     * <p>Because every IPv4 address is 32 bits wide, the number must fall
+     * between {@code 0} and {@code 0xFFFF_FFFFL} inclusive. Anything negative
+     * or larger than that maximum cannot represent a real IPv4 address and is
+     * rejected.
      *
-     * @param value the unsigned numeric representation of the IPv4 address;
-     *              must be between {@code 0} and {@code 0xFFFF_FFFFL}
-     * @return an {@code IPAddress} representing the given numeric value
-     * @throws InvalidAddressException if the value is negative or greater
-     *                                  than the maximum unsigned 32-bit value
+     * @param value the unsigned numeric value of the IPv4 address; must be
+     *              between {@code 0} and {@code 0xFFFF_FFFFL}
+     * @return an {@code IPAddress} matching the given number
+     * @throws InvalidAddressException if {@code value} is negative or greater
+     *                                 than the maximum 32-bit unsigned value
      */
     public static IPAddress fromLong(long value) {
         if (value < 0 || value > MAX) {
@@ -95,11 +98,11 @@ public final class IPAddress implements Comparable<IPAddress> {
     }
 
     /**
-     * Returns the numeric representation of this IPv4 address.
+     * Returns this IPv4 address as an unsigned 32-bit numeric value stored in a
+     * {@code long}.
      *
-     * <p>The address is stored as an unsigned 32-bit value inside a
-     * {@code long}, which makes it easier to perform numeric operations
-     * and compare addresses.
+     * <p>Working with the numeric form makes math operations, range checks, and
+     * ordering straightforward and fast.
      *
      * @return the unsigned numeric value of this IPv4 address
      */
@@ -108,39 +111,36 @@ public final class IPAddress implements Comparable<IPAddress> {
     }
 
     /**
-     * Returns the next IPv4 address after this one in numeric order.
+     * Returns the very next IPv4 address immediately following this one in
+     * numeric order.
      *
-     * <p>The returned address is calculated by adding one to the current
-     * numeric value. For example, calling this method on
-     * {@code 192.168.1.10} returns {@code 192.168.1.11}.
+     * <p>It works by adding 1 to the underlying number—for example, calling this
+     * on {@code 192.168.1.10} returns {@code 192.168.1.11}. If this address is
+     * already the highest possible IPv4 address ({@code 255.255.255.255}),
+     * there is no next address and an exception is thrown.
      *
-     * <p>The method cannot produce another address if the current address
-     * is already the maximum IPv4 address.
-     *
-     * @return a new {@code IPAddress} representing the next IPv4 address
-     * @throws InvalidAddressException if the current address is
-     *                                  {@code 255.255.255.255}
+     * @return a new {@code IPAddress} one step higher than this address
+     * @throws InvalidAddressException if this address is already
+     *                                 {@code 255.255.255.255}
      */
     public IPAddress next() {
         return fromLong(value + 1);
     }
 
     /**
-     * Checks whether this IPv4 address belongs to one of the standard
-     * private address ranges defined by RFC 1918.
-     *
-     * <p>The private IPv4 ranges are:
+     * Checks whether this IPv4 address falls inside one of the standard private
+     * network ranges defined in RFC 1918:
      * <ul>
      *   <li>{@code 10.0.0.0/8}</li>
      *   <li>{@code 172.16.0.0/12}</li>
      *   <li>{@code 192.168.0.0/16}</li>
      * </ul>
      *
-     * <p>These addresses are commonly used inside private networks and
-     * are not directly routable over the public internet.
+     * <p>These addresses are reserved for internal local networks and are not
+     * routed directly on the public internet.
      *
-     * @return {@code true} if the address belongs to one of the private
-     *         IPv4 ranges, or {@code false} otherwise
+     * @return {@code true} if this address is in one of the private IPv4
+     *         ranges, or {@code false} if it is not
      */
     public boolean isPrivate() {
         long a = value >>> 24;
@@ -149,15 +149,13 @@ public final class IPAddress implements Comparable<IPAddress> {
     }
 
     /**
-     * Converts this IPv4 address into its standard dotted-decimal format.
+     * Converts this IPv4 address back into its readable dotted-decimal text
+     * format (such as {@code "192.168.1.10"}).
      *
-     * <p>The numeric value is separated into four octets, and each octet
-     * is written as a decimal number with dots between them.
+     * <p>The stored 32-bit number is split into four 8-bit octets and joined
+     * with dots between them.
      *
-     * <p>For example, an address stored as a numeric value is returned
-     * in a readable format such as {@code "192.168.1.10"}.
-     *
-     * @return the IPv4 address as a dotted-decimal string
+     * @return the IPv4 address written in dotted-decimal form
      */
     @Override
     public String toString() {
@@ -166,16 +164,15 @@ public final class IPAddress implements Comparable<IPAddress> {
     }
 
     /**
-     * Compares this IPv4 address with another address using their numeric
-     * values.
+     * Compares this IPv4 address to another one using their real numeric
+     * values rather than text order.
      *
-     * <p>This allows addresses to be sorted in their actual network order
-     * instead of being compared alphabetically as strings.
+     * <p>This ensures sorting puts addresses like {@code 10.0.0.2} before
+     * {@code 10.0.0.10}, just as expected on a network.
      *
-     * @param other the IPv4 address to compare with
-     * @return a negative value if this address is smaller, zero if both
-     *         addresses are equal, or a positive value if this address
-     *         is greater
+     * @param other the other {@code IPAddress} to compare against
+     * @return a negative number if this address is smaller, {@code 0} if both
+     *         are equal, or a positive number if this address is larger
      */
     @Override
     public int compareTo(IPAddress other) {
@@ -183,14 +180,15 @@ public final class IPAddress implements Comparable<IPAddress> {
     }
 
     /**
-     * Checks whether another object represents the same IPv4 address.
+     * Checks whether another object represents the exact same IPv4 address as
+     * this one.
      *
-     * <p>Two {@code IPAddress} objects are considered equal when their
-     * underlying numeric values are the same.
+     * <p>Two {@code IPAddress} instances are equal whenever their underlying
+     * numeric values match.
      *
      * @param o the object to compare with this address
-     * @return {@code true} if the object is an {@code IPAddress} with
-     *         the same numeric value, or {@code false} otherwise
+     * @return {@code true} if {@code o} is an {@code IPAddress} with the same
+     *         numeric value, or {@code false} otherwise
      */
     @Override
     public boolean equals(Object o) {
@@ -198,13 +196,13 @@ public final class IPAddress implements Comparable<IPAddress> {
     }
 
     /**
-     * Calculates a hash code using the numeric value of this IPv4 address.
+     * Generates a hash code based on this address's numeric value.
      *
-     * <p>Addresses with the same numeric value produce the same hash code.
-     * This allows {@code IPAddress} objects to work correctly in collections
-     * such as {@code HashSet} and {@code HashMap}.
+     * <p>Two equal {@code IPAddress} objects always produce the same hash code,
+     * so this class works properly inside hash-based collections like
+     * {@code HashSet} and {@code HashMap}.
      *
-     * @return the hash code calculated from the IPv4 numeric value
+     * @return the hash code computed from the numeric IPv4 value
      */
     @Override
     public int hashCode() {
