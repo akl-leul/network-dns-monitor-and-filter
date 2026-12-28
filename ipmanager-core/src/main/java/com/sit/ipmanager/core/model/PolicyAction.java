@@ -1,36 +1,37 @@
-
 package com.sit.ipmanager.core.model;
 
 /**
- * Defines the action to take when a DNS query or network traffic event matches
- * a {@link DomainPolicy}.
+ * Defines what the application should do when a DNS query or network traffic
+ * event matches a {@link DomainPolicy}.
  *
- * <p>Policy evaluators use this value to decide how matching requests should
- * be handled. Depending on the selected action, a request can be allowed,
- * blocked, or recorded for monitoring purposes without being blocked.
+ * <p>Policy evaluators use this value to decide how to handle matching
+ * requests. Depending on the action chosen, a request can be allowed through,
+ * blocked, or simply logged for monitoring without being stopped.
  */
 public enum PolicyAction {
 
     /**
-     * Allows a matching DNS query or traffic event to continue normally.
+     * Lets a matching DNS query or traffic event go through as normal.
      *
-     * <p>No blocking action is applied to the matching request.
+     * <p>When this action is used, nothing is blocked or altered for the
+     * matching request.
      */
     ALLOW,
 
     /**
-     * Blocks a matching DNS query or traffic event from proceeding normally.
+     * Stops a matching DNS query or traffic event from going through normally.
      *
-     * <p>The request may be rejected or redirected to a sink, depending on
-     * how the policy enforcement is implemented.
+     * <p>Depending on how policy enforcement is configured, the request may be
+     * rejected outright or redirected to a sink.
      */
     BLOCK,
 
     /**
-     * Records a matching DNS query or traffic event for auditing and monitoring.
+     * Logs a matching DNS query or traffic event for auditing and monitoring
+     * purposes only.
      *
-     * <p>The match is logged without blocking the request or changing its
-     * normal handling.
+     * <p>The match is recorded so administrators can review it, while the
+     * request itself is allowed to continue normally without being blocked.
      */
     LOG_ONLY
 }
