@@ -1,65 +1,128 @@
+
 package com.sit.ipmanager.core.model;
 
 /**
- * High-level traffic categories assigned to queried domains for usage reporting,
- * catalog classification, and policy targeting.
+ * Defines the main categories used to classify domains and organize network
+ * traffic information.
  *
- * <p>Covers both legitimate activity buckets (such as education, cloud, and
- * developer tools) and security-related buckets like {@link #MALWARE}.
+ * <p>These categories help the application group visited websites and
+ * services for usage reports, domain catalog organization, and filtering
+ * policy rules. They cover common activities such as education, communication,
+ * cloud services, and entertainment, as well as security-related categories
+ * such as {@link #MALWARE}.
+ *
+ * <p>{@link #OTHER} is available for domains that do not fit into a specific
+ * category or have not yet been assigned a more suitable classification.
  */
 public enum UsageCategory {
 
-    /** Artificial intelligence platforms, assistants, and model APIs. */
+    /**
+     * Websites and services related to artificial intelligence, including
+     * AI assistants, platforms, and machine learning model APIs.
+     */
     AI,
 
-    /** Academic resources, courses, reference portals, and learning platforms. */
+    /**
+     * Educational websites and services, including academic resources,
+     * online courses, reference materials, and learning platforms.
+     */
     EDUCATION,
 
-    /** Office suites, note-taking, calendars, and workplace collaboration tools. */
+    /**
+     * Tools used to organize work and improve productivity, such as office
+     * applications, note-taking tools, calendars, and collaboration platforms.
+     */
     PRODUCTIVITY,
 
-    /** Source control, registries, documentation, APIs, and build infrastructure. */
+    /**
+     * Services used in software development, including source code hosting,
+     * package registries, technical documentation, APIs, and build tools.
+     */
     DEVELOPER,
 
-    /** Hosting, object storage, serverless, and infrastructure-as-a-service endpoints. */
+    /**
+     * Cloud computing services, including hosting platforms, object storage,
+     * serverless services, and infrastructure provided over the internet.
+     */
     CLOUD,
 
-    /** Messaging, email, voice/video calls, and chat services. */
+    /**
+     * Services used for communication, including messaging applications,
+     * email, voice calls, video calls, and online chat platforms.
+     */
     COMMUNICATION,
 
-    /** Social networks, feeds, and community platforms. */
+    /**
+     * Social networking websites and community platforms where users share
+     * content, interact with others, and follow updates or discussions.
+     */
     SOCIAL_MEDIA,
 
-    /** Video, audio, and live-broadcast media services. */
+    /**
+     * Services that provide video, music, audio, and live-broadcast content
+     * over the internet.
+     */
     STREAMING,
 
-    /** Online games, launchers, matchmaking, and gaming stores. */
+    /**
+     * Online gaming services, including games, game launchers, matchmaking
+     * systems, and digital game stores.
+     */
     GAMING,
 
-    /** Journalism, publications, and current-events outlets. */
+    /**
+     * Websites that provide news, journalism, publications, and information
+     * about current events.
+     */
     NEWS,
 
-    /** E-commerce storefronts, marketplaces, and retail sites. */
+    /**
+     * Websites used for online shopping, including retail stores,
+     * e-commerce platforms, and online marketplaces.
+     */
     SHOPPING,
 
-    /** Banking, payments, brokerages, and financial services. */
+    /**
+     * Financial services and platforms, including banking, online payments,
+     * investment brokers, and other financial activities.
+     */
     FINANCE,
 
-    /** Airlines, transit, lodging, maps, and trip-booking services. */
+    /**
+     * Services related to travel and transportation, including airlines,
+     * public transit, accommodation, maps, and trip-booking platforms.
+     */
     TRAVEL,
 
-    /** Medical information, telehealth, wellness, and pharmacy portals. */
+    /**
+     * Websites and services related to healthcare and personal well-being,
+     * including medical information, telehealth, wellness resources,
+     * and online pharmacy services.
+     */
     HEALTH,
 
-    /** Antivirus updates, identity providers, certificate checks, and security tooling. */
+    /**
+     * Services that support online security, including antivirus updates,
+     * identity providers, certificate checks, and security tools.
+     */
     SECURITY,
 
-    /** System updaters, time sync, telemetry helpers, and general network utilities. */
+    /**
+     * General network and system services, including software updates,
+     * time synchronization, telemetry support, and other network utilities.
+     */
     UTILITIES,
 
-    /** Known malicious, phishing, command-and-control, or exploit domains. */
+    /**
+     * Domains identified as malicious or associated with harmful online
+     * activity, such as malware distribution, phishing, command-and-control
+     * communication, or exploit-related activity.
+     */
     MALWARE,
 
-    /** Domains that do not fit or have not yet been mapped to a more specific category. */
+    /**
+     * A general category for domains that do not match any of the defined
+     * categories or have not yet been assigned a more specific category.
+     */
     OTHER
 }
