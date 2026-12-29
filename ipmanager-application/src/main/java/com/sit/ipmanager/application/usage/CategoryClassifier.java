@@ -13,17 +13,39 @@ import java.util.Objects;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
- * Classifies DNS domain names into {@link UsageCategory} buckets using exact
- * and parent-domain suffix matching.
+ * Identifies the type of usage associated with a DNS domain name.
+ *
+ * The classifier maintains a collection of domain names and their assigned
+ * usage categories, such as education, productivity, streaming, or social
+ * media. When checking a domain, it looks for an exact match first and then
+ * checks its parent domains until a matching category is found.
+ *
+ * The initial categories are loaded from the application catalog CSV file,
+ * with additional built-in entries registered as defaults.
  */
 public class CategoryClassifier {
 
     private final Map<String, UsageCategory> domainCategories = new ConcurrentHashMap<>();
 
+    /**
+     * Creates a category classifier and loads its initial domain categories.
+     *
+     * The constructor loads available entries from the application catalog
+     * and then registers the built-in default categories.
+     */
     public CategoryClassifier() {
         loadDefaults();
     }
 
+    /**
+     * Loads domain categories from the application catalog and registers
+     * additional built-in defaults.
+     *
+     * The method reads the domain pattern and category columns from
+     * /data/app_catalog.csv. Empty lines, comments, the CSV header, and
+     * entries with unknown categories are skipped. If the file cannot be
+     * read, the built-in defaults are still registered.
+     */
     private void loadDefaults() {
         try (InputStream in = CategoryClassifier.class.getResourceAsStream("/data/app_catalog.csv")) {
             if (in != null) {
@@ -62,6 +84,17 @@ public class CategoryClassifier {
         register("malware-domain.com", UsageCategory.MALWARE);
     }
 
+    /**
+     * Adds or updates the category assigned to a domain or domain suffix.
+     *
+     * The domain is normalized before it is stored. If the normalized value
+     * is not blank, it is added to the category map. Registering a domain
+     * that already exists replaces its previous category.
+     *
+     * @param domainOrSuffix the domain name or suffix to associate with a category
+     * @param category the usage category to assign; must not be null
+     * @throws NullPointerException if the category is null
+     */
     public void register(String domainOrSuffix, UsageCategory category) {
         Objects.requireNonNull(category, "category must not be null");
         String normalized = Validators.normalizeDomain(domainOrSuffix);
@@ -70,6 +103,20 @@ public class CategoryClassifier {
         }
     }
 
+    /**
+     * Determines the usage category associated with a domain name.
+     *
+     * The domain is normalized first. The classifier checks for an exact
+     * match and then progressively removes the leftmost part of the domain
+     * to check its parent domains. This allows a registered parent domain
+     * to provide a category for its subdomains as well.
+     *
+     * If the domain is null, blank, or has no matching entry, the method
+     * returns {@link UsageCategory#OTHER}.
+     *
+     * @param domain the DNS domain name to classify
+     * @return the matching usage category, or OTHER if no category is found
+     */
     public UsageCategory classify(String domain) {
         if (domain == null || domain.isBlank()) {
             return UsageCategory.OTHER;
