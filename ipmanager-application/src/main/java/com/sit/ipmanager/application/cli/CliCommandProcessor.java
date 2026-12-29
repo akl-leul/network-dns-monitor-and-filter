@@ -39,8 +39,21 @@ import java.util.List;
 import java.util.Objects;
 
 /**
- * Parses and executes interactive CLI commands against the live monitoring,
- * DNS filtering, usage telemetry, reporting, and audit services.
+ * Handles commands entered through the application's interactive command-line
+ * interface. This class connects the command-line interface to the services
+ * responsible for network monitoring, device inventory, DNS filtering, usage
+ * tracking, reporting, authentication, and audit records.
+ *
+ * It reads each command, identifies the requested operation, and calls the
+ * appropriate service. Available operations include viewing network devices
+ * and alerts, changing the active subnet, scanning the network, managing DNS
+ * rules, checking usage information, importing logs, exporting reports, and
+ * managing administrator sign-in.
+ *
+ * The class also keeps track of information needed by the interactive
+ * interface, such as the selected device, recent alerts, live-feed filters,
+ * and the current capture status. It coordinates these operations but relies
+ * on the connected services to perform their individual tasks.
  */
 public class CliCommandProcessor {
 
@@ -69,18 +82,49 @@ public class CliCommandProcessor {
     private java.util.function.Consumer<String> onBlockMessageChange;
     private com.sit.ipmanager.core.port.BlockRuleRepository blockRuleRepository;
 
+    /**
+     * Sets the repository used to save and remove DNS block rules.
+     *
+     * @param blockRuleRepository repository used to store block rules
+     */
     public void setBlockRuleRepository(com.sit.ipmanager.core.port.BlockRuleRepository blockRuleRepository) {
         this.blockRuleRepository = blockRuleRepository;
     }
 
+    /**
+     * Sets the action that should run when the active subnet changes.
+     *
+     * @param onSubnetSwitch callback that receives the local IP address for the
+     *                       selected subnet
+     */
     public void setOnSubnetSwitch(java.util.function.Consumer<IPAddress> onSubnetSwitch) {
         this.onSubnetSwitch = onSubnetSwitch;
     }
 
+    /**
+     * Sets the action used to update the message shown on the block page.
+     *
+     * @param onBlockMessageChange callback that receives the new message
+     */
     public void setOnBlockMessageChange(java.util.function.Consumer<String> onBlockMessageChange) {
         this.onBlockMessageChange = onBlockMessageChange;
     }
 
+    /**
+     * Creates a command processor and connects it to the application services.
+     *
+     * @param activeSubnet subnet that is initially monitored
+     * @param monitoringService service used to scan the network and detect alerts
+     * @param inventoryService service used to manage known network devices
+     * @param ruleService service used to manage DNS filtering rules
+     * @param queryLogService service used to store and retrieve DNS queries
+     * @param usageLogService service used to summarize DNS usage
+     * @param dnsCache cache containing previously resolved DNS information
+     * @param reportService service used to build network and DNS reports
+     * @param csvReport service used to format and write CSV reports
+     * @param interfaceInspector service used to find available network interfaces
+     * @param auditService service used to record important application actions
+     */
     public CliCommandProcessor(
             Subnet activeSubnet,
             MonitoringService monitoringService,
@@ -106,14 +150,30 @@ public class CliCommandProcessor {
         this.auditService = Objects.requireNonNull(auditService, "auditService must not be null");
     }
 
+    /**
+     * Connects the administrator authentication service to this processor.
+     *
+     * @param authService service used to authenticate and create administrator accounts
+     */
     public void setAuthService(AdminAuthService authService) {
         this.authService = authService;
     }
 
+    /**
+     * Returns the username of the currently signed-in user.
+     *
+     * @return signed-in username, or {@code null} when no user is signed in
+     */
     public String getAuthenticatedUser() {
         return authenticatedUser;
     }
 
+    /**
+     * Gets recent DNS queries after applying the current live-feed filter.
+     *
+     * @param limit maximum number of queries to return
+     * @return matching queries from the current live-feed position
+     */
     public List<DnsQuery> getLiveQueries(int limit) {
         List<DnsQuery> all = queryLogService.getRecentQueries(500);
         List<DnsQuery> filtered;
@@ -138,10 +198,21 @@ public class CliCommandProcessor {
         return filtered.stream().skip(liveFeedOffset).limit(limit).toList();
     }
 
+    /**
+     * Returns the current position in the live DNS query feed.
+     *
+     * @return number of entries skipped from the newest query
+     */
     public int getLiveFeedOffset() {
         return liveFeedOffset;
     }
 
+    /**
+     * Moves the live DNS query feed forward or backward.
+     *
+     * @param delta amount to change the current feed position by
+     * @return message describing the new feed position
+     */
     public String scrollLiveFeed(int delta) {
         liveFeedOffset = Math.max(0, liveFeedOffset + delta);
         return liveFeedOffset == 0
@@ -149,12 +220,24 @@ public class CliCommandProcessor {
                 : "Scrolled live feed to offset " + liveFeedOffset + " ('top' to return).";
     }
 
+    /**
+     * Finds a recognizable application or website name for a domain.
+     *
+     * @param domain domain name to identify
+     * @return application name or a display name for the website
+     */
     public String resolveAppName(String domain) {
         return appResolver.resolve(domain)
                 .map(AppCatalogEntry::appName)
                 .orElseGet(() -> siteNameResolver.resolveDisplayName(domain));
     }
 
+    /**
+     * Finds the MAC address of a tracked device using its IP address.
+     *
+     * @param ip IP address to look up
+     * @return matching MAC address, or {@code "-"} when no match is found
+     */
     public String resolveMacForIp(IPAddress ip) {
         if (ip == null) {
             return "-";
@@ -166,6 +249,12 @@ public class CliCommandProcessor {
                 .orElse("-");
     }
 
+    /**
+     * Finds the hostname of a tracked device using its IP address.
+     *
+     * @param ip IP address to look up
+     * @return device hostname, or {@code "-"} when no matching name is available
+     */
     public String resolveDeviceNameForIp(IPAddress ip) {
         if (ip == null) {
             return "-";
@@ -178,20 +267,43 @@ public class CliCommandProcessor {
                 .orElse("-");
     }
 
+    /**
+     * Returns the filter currently applied to the live DNS query feed.
+     *
+     * @return current filter text, or an empty string when no filter is active
+     */
     public String getLiveFeedFilter() {
         return liveFeedFilter;
     }
 
+    /**
+     * Updates the status message shown for DNS packet capture.
+     *
+     * @param captureStatus new capture status; blank or {@code null} values are ignored
+     */
     public void setCaptureStatus(String captureStatus) {
         if (captureStatus != null && !captureStatus.isBlank()) {
             this.captureStatus = captureStatus;
         }
     }
 
+    /**
+     * Returns the latest DNS packet-capture status message.
+     *
+     * @return current capture status
+     */
     public String getCaptureStatus() {
         return captureStatus;
     }
 
+    /**
+     * Adds new alerts to the recent-alert list without adding duplicates.
+     *
+     * The list is kept in newest-first order and limited to the most recent
+     * 100 alerts.
+     *
+     * @param alerts alerts received from the monitoring service
+     */
     public synchronized void recordAlerts(List<Alert> alerts) {
         if (alerts == null || alerts.isEmpty()) {
             return;
@@ -208,24 +320,50 @@ public class CliCommandProcessor {
         }
     }
 
+    /**
+     * Returns the devices currently recorded in the active subnet.
+     *
+     * @return tracked devices in the active subnet
+     */
     public List<Device> getTrackedDevices() {
         return inventoryService.getDevicesInSubnet(activeSubnet);
     }
 
+    /**
+     * Returns the device currently selected in the command-line interface.
+     *
+     * @return selected device, or {@code null} if none is selected
+     */
     public Device getSelectedDevice() {
         return selectedDevice;
     }
 
+    /**
+     * Returns the subnet currently used by the command processor.
+     *
+     * @return active subnet
+     */
     public Subnet getActiveSubnet() {
         return activeSubnet;
     }
 
+    /**
+     * Lists active IPv4 network interfaces available on this computer.
+     *
+     * @return active non-loopback IPv4 interface information
+     */
     public List<NetworkInterfaceInspector.InterfaceInfo> getAvailableInterfaces() {
         return interfaceInspector.listActiveIpv4Interfaces();
     }
 
     public record CommandOutcome(String output, boolean shouldExit) {}
 
+    /**
+     * Reads a command-line entry and runs the matching command.
+     *
+     * @param rawLine complete command entered by the user
+     * @return command output and whether the interactive shell should exit
+     */
     public CommandOutcome execute(String rawLine) {
         if (rawLine == null || rawLine.isBlank()) {
             return new CommandOutcome("", false);
