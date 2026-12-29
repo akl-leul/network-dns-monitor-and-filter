@@ -19,8 +19,15 @@ import java.util.concurrent.Future;
 import java.util.concurrent.TimeUnit;
 
 /**
- * Live OS-backed {@link DiscoveryStrategy} combining native {@code arp -a} table
- * parsing with concurrent {@code ping} reachability checks and hostname lookup.
+ * Discovers active devices on a subnet using commands provided by the
+ * operating system.
+ *
+ * The strategy first reads the system's ARP table to find IP and MAC address
+ * pairs. It then keeps only the entries that belong to the requested subnet
+ * and checks each matching address using concurrent ping commands.
+ *
+ * For each checked device, it also looks up the hostname and records the
+ * measured ping latency when available.
  */
 public class LiveArpDiscoveryStrategy implements DiscoveryStrategy {
 
@@ -30,6 +37,21 @@ public class LiveArpDiscoveryStrategy implements DiscoveryStrategy {
     private final HostnameResolver hostnameResolver;
     private final int pingTimeoutMillis;
 
+    /**
+     * Creates a discovery strategy using the supplied command runner and
+     * helper classes.
+     *
+     * All dependencies are required. The ping timeout is kept at a minimum
+     * of 150 milliseconds, even if a smaller value is provided.
+     *
+     * @param commandRunner runs the operating system commands used for discovery
+     * @param arpTableParser extracts IP-to-MAC mappings from ARP command output
+     * @param pingOutputParser extracts latency information from ping output
+     * @param hostnameResolver looks up hostnames for discovered IP addresses
+     * @param pingTimeoutMillis maximum time allowed for an individual ping,
+     *                          with a minimum effective value of 150 milliseconds
+     * @throws NullPointerException if any of the supplied dependencies is null
+     */
     public LiveArpDiscoveryStrategy(
             OsCommandRunner commandRunner,
             ArpTableParser arpTableParser,
@@ -43,10 +65,33 @@ public class LiveArpDiscoveryStrategy implements DiscoveryStrategy {
         this.pingTimeoutMillis = Math.max(150, pingTimeoutMillis);
     }
 
+    /**
+     * Creates a discovery strategy with the default command runner,
+     * parsers, hostname resolver, and ping timeout.
+     *
+     * The default ping timeout is 400 milliseconds.
+     */
     public LiveArpDiscoveryStrategy() {
         this(new OsCommandRunner(), new ArpTableParser(), new PingOutputParser(), new HostnameResolver(), 400);
     }
 
+    /**
+     * Scans the supplied subnet and returns the devices found through the
+     * system ARP table and ping checks.
+     *
+     * The method first runs the ARP table command with a five-second timeout.
+     * If no valid ARP entries are found, or none belong to the requested
+     * subnet, it returns an empty list. Otherwise, it checks the matching
+     * entries concurrently and collects the results.
+     *
+     * Individual results that are null or whose futures fail or time out
+     * are not added to the returned list.
+     *
+     * @param subnet the subnet to scan
+     * @return an unmodifiable list of discovered hosts; an empty list if
+     *         no matching ARP entries or successful host results are available
+     * @throws NullPointerException if {@code subnet} is null
+     */
     @Override
     public List<DiscoveredHost> scan(Subnet subnet) {
         Objects.requireNonNull(subnet, "subnet must not be null");
@@ -87,6 +132,19 @@ public class LiveArpDiscoveryStrategy implements DiscoveryStrategy {
         return Collections.unmodifiableList(discovered);
     }
 
+    /**
+     * Checks one host by running a ping command and looking up its hostname.
+     *
+     * The ping command uses the configured timeout, with an additional
+     * one-second allowance for the command runner. If latency can be
+     * extracted from the command output, that value is included in the
+     * discovered host. Otherwise, the recorded round-trip time is zero.
+     *
+     * @param ip the IP address of the host to check
+     * @param mac the MAC address associated with the host in the ARP table
+     * @return a discovered host containing its addresses, hostname, and
+     *         measured latency when available
+     */
     private DiscoveredHost probeHost(IPAddress ip, MacAddress mac) {
         CommandResult pingResult = commandRunner.run(
                 OsCommands.pingCommand(ip, pingTimeoutMillis),
