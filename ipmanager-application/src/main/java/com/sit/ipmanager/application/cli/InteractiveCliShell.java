@@ -18,9 +18,21 @@ import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.TimeUnit;
 
 /**
- * Fullscreen-aware two-column REPL shell:
- * Left column shows live DNS log activity; right column shows numbered devices,
- * selected device details, command output, and the interactive prompt inside the right pane.
+ * Runs the interactive command-line interface for the Network IP Monitor
+ * and DNS Filtering application.
+ *
+ * The shell uses a two-column layout. The left side displays live DNS
+ * activity, including client IP addresses, device information, requested
+ * domains, applications, and whether requests were allowed or blocked.
+ * The right side displays available networks, command results, and the
+ * interactive command prompt.
+ *
+ * It regularly refreshes the live DNS feed while allowing users to enter
+ * commands without interrupting the display. It also shows connected
+ * devices and highlights the device currently selected by the user.
+ *
+ * This class handles the command-line display and user input. Actual
+ * command processing is delegated to the CliCommandProcessor.
  */
 public class InteractiveCliShell {
 
@@ -44,16 +56,48 @@ public class InteractiveCliShell {
     private volatile int bodyStartRow = 18;
     private volatile int promptRow = 40;
 
+    /**
+     * Creates the interactive shell using the supplied command processor,
+     * input stream, and output stream.
+     *
+     * The input stream receives commands entered by the user, while the
+     * output stream displays the interface and command results.
+     *
+     * @param processor command processor responsible for executing user commands
+     * @param in input stream used to read commands
+     * @param out output stream used to display the interface
+     * @throws NullPointerException if any of the supplied arguments is null
+     */
     public InteractiveCliShell(CliCommandProcessor processor, InputStream in, PrintStream out) {
         this.processor = Objects.requireNonNull(processor, "processor must not be null");
         this.in = Objects.requireNonNull(in, "in must not be null");
         this.out = Objects.requireNonNull(out, "out must not be null");
     }
 
+    /**
+     * Creates the interactive shell using the application's standard
+     * input and output streams.
+     *
+     * @param processor command processor responsible for executing user commands
+     */
     public InteractiveCliShell(CliCommandProcessor processor) {
         this(processor, System.in, System.out);
     }
 
+    /**
+     * Starts the interactive command-line session.
+     *
+     * This method creates a background task that refreshes the live DNS
+     * activity every two seconds. It then displays the interface and waits
+     * for commands entered by the user.
+     *
+     * Each command is passed to the command processor. Its output is
+     * displayed in the right column, and the interface is refreshed after
+     * a command is processed. The loop ends when the user exits, the input
+     * stream closes, or an input error occurs.
+     *
+     * The background refresh task is stopped when the session ends.
+     */
     public void runLoop() {
         ScheduledExecutorService refresher = Executors.newSingleThreadScheduledExecutor(r -> {
             Thread t = new Thread(r, "ndmf-live-feed");
@@ -96,6 +140,16 @@ public class InteractiveCliShell {
         }
     }
 
+    /**
+     * Refreshes the live DNS activity displayed in the left column.
+     *
+     * The method first checks whether the shell is still running. If it is,
+     * it rebuilds the left column using the latest DNS queries and updates
+     * the display without disturbing the cursor position in the right column.
+     *
+     * Synchronization prevents this background update from interfering
+     * with another screen-rendering operation.
+     */
     private void refreshLeftPaneIfIdle() {
         if (!running) {
             return;
@@ -112,6 +166,17 @@ public class InteractiveCliShell {
         }
     }
 
+    /**
+     * Clears and redraws the complete command-line interface.
+     *
+     * This method displays the welcome banner and connected-device table,
+     * followed by the live DNS feed on the left and the interactive control
+     * panel on the right. It also displays the current subnet, active filters,
+     * and live-feed position when applicable.
+     *
+     * The command prompt is placed at a fixed position so that command output
+     * does not overwrite it.
+     */
     private void renderScreen() {
         synchronized (renderLock) {
             out.print("\u001B[2J\u001B[H");
@@ -143,6 +208,18 @@ public class InteractiveCliShell {
         }
     }
 
+    /**
+     * Displays the devices currently tracked by the application.
+     *
+     * The table includes each device's number, IP address, MAC address,
+     * hostname, and connection status. The currently selected device is
+     * highlighted so the user can identify it easily.
+     *
+     * A maximum of five devices is displayed at a time. If no devices
+     * are available, the method displays a message showing the active subnet.
+     *
+     * @return number of rows used by the device table
+     */
     private int printDevicesBannerTable() {
         int fullWidth = LEFT_WIDTH + 3 + RIGHT_WIDTH;
         List<Device> devices = processor.getTrackedDevices();
@@ -174,6 +251,20 @@ public class InteractiveCliShell {
         return printed + 1;
     }
 
+    /**
+     * Builds the content displayed in the left column of the interface.
+     *
+     * The column contains the latest DNS queries, including their timestamps,
+     * client IP addresses, device names, MAC addresses, requested domains,
+     * recognized applications, and filtering results.
+     *
+     * Blocked and allowed requests are displayed using different colors.
+     * Long domain names are divided into smaller lines to fit the available
+     * column width. If there are no queries, the method displays the current
+     * capture status and basic instructions for testing the application.
+     *
+     * @return list of formatted lines for the live DNS activity panel
+     */
     private List<String> buildLeftColumn() {
         List<String> lines = new ArrayList<>();
         String header = String.format("%-8s | %-15s | %-16s | %-17s | %-28s | %-11s | %-7s",
@@ -223,6 +314,16 @@ public class InteractiveCliShell {
         return lines;
     }
 
+    /**
+     * Limits a string to the specified maximum length.
+     *
+     * If the text is longer than the allowed length, the extra characters
+     * are removed. A null value is treated as an empty string.
+     *
+     * @param text text that needs to fit within the available space
+     * @param max maximum number of characters to keep
+     * @return shortened text, or an empty string if the input is null
+     */
     private static String padOrFit(String text, int max) {
         if (text == null) {
             return "";
@@ -230,6 +331,18 @@ public class InteractiveCliShell {
         return text.length() <= max ? text : text.substring(0, max);
     }
 
+    /**
+     * Builds the content displayed in the right column of the interface.
+     *
+     * It first lists the available network interfaces and identifies the
+     * currently active subnet. It then displays the most recent command
+     * output, wrapping long lines so they fit within the right column.
+     *
+     * The remaining space is filled with empty lines to maintain the
+     * fixed height of the interface.
+     *
+     * @return list of formatted lines for the network and command-output panel
+     */
     private List<String> buildRightColumn() {
         List<String> lines = new ArrayList<>();
         var interfaces = processor.getAvailableInterfaces();
@@ -261,6 +374,12 @@ public class InteractiveCliShell {
         return lines;
     }
 
+    /**
+     * Displays the command prompt for the current user.
+     *
+     * Signed-in users see their username beside the application prompt.
+     * Users who have not signed in see the standard guest prompt.
+     */
     private void printPrompt() {
         String user = processor.getAuthenticatedUser();
         out.print(user != null
@@ -269,6 +388,16 @@ public class InteractiveCliShell {
         out.flush();
     }
 
+    /**
+     * Adjusts a string so that it occupies exactly the requested width.
+     *
+     * Text that is too long is shortened. Shorter text is padded with
+     * spaces on the right. Null input is treated as an empty string.
+     *
+     * @param text text to adjust
+     * @param width required output width
+     * @return string adjusted to the requested width
+     */
     private static String padRight(String text, int width) {
         String clean = text == null ? "" : text;
         if (clean.length() >= width) {
@@ -277,6 +406,17 @@ public class InteractiveCliShell {
         return clean + " ".repeat(width - clean.length());
     }
 
+    /**
+     * Splits long text into smaller pieces that fit within a given width.
+     *
+     * The method divides the text into consecutive sections without
+     * changing the original character order. Empty or null text produces
+     * a list containing one empty string.
+     *
+     * @param text text to divide into smaller sections
+     * @param width maximum number of characters in each section
+     * @return list of text sections, each no longer than the specified width
+     */
     private static List<String> wrapText(String text, int width) {
         if (text == null || text.isEmpty()) {
             return List.of("");
@@ -291,6 +431,12 @@ public class InteractiveCliShell {
         return out;
     }
 
+    /**
+     * Displays the welcome banner when the command-line interface starts.
+     *
+     * The banner contains the application's ASCII logo, application name,
+     * version number, and a short guide showing useful starting commands.
+     */
     private void printWelcomeBanner() {
         out.println();
         out.println(GREEN + "   _   _ " + ORANGE + "\\  " + GREEN + " ____  " + ORANGE + "\\  " + GREEN + " __  __ " + ORANGE + "\\  " + GREEN + " _____ " + ORANGE + "\\" + RESET);
