@@ -18,8 +18,18 @@ import java.time.ZoneOffset;
 import java.util.List;
 import org.junit.jupiter.api.Test;
 
+/**
+ * Tests the behavior of {@link AvailabilityDetector}, including how it
+ * identifies devices that have not been seen within the allowed time.
+ */
 class AvailabilityDetectorTest {
 
+    /**
+     * Checks that a device whose last-seen time exceeds the offline threshold
+     * receives an offline alert, while a recently seen device remains online.
+     *
+     * Uses a fixed clock so the test produces the same results every time.
+     */
     @Test
     void raisesOfflineAlertForTimedOutDeviceAndKeepsRecentDeviceOnline() {
         Instant now = Instant.parse("2026-12-04T12:00:00Z");
@@ -48,6 +58,10 @@ class AvailabilityDetectorTest {
         assertEquals(DeviceStatus.OFFLINE, stale.getStatus());
     }
 
+    /**
+     * Checks that the detector does not accept a zero or negative offline
+     * threshold and that its default threshold is five minutes.
+     */
     @Test
     void rejectsNonPositiveThreshold() {
         assertThrows(IllegalArgumentException.class, () -> new AvailabilityDetector(Duration.ZERO));
