@@ -762,6 +762,8 @@ and follow the [Code of Conduct](CODE_OF_CONDUCT.md). Use the
 
 ---
 
+# December 2026 
+
 ## License
 
 Released under the [MIT License](LICENSE). Copyright © 2026 the ndmf authors.
